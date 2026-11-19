@@ -1,0 +1,14 @@
+$ docker start clab-cafeplanalto-dns (restauracao)
+2026-11-19T03:35:58-03:00
+clab-cafeplanalto-dns
+2026-11-19T03:35:58-03:00
+--- poll DnsFalhando resolvido (marco zero = docker start dns)
+[T10-restaura] inicio 2026-11-19T03:35:58-03:00 alvo=['DnsFalhando', 'LojaIndisponivelFilial'] estado=resolved timeout=240s
+  t=   0.0s DnsFalhando=firing, LojaIndisponivelFilial=pending/pending
+  t=  20.0s DnsFalhando=firing, LojaIndisponivelFilial=ausente
+  t=  25.0s DnsFalhando=ausente, LojaIndisponivelFilial=ausente
+RESULTADO: DnsFalhando,LojaIndisponivelFilial sem firing em 25.0s apos o marco zero
+--- resolucao DNS interno e alvo DNS da sonda:
+  probe_success dns= ['1']
+--- firing agora:
+  firing: [] pending: ['ContainerReiniciando']

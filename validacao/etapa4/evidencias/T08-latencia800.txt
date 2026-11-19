@@ -1,0 +1,12 @@
+$ baseline antes de T08
+firing: [] pending: []
+$ docker exec clab-cafeplanalto-cliente-carga curl -s -X POST 'http://172.20.10.21:8000/admin/caos?latencia_ms=800'
+2026-11-19T03:31:37-03:00
+{"latencia_ms":800,"taxa_erro":0.0}
+--- poll LojaLenta firing (marco zero = resposta do POST)
+[T08-lenta800] inicio 2026-11-19T03:31:37-03:00 alvo=['LojaLenta'] estado=firing timeout=180s
+  t=   0.0s LojaLenta=ausente
+  t=  25.0s LojaLenta=pending
+  t=  55.1s LojaLenta=firing
+RESULTADO: LojaLenta FIRING em 55.1s apos o marco zero
+  p95 total (s)= 0.9895260663507108

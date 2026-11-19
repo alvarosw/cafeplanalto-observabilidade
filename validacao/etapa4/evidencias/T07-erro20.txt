@@ -1,0 +1,11 @@
+$ docker exec clab-cafeplanalto-cliente-carga curl -s -X POST 'http://172.20.10.21:8000/admin/caos?taxa_erro=0.2'
+2026-11-19T03:29:22-03:00
+{"latencia_ms":0,"taxa_erro":0.2}
+--- poll TaxaErrosAlta firing (marco zero = resposta do POST)
+[T07-erro20] inicio 2026-11-19T03:29:22-03:00 alvo=['TaxaErrosAlta'] estado=firing timeout=180s
+  t=   0.0s TaxaErrosAlta=ausente
+  t=  40.1s TaxaErrosAlta=pending
+  t=  70.1s TaxaErrosAlta=firing
+RESULTADO: TaxaErrosAlta FIRING em 70.1s apos o marco zero
+--- taxa de 5xx (loja:http_erros:ratio_rate1m rota=total) e estado:
+  ratio= 0.22559163014077716

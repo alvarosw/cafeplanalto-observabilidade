@@ -1,0 +1,9 @@
+$ docker exec clab-cafeplanalto-cliente-carga curl -s -X POST 'http://172.20.10.21:8000/admin/caos?latencia_ms=0' (desliga)
+2026-11-19T03:32:35-03:00
+{"latencia_ms":0,"taxa_erro":0.0}
+--- poll LojaLenta resolvido (marco zero = desligar)
+[T08-restaura] inicio 2026-11-19T03:32:35-03:00 alvo=['LojaLenta'] estado=resolved timeout=240s
+  t=   0.0s LojaLenta=firing
+  t=  60.1s LojaLenta=ausente
+RESULTADO: LojaLenta sem firing em 60.1s apos o marco zero
+{"latencia_ms":0,"taxa_erro":0.0}

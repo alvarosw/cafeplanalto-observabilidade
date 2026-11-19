@@ -1,0 +1,72 @@
+QUERY: count(node_cpu_seconds_total)
+  series=1
+   {} => 192
+
+QUERY: count(count by (instance)(node_cpu_seconds_total))
+  series=1
+   {} => 6
+
+QUERY: count(container_cpu_usage_seconds_total{name=~".+"})
+  series=1
+   {} => 38
+
+QUERY: count by (name)(container_cpu_usage_seconds_total{name=~"clab-cafeplanalto-.*"})
+  series=29
+   {"name": "clab-cafeplanalto-alertmanager"} => 1
+   {"name": "clab-cafeplanalto-api"} => 1
+   {"name": "clab-cafeplanalto-cadvisor"} => 1
+   {"name": "clab-cafeplanalto-cliente-carga"} => 1
+   {"name": "clab-cafeplanalto-db"} => 1
+   {"name": "clab-cafeplanalto-dns"} => 1
+   {"name": "clab-cafeplanalto-grafana"} => 1
+   {"name": "clab-cafeplanalto-loki"} => 1
+   {"name": "clab-cafeplanalto-nginx-exporter"} => 1
+   {"name": "clab-cafeplanalto-node-api"} => 1
+   {"name": "clab-cafeplanalto-node-db"} => 1
+   {"name": "clab-cafeplanalto-node-dns"} => 1
+
+QUERY: http_requests_total
+  series=3
+   {"__name__": "http_requests_total", "instance": "api", "job": "api", "metodo": "GET", "rota": "/produtos", "site": "matriz", "status": "503"} => 3
+   {"__name__": "http_requests_total", "instance": "api", "job": "api", "metodo": "GET", "rota": "/produtos", "site": "matriz", "status": "200"} => 9703
+   {"__name__": "http_requests_total", "instance": "api", "job": "api", "metodo": "POST", "rota": "/pedidos", "site": "matriz", "status": "201"} => 2568
+
+QUERY: sum(http_requests_total)
+  series=1
+   {} => 12274
+
+QUERY: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+  series=1
+   {} => 0.031533687943262376
+
+QUERY: pedidos_criados_total
+  series=1
+   {"__name__": "pedidos_criados_total", "instance": "api", "job": "api", "site": "matriz"} => 2568
+
+QUERY: pedidos_valor_reais_total
+  series=1
+   {"__name__": "pedidos_valor_reais_total", "instance": "api", "job": "api", "site": "matriz"} => 185367.09999999826
+
+QUERY: pg_up
+  series=1
+   {"__name__": "pg_up", "instance": "postgres-exporter", "job": "postgres", "site": "matriz"} => 1
+
+QUERY: nginx_connections_active
+  series=1
+   {"__name__": "nginx_connections_active", "instance": "nginx-exporter", "job": "nginx", "site": "matriz"} => 2
+
+QUERY: probe_success
+  series=8
+   {"__name__": "probe_success", "alvo": "loja-pagina", "instance": "http://loja.cafeplanalto.lab/", "job": "blackbox-http", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "dns-loja", "instance": "172.20.10.10", "job": "blackbox-dns", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-wan", "instance": "10.0.0.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-filial-lan", "instance": "172.20.20.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-servicos", "instance": "172.20.10.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "loja-catalogo", "instance": "http://loja.cafeplanalto.lab/api/produtos", "job": "blackbox-http", "site": "filial", "sonda => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-gerencia", "instance": "172.20.99.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-filial-wan", "instance": "10.0.0.2", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+
+QUERY: count(probe_success)
+  series=1
+   {} => 8
+

@@ -1,0 +1,54 @@
+# Regras de gravacao do Cafe Planalto. Usadas em paineis do Grafana (cp-red, cp-negocio) e em
+# alertas (LojaLenta usa loja:latencia_p95:1m; TaxaErrosAlta usa loja:http_erros:ratio_rate1m).
+# Convencao: nivel:metrica:operacoes. A label rota="total" marca o agregado de todas as rotas.
+groups:
+  - name: loja-red
+    interval: 15s
+    rules:
+      - record: loja:http_requests:rate1m
+        expr: sum by (rota, metodo, status) (rate(http_requests_total[1m]))
+
+      # "or ... * 0": rota sem 5xx na janela vira 0 (e nao sumiria da serie)
+      - record: loja:http_erros:ratio_rate1m
+        expr: (sum by (rota) (rate(http_requests_total{status=~"5.."}[1m])) or sum by (rota) (rate(http_requests_total[1m])) * 0) / sum by (rota) (rate(http_requests_total[1m]))
+
+      - record: loja:http_erros:ratio_rate1m
+        labels:
+          rota: total
+        expr: (sum(rate(http_requests_total{status=~"5.."}[1m])) or vector(0)) / sum(rate(http_requests_total[1m]))
+
+      - record: loja:latencia_p50:1m
+        expr: histogram_quantile(0.50, sum by (le, rota) (rate(http_request_duration_seconds_bucket[1m])))
+
+      - record: loja:latencia_p50:1m
+        labels:
+          rota: total
+        expr: histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))
+
+      - record: loja:latencia_p95:1m
+        expr: histogram_quantile(0.95, sum by (le, rota) (rate(http_request_duration_seconds_bucket[1m])))
+
+      - record: loja:latencia_p95:1m
+        labels:
+          rota: total
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))
+
+      - record: loja:latencia_p99:1m
+        expr: histogram_quantile(0.99, sum by (le, rota) (rate(http_request_duration_seconds_bucket[1m])))
+
+      - record: loja:latencia_p99:1m
+        labels:
+          rota: total
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))
+
+  - name: loja-negocio
+    interval: 15s
+    rules:
+      - record: loja:pedidos:rate1m
+        expr: sum(rate(pedidos_criados_total[1m]))
+
+      - record: loja:faturamento_reais:rate1m
+        expr: sum(rate(pedidos_valor_reais_total[1m]))
+
+      - record: loja:ticket_medio:ratio_rate5m
+        expr: sum(rate(pedidos_valor_reais_total[5m])) / sum(rate(pedidos_criados_total[5m]))

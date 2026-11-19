@@ -1,0 +1,54 @@
+$ docker exec clab-cafeplanalto-sonda ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0@if4058: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue 
+    inet 172.30.0.16/24 brd 172.30.0.255 scope global eth0
+       valid_lft forever preferred_lft forever
+4063: eth1@if4062: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 9500 qdisc noqueue 
+    inet 172.20.20.30/24 scope global eth1
+       valid_lft forever preferred_lft forever
+
+$ docker exec clab-cafeplanalto-sonda ip route
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.20.1 dev eth1 
+172.20.0.0/16 via 172.20.20.1 dev eth1 
+172.20.20.0/24 dev eth1 scope link  src 172.20.20.30 
+172.30.0.0/24 dev eth0 scope link  src 172.30.0.16 
+
+$ docker exec clab-cafeplanalto-prometheus ip route get 172.20.20.30
+172.20.20.30 via 172.20.99.1 dev eth1  src 172.20.99.20 
+    cache 
+
+$ sonda/blackbox.yml (modulos)
+5:  http_2xx:
+6:    prober: http
+13:  dns:
+14:    prober: dns
+26:  icmp:
+27:    prober: icmp
+
+$ probe_success por alvo (blackbox da filial, via /api/v1/query)
+QUERY: probe_success
+  series=8
+   {"__name__": "probe_success", "alvo": "loja-pagina", "instance": "http://loja.cafeplanalto.lab/", "job": "blackbox-http", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "dns-loja", "instance": "172.20.10.10", "job": "blackbox-dns", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-wan", "instance": "10.0.0.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-filial-lan", "instance": "172.20.20.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-servicos", "instance": "172.20.10.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "loja-catalogo", "instance": "http://loja.cafeplanalto.lab/api/produtos", "job": "blackbox-http", "site": "filial", "sonda => 1
+   {"__name__": "probe_success", "alvo": "r-matriz-gerencia", "instance": "172.20.99.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+   {"__name__": "probe_success", "alvo": "r-filial-wan", "instance": "10.0.0.2", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 1
+QUERY: probe_duration_seconds
+  series=8
+   {"__name__": "probe_duration_seconds", "alvo": "loja-pagina", "instance": "http://loja.cafeplanalto.lab/", "job": "blackbox-http", "site": "filial", "sonda": "s => 0.004044735
+   {"__name__": "probe_duration_seconds", "alvo": "dns-loja", "instance": "172.20.10.10", "job": "blackbox-dns", "site": "filial", "sonda": "sonda"} => 0.001312267
+   {"__name__": "probe_duration_seconds", "alvo": "r-matriz-wan", "instance": "10.0.0.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 0.000640401
+   {"__name__": "probe_duration_seconds", "alvo": "r-filial-lan", "instance": "172.20.20.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 0.000172162
+   {"__name__": "probe_duration_seconds", "alvo": "r-matriz-servicos", "instance": "172.20.10.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 0.000799978
+   {"__name__": "probe_duration_seconds", "alvo": "loja-catalogo", "instance": "http://loja.cafeplanalto.lab/api/produtos", "job": "blackbox-http", "site": "filial => 0.021692109
+   {"__name__": "probe_duration_seconds", "alvo": "r-matriz-gerencia", "instance": "172.20.99.1", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 0.00022174
+   {"__name__": "probe_duration_seconds", "alvo": "r-filial-wan", "instance": "10.0.0.2", "job": "blackbox-icmp", "site": "filial", "sonda": "sonda"} => 0.000634234
+$ docker exec clab-cafeplanalto-r-matriz ip route get 172.20.20.30
+172.20.20.30 via 10.0.0.2 dev eth1 src 10.0.0.1 uid 0 
+    cache 

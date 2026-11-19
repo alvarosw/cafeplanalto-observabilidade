@@ -30,20 +30,22 @@ Documento de referência de todas as etapas. Qualquer mudança aqui deve ser ref
 | api | 172.20.10.21 | Serviços | FastAPI |
 | ns-db | 172.20.10.22 | Serviços | **Dono do netns de rede do banco** (ver seção abaixo) |
 | db | 172.20.10.22 (compartilhado com ns-db) | Serviços | PostgreSQL; `network-mode: container:ns-db` |
-| postgres-exporter | 172.20.10.30 | Serviços | (etapa 4) |
-| nginx-exporter | 172.20.10.31 | Serviços | (etapa 4) |
+| node-dns, node-web, node-api, node-db | 172.20.10.10, .20, .21, .22 (mesmo netns do serviço) | Serviços | node_exporter em sidecar (etapa 4), `network-mode: container:<dono>` |
+| postgres-exporter | 172.20.10.30 | Serviços | postgres_exporter com o papel `zbx_monitor` (etapa 4) |
+| nginx-exporter | 172.20.10.31 | Serviços | nginx-prometheus-exporter lendo `/nginx_status` (etapa 4) |
 | zabbix-server | 172.20.99.10 | Gerência | |
 | zabbix-web | 172.20.99.11 | Gerência | |
 | zabbix-db | 172.20.99.12 | Gerência | |
-| prometheus | 172.20.99.20 | Gerência | |
-| alertmanager | 172.20.99.21 | Gerência | |
-| grafana | 172.20.99.22 | Gerência | |
+| prometheus | 172.20.99.20 | Gerência | métricas e regras; host 9091 (9090 é do mcp-hub-proxy), retenção 7 d (etapa 4) |
+| alertmanager | 172.20.99.21 | Gerência | alertas por e-mail; host 9093 (etapa 4) |
+| grafana | 172.20.99.22 | Gerência | dashboards provisionados; host 3000 (etapa 4) |
 | loki | 172.20.99.23 | Gerência | |
 | tempo | 172.20.99.24 | Gerência | bônus traces (etapa 5) |
 | alloy | 172.20.99.25 | Gerência | coletor de logs (etapa 5) |
-| cadvisor | 172.20.99.26 | Gerência | (etapa 4) |
+| cadvisor | 172.20.99.26 | Gerência | métricas por contêiner, porta 8080 (etapa 4) |
 | cliente-carga | 172.20.20.20 | Filial | k6 |
-| sonda | 172.20.20.30 | Filial | blackbox exporter |
+| sonda | 172.20.20.30 | Filial | blackbox exporter da filial: sondas HTTP, DNS e ICMP (etapa 4) |
+| node-r-matriz, node-r-filial | 172.20.99.1 e 172.20.20.1 (netns dos roteadores) | Gerência e Filial | node_exporter em sidecar, para o painel USE de rede (etapa 4) |
 | zabbix-proxy | 172.20.20.40 | Filial | bônus (etapa 3) |
 
 ## Namespace de rede dos serviços (dns e db)
@@ -56,9 +58,21 @@ Os IPs 172.20.10.10 (DNS) e 172.20.10.22 (banco) pertencem a um **nó "dono do n
 - `docker start clab-cafeplanalto-dns` reconecta o serviço ao mesmo netns, com o mesmo IP e as mesmas rotas, sem reaplicar nada.
 - `ping 172.20.10.22` continua respondendo com o `db` parado: o host está vivo, o serviço é que caiu. Esse é o comportamento desejado.
 
-Desde a etapa 3a, `ns-dns` e `ns-db` rodam o Zabbix Agent 2 (imagem `cafeplanalto/zabbix-agent`), que precisa de IP estável independente do serviço. O node_exporter entra na etapa 4. Os nós `dns` e `db` não têm links nem `exec:` de rede; só `exec:` de `/etc/hosts` e `resolv.conf`, que são por contêiner.
+Desde a etapa 3a, `ns-dns` e `ns-db` rodam o Zabbix Agent 2 (imagem `cafeplanalto/zabbix-agent`), que precisa de IP estável independente do serviço. O node_exporter (etapa 4) usa o mesmo padrão de sidecar. Os nós `dns` e `db` não têm links nem `exec:` de rede; só `exec:` de `/etc/hosts` e `resolv.conf`, que são por contêiner.
+
+**Sidecars de node_exporter (etapa 4):** `node-dns`, `node-web`, `node-api`, `node-db`, `node-r-matriz` e
+`node-r-filial` usam `network-mode: container:<dono>` (o mesmo padrão dos agentes Zabbix). Compartilham o IP do serviço e
+expõem a porta 9100 nele. Em contêiner, o node_exporter lê o kernel compartilhado do host: CPU e memória são do host, e a
+rede é do netns do serviço. O detalhe por contêiner vem do cAdvisor. Não têm `exec:`: o netns já é configurado pelo dono.
 
 **Agentes sidecar (etapa 3a):** `zbx-agent-web` e `zbx-agent-api` usam `network-mode: container:web` e `container:api`. Compartilham o IP 172.20.10.20/.21 e alcançam o nginx e a API por `localhost`. Os agentes têm `ZBX_SERVER_HOST=172.20.99.10` e `ZBX_ENABLEPERSISTENTBUFFER=1` (exigido pela imagem oficial 8.0).
+
+**Imagens finas (etapa 4):** o `exec:` roda como o usuário da imagem, e `ip addr`/`ip route` exigem root. As imagens
+oficiais de Prometheus, Alertmanager, postgres-exporter e Grafana rodam como `nobody`/472 e o nginx-exporter oficial não tem
+shell; por isso há imagens finas em `images/prometheus`, `images/alertmanager`, `images/postgres-exporter`,
+`images/grafana`, `images/nginx-exporter` e `images/cadvisor` (este último só porque o driver de armazenamento do Docker
+exige a versão 0.57 do cAdvisor). Cada entrypoint troca de usuário antes de iniciar o serviço (`setuidgid` ou `su-exec`).
+O blackbox e o node_exporter usam a imagem oficial: o blackbox roda como root (ICMP com socket raw), e o node_exporter não tem `exec:`.
 
 **Imagens Zabbix como root (etapa 3a):** o `exec:` precisa de root (`ip addr`). Cada `images/zabbix-*/entrypoint.sh` espera o IP da topologia (`CP_ESPERA_IP`) e então chama o entrypoint oficial via `su-exec zabbix`, para o serviço rodar sem root. O entrypoint oficial 8.0 só reconhece o papel do contêiner se o binário for `argv[1]`, por isso o `su-exec` envolve o entrypoint e não o binário.
 
@@ -86,5 +100,22 @@ A rota padrão dos hosts continua pela eth0 (gerência fora de banda) apenas par
 - Toda imagem própria inclui `iproute2` (comando `ip`) para que o `exec:` da topologia funcione.
 - SNMP (lab): v2c community `cafeplanalto` somente leitura, aceita apenas de 172.20.0.0/16; v3 usuário `zabbix`, authPriv SHA/AES, somente leitura. As senhas de laboratório estão em `images/roteador/Dockerfile` (linha `createUser`, gravada em `/var/lib/net-snmp/snmpd.conf`, que o snmpd converte no usuário na primeira inicialização). O `images/roteador/snmpd.conf` só contém `rouser zabbix priv` (nível de acesso), sem senhas.
 - Segredos reais (SMTP etc.) ficam em `.env` (fora do Git, e `.env.*` também é ignorado); `.env.example` documenta as variáveis. Sem `.env`, `make up` funciona e só pula o e-mail do Zabbix.
+- Alertmanager e Grafana leem o `.env` por `env-files:` da topologia, com `${CP_ENV_FILE:-../.env.example}`. O Makefile
+  passa `CP_ENV_FILE` ao `containerlab` na linha de comando do `sudo` (o `sudo` não repassa variáveis de ambiente por padrão).
 
 **Zabbix (etapa 3b):** o host `zabbix-server` (172.20.99.10, sem template) existe só para os itens internos do Zabbix, como `zabbix[proxy,proxy-filial,lastaccess]`, porque o server processa item interno só em host ativo. O host "Zabbix server" padrão continua desativado. A configuração da etapa está em `zabbix/config/3b/` (cenário web, triggers, dependências, mapa, notificação e dashboard).
+
+## Monitoramento (etapa 4)
+
+Contrato do Prometheus, Alertmanager e Grafana. Detalhes, alertas e dashboards estão no README (seção Prometheus, Alertmanager e Grafana).
+
+- **Coleta só pela rede de dados.** Todos os alvos têm IP 172.20.x ou 10.0.0.x. A única coleta que atravessa a WAN é a da sonda
+  da filial (172.20.20.30:9115), feita pelo Prometheus da matriz. A notificação por e-mail sai pela gerência (fora de banda).
+- **Labels:** `job`, `instance` (nome do host ou do alvo) e `site` (`matriz` ou `filial`). Nas sondas, `alvo` nomeia o destino.
+- **Regras** em `prometheus/rules/`: `alertas.yml` (severidade `critical` para sintoma e `warning` para causa, com `for:` curto)
+  e `regras-gravacao.yml` (prefixos `loja:`, convenção `nivel:metrica:operacoes`).
+- **Alertmanager:** o modelo `alertmanager/alertmanager.yml.tmpl` é preenchido na inicialização com as variáveis SMTP do `.env`.
+  Sem SMTP, o receptor é nulo e há aviso no log.
+- **Grafana:** datasource `prometheus` (uid fixo) e três dashboards em `grafana/dashboards/` (uids `cp-use`, `cp-red`,
+  `cp-negocio`), na pasta "Café Planalto". Provisionados como código; a interface não grava de volta.
+

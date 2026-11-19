@@ -1,0 +1,6 @@
+$ baseline: alertas por nome e estado (/api/v1/alerts)
+Counter()
+total alerts: 0
+$ docker ps db/dns/sonda
+$ GET caos
+{"latencia_ms":0,"taxa_erro":0.0}

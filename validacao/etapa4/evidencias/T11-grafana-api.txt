@@ -1,0 +1,94 @@
+$ curl -s -u admin:*** http://localhost:3000/api/datasources
+  prometheus Prometheus prometheus http://172.20.99.20:9090 default= True readOnly= True
+
+$ GET /api/search?type=dash-db (dashboards)
+  cp-red | Aplicação — método RED | Café Planalto
+  cp-use | Infraestrutura — método USE | Café Planalto
+  cp-negocio | Negócio — pedidos e faturamento | Café Planalto
+
+$ GET /api/health
+{
+  "database": "ok",
+  "version": "12.4.13",
+  "commit": "6367d911d57309d1da370872b8fd76237b5a0ffa"
+}
+--- provisionamento em arquivo:
+grafana/provisioning/dashboards/cafe-planalto.yml
+grafana/provisioning/datasources/prometheus.yml
+
+$ GET /api/dashboards/uid/cp-use -> paineis
+  titulo: Infraestrutura — método USE | pasta: Café Planalto | provisionedFile: True | provisionedExternalId: use.json
+  [row] CPU (utilização, saturação, erros)
+  - [timeseries] Utilização de CPU do host (%)
+  - [timeseries] Saturação: load por CPU
+  - [timeseries] Saturação: PSI de CPU (%)
+  - [timeseries] Erros: steal de CPU (%)
+  [row] Memória
+  - [timeseries] Utilização de memória do host (%)
+  - [timeseries] Saturação: PSI de memória (%)
+  - [timeseries] Saturação: swap em uso
+  - [timeseries] Erros: OOM kills (15 min)
+  [row] Disco
+  - [timeseries] Utilização de disco (%)
+  - [timeseries] Saturação: fila de I/O por disco
+  - [timeseries] Saturação: taxa de I/O (ops/s)
+  - [timeseries] Erros: sistemas de arquivos somente leitura
+  [row] Rede de dados (eth1 a eth3; eth0 é a gerência fora de banda)
+  - [timeseries] Utilização de rede (bit/s)
+  - [timeseries] Saturação: descartes de pacotes (pps)
+  - [timeseries] Erros de rede (pps)
+  [row] Contêineres (cAdvisor): CPU, memória, reinícios
+  - [timeseries] CPU por contêiner (% de um núcleo)
+  - [timeseries] Memória por contêiner (working set)
+  - [timeseries] Saturação: escrita em disco por contêiner (B/s)
+  - [stat] Reinícios de contêiner (30 min)
+  - [stat] Eventos OOM em contêineres (30 min)
+  - [timeseries] Reinícios por contêiner (30 min)
+  [row] Sondas da filial (blackbox) e serviços de apoio
+  - [timeseries] Sucesso das sondas (1 = ok)
+  - [timeseries] Latência das sondas (s)
+  - [timeseries] Sondas no ar (up do scrape)
+  - [stat] PostgreSQL no ar
+  - [stat] Conexões ativas no banco (loja)
+  - [stat] Conexões ativas no nginx
+  - [stat] nginx no ar
+  - [timeseries] PostgreSQL: transações e conexões
+  - [timeseries] nginx: requisições e conexões
+  total paineis (sem rows): 30
+$ GET /api/dashboards/uid/cp-red -> paineis
+  titulo: Aplicação — método RED | pasta: Café Planalto | provisionedFile: True | provisionedExternalId: red.json
+  [row] Visão geral da loja (método RED)
+  - [stat] Requisições por segundo
+  - [stat] Erros 5xx (taxa)
+  - [stat] Latência p95 (total)
+  - [stat] Pedidos por minuto
+  [row] Rate: requisições por segundo
+  - [timeseries] Requisições por segundo, por rota
+  - [timeseries] Requisições por segundo, por status
+  [row] Errors: taxa de 5xx
+  - [timeseries] Taxa de 5xx por rota (%)
+  - [timeseries] Respostas 5xx por segundo, por rota
+  [row] Duration: latência (p50, p95, p99) e referência de 300 ms
+  - [timeseries] Latência total (s)
+  - [timeseries] Latência p95 por rota (s)
+  [row] Nginx e banco (sinais de apoio)
+  - [timeseries] nginx: conexões ativas
+  - [timeseries] nginx: requisições por segundo
+  - [timeseries] API: conexões do pool em uso
+  [row] Logs (etapa 5: Loki)
+  - [text] Logs da loja
+  total paineis (sem rows): 14
+$ GET /api/dashboards/uid/cp-negocio -> paineis
+  titulo: Negócio — pedidos e faturamento | pasta: Café Planalto | provisionedFile: True | provisionedExternalId: negocio.json
+  [row] Agora e no período selecionado
+  - [stat] Pedidos por minuto (agora)
+  - [stat] Faturamento por minuto (agora)
+  - [stat] Ticket médio (5 min)
+  - [stat] Pedidos no período
+  - [stat] Faturamento no período
+  [row] Séries de negócio
+  - [timeseries] Pedidos por minuto
+  - [timeseries] Faturamento por minuto (R$)
+  - [timeseries] Faturamento acumulado desde o início da API (R$)
+  - [timeseries] Ticket médio (R$, 5 min)
+  total paineis (sem rows): 9

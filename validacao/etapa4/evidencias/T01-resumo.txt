@@ -1,0 +1,22 @@
+total activeTargets: 21
+job=alertmanager       instance=alertmanager                                  scrapeUrl=http://172.20.99.21:9093/metrics         health=up lastErr=
+job=api                instance=api                                           scrapeUrl=http://172.20.10.21:8000/metrics         health=up lastErr=
+job=blackbox-dns       instance=172.20.10.10                                  scrapeUrl=http://172.20.20.30:9115/probe?module=dns&target=172.20.10.10 health=up lastErr=
+job=blackbox-http      instance=http://loja.cafeplanalto.lab/                 scrapeUrl=http://172.20.20.30:9115/probe?module=http_2xx&target=http%3A%2F%2Floja.cafeplanalto.lab%2F health=up lastErr=
+job=blackbox-http      instance=http://loja.cafeplanalto.lab/api/produtos     scrapeUrl=http://172.20.20.30:9115/probe?module=http_2xx&target=http%3A%2F%2Floja.cafeplanalto.lab%2Fapi%2Fprodutos health=up lastErr=
+job=blackbox-icmp      instance=10.0.0.1                                      scrapeUrl=http://172.20.20.30:9115/probe?module=icmp&target=10.0.0.1 health=up lastErr=
+job=blackbox-icmp      instance=10.0.0.2                                      scrapeUrl=http://172.20.20.30:9115/probe?module=icmp&target=10.0.0.2 health=up lastErr=
+job=blackbox-icmp      instance=172.20.10.1                                   scrapeUrl=http://172.20.20.30:9115/probe?module=icmp&target=172.20.10.1 health=up lastErr=
+job=blackbox-icmp      instance=172.20.20.1                                   scrapeUrl=http://172.20.20.30:9115/probe?module=icmp&target=172.20.20.1 health=up lastErr=
+job=blackbox-icmp      instance=172.20.99.1                                   scrapeUrl=http://172.20.20.30:9115/probe?module=icmp&target=172.20.99.1 health=up lastErr=
+job=cadvisor           instance=cadvisor                                      scrapeUrl=http://172.20.99.26:8080/metrics         health=up lastErr=
+job=dns-coredns        instance=dns                                           scrapeUrl=http://172.20.10.10:9153/metrics         health=up lastErr=
+job=nginx              instance=nginx-exporter                                scrapeUrl=http://172.20.10.31:9113/metrics         health=up lastErr=
+job=node               instance=dns                                           scrapeUrl=http://172.20.10.10:9100/metrics         health=up lastErr=
+job=node               instance=web                                           scrapeUrl=http://172.20.10.20:9100/metrics         health=up lastErr=
+job=node               instance=api                                           scrapeUrl=http://172.20.10.21:9100/metrics         health=up lastErr=
+job=node               instance=db                                            scrapeUrl=http://172.20.10.22:9100/metrics         health=up lastErr=
+job=node               instance=r-filial                                      scrapeUrl=http://172.20.20.1:9100/metrics          health=up lastErr=
+job=node               instance=r-matriz                                      scrapeUrl=http://172.20.99.1:9100/metrics          health=up lastErr=
+job=postgres           instance=postgres-exporter                             scrapeUrl=http://172.20.10.30:9187/metrics         health=up lastErr=
+job=prometheus         instance=prometheus                                    scrapeUrl=http://localhost:9090/metrics            health=up lastErr=

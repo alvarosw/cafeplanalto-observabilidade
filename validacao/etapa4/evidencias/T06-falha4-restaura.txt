@@ -1,0 +1,16 @@
+$ date -Is; docker start clab-cafeplanalto-db  (restauracao da Falha 4)
+2026-11-19T03:25:32-03:00
+clab-cafeplanalto-db
+2026-11-19T03:25:32-03:00
+--- resolucao (marco zero = docker start db)
+[T06-restaura] inicio 2026-11-19T03:25:32-03:00 alvo=['PostgresForaDoAr', 'LojaIndisponivelFilial', 'LojaLenta', 'TaxaErrosAlta'] estado=resolved timeout=300s
+  t=   0.0s PostgresForaDoAr=firing, LojaIndisponivelFilial=firing, LojaLenta=firing, TaxaErrosAlta=firing
+  t=  15.0s PostgresForaDoAr=ausente, LojaIndisponivelFilial=firing, LojaLenta=firing, TaxaErrosAlta=firing
+  t=  45.1s PostgresForaDoAr=ausente, LojaIndisponivelFilial=ausente, LojaLenta=firing, TaxaErrosAlta=firing
+  t=  90.1s PostgresForaDoAr=ausente, LojaIndisponivelFilial=ausente, LojaLenta=ausente, TaxaErrosAlta=ausente
+RESULTADO: PostgresForaDoAr,LojaIndisponivelFilial,LojaLenta,TaxaErrosAlta sem firing em 90.1s apos o marco zero
+--- estado final de alertas:
+firing: ['ContainerReiniciando']
+pending: []
+--- pg_up e API:
+pg_up= 1

@@ -1,0 +1,21 @@
+{
+  "descricao": "Validacao independente da Etapa 4 (Prometheus, Alertmanager, Grafana, exporters e falhas injetadas) do Cafe Planalto. Testes executados no lab cafeplanalto ja no ar; nenhuma configuracao, codigo ou topologia alterados.",
+  "observacoes": [
+    "Falhas injetadas e restauradas, cada uma com medicao de disparo e resolucao em segundos: db (T06), caos 20% de erro (T07), caos 800 ms (T08), WAN r-filial eth1 (T09), dns (T10).",
+    "Efeito colateral esperado: docker start de db e dns dispara ContainerReiniciando por ~5 min (janela da regra). Foi aguardado para resolver antes de cada proximo teste e no estado final.",
+    "Medicoes com poll a cada 5 s na API do Prometheus; o instante de marco zero e o fim do docker stop ou a resposta do POST de caos. Precisao de ~5 s mais o intervalo de avaliacao.",
+    "Alertmanager: o contador alertmanager_notifications_total{integration=email} e zerado a cada restart do contêiner; por isso o valor vivo (2) difere do registrado no Mailpit (28) em desenvolvimento.",
+    "E-mail: nenhum e-mail real foi disparado nesta validacao. A configuracao foi validada por amtool e os envios reais foram conferidos nas evidencias de desenvolvimento (com enderecos e senhas redigidos).",
+    "Screenshots feitos com o contêiner mcp-hub-playwright e login pelo formulario do Grafana (validacao/etapa4/screenshot.js). A senha foi passada por variavel de ambiente e nao foi gravada.",
+    "Verificacao de segredos (T15) excluiu a propria pasta validacao/etapa4/evidencias, que contem saidas desta validacao, e o .env. Nenhum smtp_auth_password literal encontrado no restante do repositorio.",
+    "Nenhum problema de funcionamento encontrado. Todos os testes T01 a T16 passaram."
+  ],
+  "revisao": [
+    "Conferi o report.json: os 16 testes têm entrada, esperado e obtido com números medidos, e as evidências brutas existem em evidencias/.",
+    "Conferi o estado vivo: 21/21 alvos up, 0 alertas firing, e nenhum segredo ou endereço de e-mail nos arquivos versionados (grep pela senha e pelo endereço deu vazio).",
+    "Tempos medidos (firing): F1 50 s, F4 45 s, F5 55 s, F6 70 s e F7 55 s, todos dentro de 2 min. F2 e F3 foram medidos no desenvolvimento (45 s e 75 s), ver desenvolvimento/.",
+    "Corrigido depois da validação: as linhas de seção dos 3 dashboards estavam todas em y=0 e se empilhavam no topo; recalculei o gridPos. Também os indicadores 'PostgreSQL no ar' e 'nginx no ar' mostravam 1 em vermelho; agora exibem OK em verde e FORA em vermelho. Os screenshots em docs/img foram refeitos depois das correções.",
+    "Limitação aceita para laboratório: a senha SMTP aparece em docker inspect do alertmanager, porque o containerlab injeta o env-file. Ela não fica no repositório.",
+    "O Prometheus é publicado na porta 9091 do host, porque a 9090 já está ocupada por outro serviço da máquina; dentro do lab ele continua na 9090."
+  ]
+}

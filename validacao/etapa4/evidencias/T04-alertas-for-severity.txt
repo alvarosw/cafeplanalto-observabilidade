@@ -1,0 +1,14 @@
+LojaIndisponivelFilial     for=1m severity=critical
+SondaFilialInacessivel     for=30s severity=critical
+LojaLenta                  for=30s severity=critical
+TaxaErrosAlta              for=30s severity=critical
+ApiForaDoAr                for=30s severity=critical
+PostgresForaDoAr           for=30s severity=critical
+DnsFalhando                for=30s severity=warning
+RoteadorInacessivel        for=1m severity=warning
+LatenciaWanAlta            for=1m severity=warning
+CpuAltaHost                for=2m severity=warning
+MemoriaAltaHost            for=2m severity=warning
+ContainerReiniciando       for=30s severity=warning
+ExportadorIndisponivel     for=1m severity=warning
+total alertas: 13

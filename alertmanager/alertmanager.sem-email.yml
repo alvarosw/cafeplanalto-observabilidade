@@ -1,0 +1,12 @@
+# Usado quando o SMTP nao esta configurado no .env (ZBX_SMTP_SERVER ou ALERTA_EMAIL_PARA vazio).
+# Os alertas continuam calculados pelo Prometheus e aparecem na interface do Alertmanager (9093),
+# mas nenhum e-mail sai. O entrypoint registra o aviso no log do contêiner.
+route:
+  receiver: sem-email
+  group_by: ['alertname', 'severity']
+  group_wait: 30s
+  group_interval: 2m
+  repeat_interval: 2h
+
+receivers:
+  - name: sem-email

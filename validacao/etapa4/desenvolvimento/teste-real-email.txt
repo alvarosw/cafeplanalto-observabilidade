@@ -1,0 +1,9 @@
+antes: notificacoes email = 0.0  falhas = 0.0
+clab-cafeplanalto-node-web
+pausado node-web em 03:11:09
+ExportadorIndisponivel firing em 90 s
+clab-cafeplanalto-node-web
+despausado node-web em 03:14:19
+resolvido no Prometheus em 5 s
+depois: notificacoes email = 2.0  falhas = 0.0  (esperado 2 e 0), espera: 60 s
+FIM_REAL

@@ -1,0 +1,30 @@
+# Blackbox exporter da filial (no sonda, 172.20.20.30:9115). Modulos chamados pelo Prometheus da matriz.
+# ICMP usa socket raw (privileged): o contêiner tem NET_RAW e o processo roda como root (imagem oficial).
+
+modules:
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+
+  dns:
+    prober: dns
+    timeout: 3s
+    dns:
+      query_name: loja.cafeplanalto.lab
+      query_type: A
+      valid_rcodes: [NOERROR]
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      validate_answer_rrs:
+        fail_if_not_matches_regexp:
+          - '172\.20\.10\.20$'
+
+  icmp:
+    prober: icmp
+    timeout: 4s
+    icmp:
+      preferred_ip_protocol: ip4

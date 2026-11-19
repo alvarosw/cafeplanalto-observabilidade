@@ -1,0 +1,12 @@
+$ make test-rede
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+exit=0

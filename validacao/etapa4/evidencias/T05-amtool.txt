@@ -1,0 +1,15 @@
+$ docker exec clab-cafeplanalto-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+alertmanager.yml
+smtp_password
+src
+templates
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 1 templates
+  SUCCESS
+
+exit=0

@@ -1,0 +1,9 @@
+$ docker run ... screenshot.js http://localhost:3000 /work/evidencias/T12-use.png d/cp-use?kiosk&from=now-30m&to=now
+screenshot_ok /work/evidencias/T12-use.png url=http://localhost:3000/d/cp-use/infraestrutura-e28094-metodo-use?kiosk=true&from=now-30m&to=now&timezone=America%2FSao_Paulo&orgId=1&var-instance=$__all&refresh=15s
+exit=0
+$ docker run ... screenshot.js http://localhost:3000 /work/evidencias/T13-red.png d/cp-red?kiosk&from=now-30m&to=now
+screenshot_ok /work/evidencias/T13-red.png url=http://localhost:3000/d/cp-red/aplicacao-e28094-metodo-red?kiosk=true&from=now-30m&to=now&timezone=America%2FSao_Paulo&orgId=1&refresh=15s
+exit=0
+$ docker run ... screenshot.js http://localhost:3000 /work/evidencias/T14-negocio.png d/cp-negocio?kiosk&from=now-30m&to=now
+screenshot_ok /work/evidencias/T14-negocio.png url=http://localhost:3000/d/cp-negocio/negocio-e28094-pedidos-e-faturamento?kiosk=true&from=now-30m&to=now&timezone=America%2FSao_Paulo&orgId=1&refresh=15s
+exit=0

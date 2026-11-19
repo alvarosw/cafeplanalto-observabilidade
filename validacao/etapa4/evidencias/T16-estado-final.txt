@@ -1,0 +1,23 @@
+$ alertas firing (/api/v1/alerts)
+firing: [] pending: []
+$ GET caos
+{"latencia_ms":0,"taxa_erro":0.0}
+$ alvos
+alvos: 21 Counter({'up': 21})
+$ make test-rede
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+exit=0
+$ containers do lab
+29
+todos Up
+$ r-filial eth1
+eth1@if4048      UP             aa:c1:ab:a3:04:a6 <BROADCAST,MULTICAST,UP,LOWER_UP> 

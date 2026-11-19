@@ -1,0 +1,15 @@
+# Provedor dos dashboards do Cafe Planalto: os JSON de grafana/dashboards/ viram a pasta "Café Planalto".
+# allowUiUpdates: false -> alteracoes feitas na interface nao sao gravadas; o que vale e o arquivo.
+apiVersion: 1
+
+providers:
+  - name: cafe-planalto
+    orgId: 1
+    folder: Café Planalto
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

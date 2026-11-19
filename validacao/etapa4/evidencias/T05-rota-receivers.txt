@@ -1,0 +1,15 @@
+Redigido: campos smtp_*, auth, to/from e enderecos removidos; apenas nomes e agrupamento.
+global:
+route:
+  receiver: email-gerencia
+  group_by:
+  - alertname
+  - severity
+  continue: false
+  group_wait: 30s
+  group_interval: 2m
+  repeat_interval: 2h
+receivers:
+- name: email-gerencia
+  email_configs: [<redigido>]
+templates:

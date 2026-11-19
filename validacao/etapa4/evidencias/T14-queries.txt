@@ -1,0 +1,38 @@
+=== T14: consultas dos paineis de negocio e RED (valores)
+QUERY: sum(rate(pedidos_criados_total[1m])) * 60
+  series=1
+   {} => 54.66666666666666
+QUERY: sum(rate(pedidos_valor_reais_total[1m])) * 60
+  series=1
+   {} => 4325.20000000003
+QUERY: sum(rate(pedidos_valor_reais_total[5m])) / sum(rate(pedidos_criados_total[5m]))
+  series=1
+   {} => 71.37770897832682
+QUERY: sum(pedidos_valor_reais_total)
+  series=1
+   {} => 262944.2999999967
+QUERY: loja:pedidos:rate1m
+  series=1
+   {"__name__": "loja:pedidos:rate1m"} => 0.911111111111111
+QUERY: loja:faturamento_reais:rate1m
+  series=1
+   {"__name__": "loja:faturamento_reais:rate1m"} => 72.08666666666717
+QUERY: loja:ticket_medio:ratio_rate5m
+  series=1
+   {"__name__": "loja:ticket_medio:ratio_rate5m"} => 71.37770897832682
+QUERY: sum(rate(http_requests_total[1m]))
+  series=1
+   {} => 5.377777777777776
+
+=== T14 query direta de painel no Grafana (datasource proxy)
+Pedidos por minuto (agora) :: loja:pedidos:rate1m * 60
+Faturamento por minuto (agora) :: loja:faturamento_reais:rate1m * 60
+Ticket médio (5 min) :: loja:ticket_medio:ratio_rate5m
+Pedidos no período :: sum(increase(pedidos_criados_total[$__range]))
+Faturamento no período :: sum(increase(pedidos_valor_reais_total[$__range]))
+Pedidos por minuto :: loja:pedidos:rate1m * 60
+Pedidos por minuto :: sum(rate(pedidos_criados_total[5m])) * 60
+Faturamento por minuto (R$) :: loja:faturamento_reais:rate1m * 60
+Faturamento acumulado desde o início da API (R$) :: sum(pedidos_valor_reais_total)
+Ticket médio (R$, 5 min) :: loja:ticket_medio:ratio_rate5m
+total queries: 10

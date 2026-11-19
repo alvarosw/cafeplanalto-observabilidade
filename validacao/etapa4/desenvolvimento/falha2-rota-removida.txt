@@ -1,0 +1,9 @@
+silencio criado 5e18a248
+antes: probe_success = 8 series
+remove rota: (0, '')
+SondaFilialInacessivel firing em 45 s
+durante: probe_success = 0 series (sonda some); up blackbox = ['0', '0', '0', '0', '0', '0', '0', '0']
+restaura rota: (0, '')
+resolvido em 15 s; probe_success = 8 series
+silencio removido
+FIM_F2

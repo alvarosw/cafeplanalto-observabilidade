@@ -1,0 +1,4 @@
+[T16-espera-containerreiniciando] inicio 2026-11-19T03:38:57-03:00 alvo=['ContainerReiniciando'] estado=resolved timeout=330s
+  t=   0.0s ContainerReiniciando=firing
+  t=  70.1s ContainerReiniciando=ausente
+RESULTADO: ContainerReiniciando sem firing em 70.1s apos o marco zero

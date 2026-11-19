@@ -19,6 +19,17 @@
 # configurar o IP (CP_ESPERA_IP) e sobe o servico com su-exec. O exec: roda como root.
 # Agentes: ZBX_ENABLEPERSISTENTBUFFER=1 e obrigatorio na imagem oficial 8.0 (sem ele o agente sai ao iniciar).
 # Provisionamento do Zabbix: `make zabbix-provision` (automatico no `make up`), ver zabbix/.
+#
+# Etapa 4 (Prometheus, Alertmanager, Grafana e exporters):
+#   - prometheus (172.20.99.20), alertmanager (.21), grafana (.22), cadvisor (.26), na gerencia.
+#   - postgres-exporter (172.20.10.30) e nginx-exporter (172.20.10.31), na LAN de servicos.
+#   - sonda (172.20.20.30) passa a ser o blackbox exporter da filial (sondas HTTP, DNS e ICMP).
+#   - node-* sao sidecars node_exporter com network-mode: container:<dono> (mesmo netns do servico).
+#     Em contêiner, o node_exporter le o kernel compartilhado do host; o detalhe por contêiner vem do cAdvisor.
+#   - Imagens finas (images/prometheus, alertmanager, grafana, cadvisor, postgres-exporter,
+#     nginx-exporter) existem porque o exec: precisa de root (ip) e as imagens oficiais rodam como nobody
+#     ou nao tem shell. Ver README, secao Prometheus e Grafana.
+#   - env-files do alertmanager e do grafana: ${CP_ENV_FILE}, escolhido pelo Makefile (padrao .env).
 name: cafeplanalto
 
 mgmt:
@@ -230,6 +241,103 @@ topology:
         - *resolv_busca
 
     # ============================================================
+    # LAN SERVICOS - exporters (etapa 4)
+    # ============================================================
+    # postgres_exporter: DSN com o papel zbx_monitor (pg_monitor), o mesmo do Zabbix (README, Loja)
+    postgres-exporter:
+      kind: linux
+      image: cafeplanalto/postgres-exporter:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: exporter
+        lan: servicos
+      env:
+        DATA_SOURCE_NAME: "postgresql://zbx_monitor:ZbxMonitor2026@172.20.10.22:5432/loja?sslmode=disable"
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.30/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # nginx-prometheus-exporter: le o stub_status da loja (allow 172.20.0.0/16 no nginx)
+    nginx-exporter:
+      kind: linux
+      image: cafeplanalto/nginx-exporter:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: exporter
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.31/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # METRICAS DE HOST: node_exporter em sidecars (etapa 4)
+    # ============================================================
+    # Cada sidecar compartilha o netns do servico (mesmo IP da LAN). Sem exec: o netns ja esta
+    # configurado pelo dono. Porta 9100 no IP do servico.
+    node-dns:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:ns-dns
+      labels:
+        papel: agente-metricas
+        servico: dns
+        lan: servicos
+
+    node-web:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:web
+      labels:
+        papel: agente-metricas
+        servico: web
+        lan: servicos
+
+    node-api:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:api
+      labels:
+        papel: agente-metricas
+        servico: api
+        lan: servicos
+
+    node-db:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:ns-db
+      labels:
+        papel: agente-metricas
+        servico: db
+        lan: servicos
+
+    # Roteadores (opcional, para o painel USE de rede). 172.20.99.1 (matriz) e 172.20.20.1 (filial)
+    node-r-matriz:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:r-matriz
+      labels:
+        papel: agente-metricas
+        servico: r-matriz
+        lan: gerencia
+
+    node-r-filial:
+      kind: linux
+      image: prom/node-exporter:v1.12.1
+      network-mode: container:r-filial
+      labels:
+        papel: agente-metricas
+        servico: r-filial
+        lan: filial
+
+    # ============================================================
     # LAN GERENCIA 172.20.99.0/24 (gateway 172.20.99.1)
     # ============================================================
     zabbix-server:
@@ -324,11 +432,18 @@ topology:
 
     prometheus:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/prometheus:latest
       cap-add: [NET_ADMIN]
+      # Fixa na gerencia. Publicada no host em 9091: a porta 9090 do host e do mcp-hub-proxy (ver README)
+      mgmt-ipv4: 172.30.0.201
+      ports:
+        - "9091:9090"
       labels:
         papel: monitoramento
         lan: gerencia
+      binds:
+        - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        - ../prometheus/rules:/etc/prometheus/rules:ro
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.20/24 dev eth1
@@ -339,8 +454,18 @@ topology:
 
     alertmanager:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/alertmanager:latest
       cap-add: [NET_ADMIN]
+      mgmt-ipv4: 172.30.0.202
+      ports:
+        - "9093:9093"
+      # SMTP do .env (mesmas variaveis do Zabbix). O entrypoint gera a configuracao (ver alertmanager/).
+      env-files:
+        - ${CP_ENV_FILE:-../.env.example}
+      binds:
+        - ../alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/src/alertmanager.yml.tmpl:ro
+        - ../alertmanager/alertmanager.sem-email.yml:/etc/alertmanager/src/alertmanager.sem-email.yml:ro
+        - ../alertmanager/templates:/etc/alertmanager/templates:ro
       labels:
         papel: monitoramento
         lan: gerencia
@@ -354,14 +479,48 @@ topology:
 
     grafana:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/grafana:latest
       cap-add: [NET_ADMIN]
+      mgmt-ipv4: 172.30.0.203
+      # UI no host: http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD do .env)
+      ports:
+        - "3000:3000"
+      env:
+        GF_SERVER_ROOT_URL: "http://localhost:3000"
+      env-files:
+        - ${CP_ENV_FILE:-../.env.example}
+      binds:
+        - ../grafana/provisioning:/etc/grafana/provisioning:ro
+        - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
       labels:
         papel: monitoramento
         lan: gerencia
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.22/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # cAdvisor: metricas por contêiner (CPU, memoria, reinicios). Montagens padrao do cAdvisor.
+    cadvisor:
+      kind: linux
+      image: cafeplanalto/cadvisor:latest
+      cap-add: [NET_ADMIN]
+      privileged: true
+      binds:
+        - /:/rootfs:ro
+        - /var/run:/var/run:rw
+        - /sys:/sys:ro
+        - /var/lib/docker/:/var/lib/docker:ro
+        - /dev/disk/:/dev/disk:ro
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.26/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.99.1
         - ip route add 10.0.0.0/30 via 172.20.99.1
         - *resolv_ns
@@ -432,13 +591,17 @@ topology:
         - *resolv_ns
         - *resolv_busca
 
+    # Blackbox exporter da filial (etapa 4). O Prometheus da matriz raspa 172.20.20.30:9115 pela WAN.
+    # NET_RAW para o ICMP (socket raw). A imagem oficial roda como root, que o ICMP exige.
     sonda:
       kind: linux
-      image: cafeplanalto/host:latest
-      cap-add: [NET_ADMIN]
+      image: prom/blackbox-exporter:v0.29.1
+      cap-add: [NET_ADMIN, NET_RAW]
       labels:
         papel: sonda
         lan: filial
+      binds:
+        - ../sonda/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
       exec:
         - *limpa_hosts
         - ip addr add 172.20.20.30/24 dev eth1
@@ -483,6 +646,11 @@ topology:
     - endpoints: ["alertmanager:eth1", "sw-gerencia:e12"]
     - endpoints: ["grafana:eth1", "sw-gerencia:e13"]
     - endpoints: ["loki:eth1", "sw-gerencia:e14"]
+
+    # Etapa 4: cAdvisor (gerencia) e exporters (servicos)
+    - endpoints: ["cadvisor:eth1", "sw-gerencia:e18"]
+    - endpoints: ["postgres-exporter:eth1", "sw-servicos:e19"]
+    - endpoints: ["nginx-exporter:eth1", "sw-servicos:e20"]
 
     # LAN Filial
     - endpoints: ["zabbix-proxy:eth1", "sw-filial:e17"]

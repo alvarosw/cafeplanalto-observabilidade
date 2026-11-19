@@ -1,0 +1,80 @@
+# Roteiro de falhas da etapa 4 (scripts em scratchpad; medidas pela API do Prometheus, /api/v1/alerts)
+# Tempo ate disparar = desde a injecao. Tempo ate resolver = desde a restauracao.
+# Execucao 1 (sem manter a falha apos a deteccao): F1, F7 e F3 resolveram antes do group_wait de 30 s, por isso nao geraram e-mail.
+# F5 da execucao 1 nao vale: LojaLenta ja estava disparado (efeito do F4). Refeito com linha de base.
+
+## Execucao 1
+
+### F1 WAN fora (eth1 do r-filial down)
+  injeta rc=0 
+  disparou em 45s: ['SondaFilialInacessivel']
+  restaura rc=0 
+  resolveu em 15s
+
+### F4 banco parado (docker stop db)
+  injeta rc=0 clab-cafeplanalto-db
+  disparou em 75s: ['LojaIndisponivelFilial', 'PostgresForaDoAr']
+  restaura rc=0 clab-cafeplanalto-db
+  resolveu em 60s
+
+### F5 latencia 800 ms na API
+  injeta rc=0 {"latencia_ms":800,"taxa_erro":0.0}
+  disparou em 0s: ['LojaLenta']
+  restaura rc=0 {"latencia_ms":0,"taxa_erro":0.0}
+  resolveu em 45s
+
+### F6 taxa de erro 20% na API
+  injeta rc=0 {"latencia_ms":0,"taxa_erro":0.2}
+  disparou em 70s: ['TaxaErrosAlta']
+  restaura rc=0 {"latencia_ms":0,"taxa_erro":0.0}
+  resolveu em 60s
+
+### F7 DNS parado (docker stop dns)
+  injeta rc=0 clab-cafeplanalto-dns
+  disparou em 50s: ['DnsFalhando']
+  restaura rc=0 clab-cafeplanalto-dns
+  resolveu em 15s
+
+### F3 netem 300 ms + 5% perda na WAN (r-filial eth1)
+  injeta rc=0 
+  disparou em 75s: ['LatenciaWanAlta']
+  restaura rc=0 
+  resolveu em 15s
+FALHAS_FIM
+
+## F5 refeito (linha de base limpa)
+
+### F5 latencia 800 ms na API
+  linha de base sem alertas em 140 s
+  injeta rc=0 {"latencia_ms":800,"taxa_erro":0.0}
+  disparou em 55s: ['LojaLenta']
+  restaura rc=0 {"latencia_ms":0,"taxa_erro":0.0}
+  resolveu em 60s
+F5_FIM
+
+## Reexecucao F1, F7 e F3 com falha mantida 100 s apos a deteccao
+
+### F1 WAN fora (eth1 do r-filial down)
+  linha de base sem alertas em 0 s
+  injeta rc=0 
+  disparou em 45s: ['SondaFilialInacessivel']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 
+  resolveu em 20s
+
+### F7 DNS parado (docker stop dns)
+  linha de base sem alertas em 0 s
+  injeta rc=0 clab-cafeplanalto-dns
+  disparou em 50s: ['DnsFalhando']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 clab-cafeplanalto-dns
+  resolveu em 20s
+
+### F3 netem 300 ms + 5% perda na WAN (r-filial eth1)
+  linha de base sem alertas em 0 s
+  injeta rc=0 
+  disparou em 75s: ['LatenciaWanAlta']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 
+  resolveu em 20s
+REEXEC_FIM

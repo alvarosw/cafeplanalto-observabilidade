@@ -1,0 +1,135 @@
+# Prometheus do Cafe Planalto (matriz, 172.20.99.20). Contrato: docs/arquitetura.md; README, secao Prometheus.
+# Coleta somente pela rede de dados (172.20.x e 10.0.0.x). A sonda da filial (172.20.20.30) e
+# raspada pela WAN: o Prometheus da matriz consulta o blackbox da filial com o relabel padrao de multi-target.
+# Retencao 7 dias e --web.enable-lifecycle definidos na imagem (images/prometheus/Dockerfile).
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: cafeplanalto
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['172.20.99.21:9093']
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+        labels: {instance: prometheus, site: matriz}
+
+  # node_exporter: sidecars nos netns de cada servico (ver topologia). Em contêiner, as metricas de
+  # CPU e memoria sao do kernel compartilhado do host; o detalhe por contêiner vem do cAdvisor.
+  - job_name: node
+    static_configs:
+      - targets: ['172.20.10.10:9100']
+        labels: {instance: dns, site: matriz}
+      - targets: ['172.20.10.20:9100']
+        labels: {instance: web, site: matriz}
+      - targets: ['172.20.10.21:9100']
+        labels: {instance: api, site: matriz}
+      - targets: ['172.20.10.22:9100']
+        labels: {instance: db, site: matriz}
+      - targets: ['172.20.99.1:9100']
+        labels: {instance: r-matriz, site: matriz}
+      - targets: ['172.20.20.1:9100']
+        labels: {instance: r-filial, site: filial}
+
+  - job_name: api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['172.20.10.21:8000']
+        labels: {instance: api, site: matriz}
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['172.20.99.26:8080']
+        labels: {instance: cadvisor, site: matriz}
+
+  - job_name: postgres
+    static_configs:
+      - targets: ['172.20.10.30:9187']
+        labels: {instance: postgres-exporter, site: matriz}
+
+  - job_name: nginx
+    static_configs:
+      - targets: ['172.20.10.31:9113']
+        labels: {instance: nginx-exporter, site: matriz}
+
+  # CoreDNS (metricas na porta 9153 do servico dns)
+  - job_name: dns-coredns
+    static_configs:
+      - targets: ['172.20.10.10:9153']
+        labels: {instance: dns, site: matriz}
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ['172.20.99.21:9093']
+        labels: {instance: alertmanager, site: matriz}
+
+  # Sondas da filial: o alvo real vai para o parametro target; o scrape vai ao blackbox da sonda (WAN).
+  - job_name: blackbox-http
+    metrics_path: /probe
+    scrape_interval: 10s
+    scrape_timeout: 8s
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://loja.cafeplanalto.lab/']
+        labels: {alvo: loja-pagina, site: filial, sonda: sonda}
+      - targets: ['http://loja.cafeplanalto.lab/api/produtos']
+        labels: {alvo: loja-catalogo, site: filial, sonda: sonda}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.20.20.30:9115
+
+  - job_name: blackbox-dns
+    metrics_path: /probe
+    scrape_interval: 10s
+    scrape_timeout: 8s
+    params:
+      module: [dns]
+    static_configs:
+      - targets: ['172.20.10.10']
+        labels: {alvo: dns-loja, site: filial, sonda: sonda}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.20.20.30:9115
+
+  - job_name: blackbox-icmp
+    metrics_path: /probe
+    scrape_interval: 10s
+    scrape_timeout: 8s
+    params:
+      module: [icmp]
+    static_configs:
+      - targets: ['10.0.0.1']
+        labels: {alvo: r-matriz-wan, site: filial, sonda: sonda}
+      - targets: ['10.0.0.2']
+        labels: {alvo: r-filial-wan, site: filial, sonda: sonda}
+      - targets: ['172.20.20.1']
+        labels: {alvo: r-filial-lan, site: filial, sonda: sonda}
+      - targets: ['172.20.99.1']
+        labels: {alvo: r-matriz-gerencia, site: filial, sonda: sonda}
+      - targets: ['172.20.10.1']
+        labels: {alvo: r-matriz-servicos, site: filial, sonda: sonda}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.20.20.30:9115

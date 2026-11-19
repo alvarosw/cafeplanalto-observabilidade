@@ -1,0 +1,12 @@
+$ docker exec clab-cafeplanalto-r-filial ip link set eth1 up (restauracao)
+2026-11-19T03:34:40-03:00
+eth1@if4048      UP             aa:c1:ab:a3:04:a6 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+--- poll SondaFilialInacessivel resolvido (marco zero = eth1 up)
+[T09-restaura] inicio 2026-11-19T03:34:40-03:00 alvo=['SondaFilialInacessivel'] estado=resolved timeout=240s
+  t=   0.0s SondaFilialInacessivel=firing/firing/firing/firing/firing/firing/firing/firing
+  t=  10.0s SondaFilialInacessivel=ausente
+RESULTADO: SondaFilialInacessivel sem firing em 10.0s apos o marco zero
+--- alvos blackbox apos restauracao:
+blackbox targets: 8 Counter({'up': 8})
+--- firing agora:
+firing: []

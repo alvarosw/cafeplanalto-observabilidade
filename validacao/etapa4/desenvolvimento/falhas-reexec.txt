@@ -1,0 +1,25 @@
+
+### F1 WAN fora (eth1 do r-filial down)
+  linha de base sem alertas em 0 s
+  injeta rc=0 
+  disparou em 45s: ['SondaFilialInacessivel']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 
+  resolveu em 20s
+
+### F7 DNS parado (docker stop dns)
+  linha de base sem alertas em 0 s
+  injeta rc=0 clab-cafeplanalto-dns
+  disparou em 50s: ['DnsFalhando']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 clab-cafeplanalto-dns
+  resolveu em 20s
+
+### F3 netem 300 ms + 5% perda na WAN (r-filial eth1)
+  linha de base sem alertas em 0 s
+  injeta rc=0 
+  disparou em 75s: ['LatenciaWanAlta']
+  mantem a falha por 100 s (apos a deteccao)
+  restaura rc=0 
+  resolveu em 20s
+REEXEC_FIM

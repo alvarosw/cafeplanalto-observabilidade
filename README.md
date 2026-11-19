@@ -4,9 +4,9 @@ Laboratório de redes com Containerlab: duas unidades (matriz e filial) ligadas 
 enlace WAN, com roteamento estático, firewall, DNS interno e monitoramento.
 O contrato de endereços, nomes e convenções está em [docs/arquitetura.md](docs/arquitetura.md).
 
-**Status:** Etapa 3b (Zabbix: cenário web, triggers, dependências, mapa, dashboard e notificação por e-mail),
-sobre a 3a (Zabbix 8.0 LTS, coleta e provisionamento como código) e as etapas 1 (rede e DNS) e 2 (loja e carga).
-Prometheus e demais serviços entram nas próximas etapas.
+**Status:** Etapa 4 (Prometheus com hosts, contêineres, loja e exporters; blackbox na filial; alertas e recording
+rules; Alertmanager com e-mail agrupado; Grafana com três dashboards), sobre a 3b (Zabbix), a 3a (Zabbix 8.0 LTS),
+a 2 (loja e carga) e a 1 (rede e DNS). Loki, Tempo e Alloy (logs e traces) entram na etapa 5.
 
 ## Pré-requisitos
 
@@ -34,6 +34,8 @@ A partir da raiz do repositório:
 | `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
 | `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
 | `make build` | Só reconstrói as imagens em `images/*` |
+| `make pull` | Baixa as imagens públicas fixadas (blackbox, node_exporter), se faltarem. `make up` já chama |
+| `make up ENV_FILE=outro.env` | Sobe o lab lendo as variáveis de e-mail e do Grafana de outro arquivo (padrão `.env`) |
 
 `make up` funciona a partir de um estado limpo (sem passos manuais).
 
@@ -194,6 +196,13 @@ images/api/                      API FastAPI da loja (Python 3.12, métricas, lo
 images/db/                       PostgreSQL 16 com esquema, seed e usuário de monitoramento
 images/web/                       nginx com OpenTelemetry: página da loja e proxy /api/
 images/cliente-carga/            k6 em loop (carga contínua da filial)
+images/prometheus/, images/alertmanager/, images/grafana/, images/cadvisor/, images/postgres-exporter/, images/nginx-exporter/
+                                 imagens finas (etapa 4): trocam o usuário depois do exec: da rede (ver docs/arquitetura.md)
+sonda/blackbox.yml               módulos do blackbox da filial (http, dns, icmp)
+prometheus/                      prometheus.yml (scrape) e rules/ (alertas e regras de gravação)
+alertmanager/                    modelo de configuração, receptor sem e-mail, template de e-mail em português
+grafana/provisioning/            datasource Prometheus e provedor de dashboards
+grafana/dashboards/              dashboards USE, RED e Negócio (JSON, uids cp-use, cp-red, cp-negocio)
 images/zabbix-*/                 Zabbix 8.0: server, web, db, proxy e agent (imagens finas sobre as oficiais)
 zabbix/provisionar.py            provisionador (stdlib, API JSON-RPC, idempotente)
 zabbix/config/3a/                configuração versionada da etapa 3a (grupos, templates, hosts, proxy)
@@ -202,6 +211,160 @@ zabbix/export/                   export dos templates, hosts e mapa do laborató
 scripts/test-rede.sh             checagem rápida (make test-rede)
 docs/arquitetura.md              contrato do projeto
 ```
+
+## Prometheus, Alertmanager e Grafana (etapa 4)
+
+Tudo sobe com `make up` e está no repositório: topologia, configuração do Prometheus, regras, modelo do
+Alertmanager, provisionamento e JSON dos dashboards. Não há passo manual.
+
+### Acessos
+
+| Serviço | Endereço | Login | IP na rede de dados |
+|---|---|---|---|
+| Grafana | http://localhost:3000 | `admin` / `GRAFANA_ADMIN_PASSWORD` (padrão de laboratório `CafePlanalto2026`, em `.env.example`) | 172.20.99.22 |
+| Prometheus | http://localhost:9091 | sem login | 172.20.99.20 |
+| Alertmanager | http://localhost:9093 | sem login | 172.20.99.21 |
+| cAdvisor | 172.20.99.26:8080 (sem porta publicada) | | 172.20.99.26 |
+
+A porta 9090 do host está ocupada pelo `mcp-hub-proxy` (outro serviço, fora do lab). Por isso o Prometheus
+publica **9091** no host (dentro do contêiner continua 9090). Não derrubei o `mcp-hub-proxy`.
+
+### Alvos
+
+Todos os alvos são raspados pela rede de dados (172.20.x e 10.0.0.x). Só a sonda da filial é raspada pela WAN.
+
+| Job | Alvo (instance) | Fonte |
+|---|---|---|
+| node | dns, web, api, db (netns dos serviços), r-matriz, r-filial | node_exporter em sidecar, porta 9100 |
+| api | api (172.20.10.21:8000) | `/metrics` da FastAPI |
+| cadvisor | cadvisor (172.20.99.26:8080) | métricas por contêiner |
+| postgres | postgres-exporter (172.20.10.30:9187) | postgres_exporter, usuário `zbx_monitor` (papel `pg_monitor`) |
+| nginx | nginx-exporter (172.20.10.31:9113) | `stub_status` da loja (`/nginx_status`) |
+| dns-coredns | dns (172.20.10.10:9153) | CoreDNS |
+| alertmanager, prometheus | próprios | métricas internas |
+| blackbox-http, blackbox-dns, blackbox-icmp | alvo (`alvo`) | blackbox na sonda, 172.20.20.30:9115 |
+
+Labels: `job`, `instance` (nome do host ou do alvo) e `site` (`matriz` ou `filial`). Nas sondas, `alvo` nomeia o destino
+(`loja-pagina`, `loja-catalogo`, `dns-loja`, `r-matriz-wan`, `r-filial-wan`, `r-filial-lan`, `r-matriz-gerencia`, `r-matriz-servicos`).
+
+**node_exporter em contêiner.** Os sidecars leem o kernel compartilhado do host: CPU, memória e disco são do host (o mesmo
+valor em todos os sidecars). A rede é a do netns de cada serviço. O detalhe por contêiner vem do cAdvisor.
+
+### Sondas da filial (blackbox)
+
+O contêiner `sonda` (172.20.20.30) roda o blackbox exporter oficial com `sonda/blackbox.yml`:
+
+- `http_2xx`: GET em `http://loja.cafeplanalto.lab/` e `/api/produtos`, aceita só 200, prefere IPv4.
+- `dns`: consulta A de `loja.cafeplanalto.lab` no DNS 172.20.10.10 e valida que a resposta contém 172.20.10.20.
+- `icmp`: 10.0.0.1, 10.0.0.2, 172.20.20.1, 172.20.99.1 e 172.20.10.1. O ICMP usa socket raw: o contêiner tem
+  `NET_RAW` e o processo roda como root (exigência do socket raw na imagem oficial).
+
+O Prometheus da matriz usa o relabel padrão de multi-target: o alvo real vai para `target` e o scrape vai para a sonda.
+
+| Falha | Como aparece |
+|---|---|
+| WAN fora (`ip link set eth1 down` no r-filial) | `up{job=~"blackbox-.*"} == 0` (o scrape pela WAN falha) |
+| Rota removida (`ip route del 172.20.20.0/24` no r-matriz) | igual: a sonda some do Prometheus |
+| Enlace lento (netem) | `probe_duration_seconds` sobe (ICMP até 10.0.0.1 e 172.20.10.1) |
+| DNS parado | `probe_success{job="blackbox-dns"} == 0`; a loja da filial também falha, porque a sonda resolve o nome pelo DNS interno |
+
+### Alertas
+
+Arquivo `prometheus/rules/alertas.yml`. `critical` é sintoma que o usuário percebe; `warning` é causa ou condição de
+infraestrutura. Todos têm `for:` curto (30 s a 2 min), `severity` e as anotações `summary` e `description` em português.
+
+| Alerta | Severidade | for | Condição |
+|---|---|---|---|
+| LojaIndisponivelFilial | critical | 1 m | sonda HTTP da filial sem 200 |
+| SondaFilialInacessivel | critical | 30 s | `up{job=~"blackbox-.*"} == 0` |
+| LojaLenta | critical | 30 s | p95 total da API acima de 0,3 s (`loja:latencia_p95:1m`) |
+| TaxaErrosAlta | critical | 30 s | 5xx acima de 5% (`loja:http_erros:ratio_rate1m`) |
+| ApiForaDoAr | critical | 30 s | `up{job="api"} == 0` |
+| PostgresForaDoAr | critical | 30 s | `pg_up == 0` |
+| DnsFalhando | warning | 30 s | sonda DNS falha |
+| RoteadorInacessivel | warning | 1 m | sonda ICMP falha |
+| LatenciaWanAlta | warning | 1 m | ICMP até 10.0.0.1, 172.20.10.1 ou 172.20.99.1 acima de 200 ms |
+| CpuAltaHost | warning | 2 m | CPU do host acima de 85% |
+| MemoriaAltaHost | warning | 2 m | memória do host acima de 90% |
+| ContainerReiniciando | warning | 30 s | início de contêiner mudou nos últimos 5 min (cAdvisor) |
+| ExportadorIndisponivel | warning | 1 m | `up` = 0 em node, cadvisor, postgres ou nginx |
+
+### Regras de gravação
+
+Arquivo `prometheus/rules/regras-gravacao.yml`. Convenção `nivel:metrica:operacoes`; `rota="total"` é o agregado:
+
+- `loja:http_requests:rate1m` (por rota, método e status)
+- `loja:http_erros:ratio_rate1m` (por rota e total)
+- `loja:latencia_p50:1m`, `loja:latencia_p95:1m` e `loja:latencia_p99:1m` (por rota e total)
+- `loja:pedidos:rate1m`, `loja:faturamento_reais:rate1m` e `loja:ticket_medio:ratio_rate5m`
+
+Usadas em painéis (RED e Negócio) e em alertas (`LojaLenta` usa `loja:latencia_p95:1m`; `TaxaErrosAlta` usa
+`loja:http_erros:ratio_rate1m`).
+
+### Dashboards
+
+Pasta **Café Planalto**. Os JSON estão em `grafana/dashboards/` e são provisionados (`allowUiUpdates: false`).
+
+| Dashboard | UID | Conteúdo |
+|---|---|---|
+| Infraestrutura — método USE | `cp-use` | CPU, memória, disco e rede por utilização, saturação e erros (node_exporter); contêineres (CPU, memória, escrita em disco, reinícios, OOM) pelo cAdvisor; sondas da filial; PostgreSQL e nginx |
+| Aplicação — método RED | `cp-red` | taxa por rota e status, taxa de 5xx, p50/p95/p99 com linha de 300 ms, nginx, pool do banco; espaço reservado para logs (etapa 5) |
+| Negócio — pedidos e faturamento | `cp-negocio` | pedidos por minuto, faturamento R$/min, faturamento acumulado e no período, ticket médio |
+
+Endereços: http://localhost:3000/d/cp-use, `/d/cp-red` e `/d/cp-negocio`.
+
+### Alertmanager e e-mail
+
+- O Alertmanager não expande variáveis de ambiente no arquivo. `images/alertmanager/entrypoint.sh` gera
+  `alertmanager.yml` na inicialização, a partir de `alertmanager/alertmanager.yml.tmpl`, com as **mesmas variáveis do Zabbix**:
+  `ZBX_SMTP_SERVER`, `ZBX_SMTP_PORT`, `ZBX_SMTP_SECURITY`, `ZBX_SMTP_USER`, `ZBX_SMTP_PASSWORD`, `ZBX_SMTP_FROM` e
+  `ALERTA_EMAIL_PARA`. A senha vai para um arquivo (`smtp_auth_password_file`), não para o YAML.
+- `STARTTLS` → `require_tls: true`. `NONE` → `require_tls: false`. `SSL` (SMTPS, porta 465) não existe no Alertmanager,
+  que só faz STARTTLS: o e-mail fica desligado com aviso no log. Use a porta 587.
+- Sem `ZBX_SMTP_SERVER` ou `ALERTA_EMAIL_PARA`, o receptor é nulo (`alertmanager/alertmanager.sem-email.yml`) e há aviso no log.
+  Assim `make up` funciona sem `.env`.
+- Agrupamento: `group_by: [alertname, severity]`, `group_wait: 30s`, `group_interval: 2m`, `repeat_interval: 2h`,
+  `send_resolved: true`. Assunto `[FIRING]` ou `[RESOLVED]`, severidade e alerta. Corpo com resumo, descrição, instância e
+  horário (UTC).
+- Um alerta que resolve antes do `group_wait` (30 s) não gera e-mail: o Alertmanager só notifica grupos que já passaram
+  por essa janela. Falhas curtas aparecem no painel e no Prometheus, mas não no e-mail.
+- O e-mail sai pela rota padrão da gerência (eth0). Notificação não é coleta, e nenhum dado de monitoramento passa pela gerência.
+- Teste sem SMTP real: `.env` temporário com `ZBX_SMTP_SECURITY=NONE` apontando para um Mailpit (`axllent/mailpit:v1.27.10`)
+  na rede `clab-mgmt`, `make up ENV_FILE=...`. O arquivo e o contêiner do Mailpit são descartados no fim.
+
+### Verificação e consumo de memória
+
+Último `make down && make up` (com o `.env` real), sem passo manual:
+
+- Alvos do Prometheus: 21 de 21 `up`, todos com endereço 172.20.x ou 10.0.0.x.
+- Sondas da filial: `probe_success` = 1 nas 8 séries (HTTP, DNS e ICMP).
+- Falhas injetadas (tempo até disparar e até resolver, medidos pela API `/api/v1/alerts`):
+
+| Falha | Alerta disparado | Disparo | Resolução |
+|---|---|---|---|
+| F1: `ip link set eth1 down` no r-filial | SondaFilialInacessivel | 45 s | 15 a 20 s |
+| F2: `ip route del 172.20.20.0/24` no r-matriz | SondaFilialInacessivel (sonda some: `probe_success` sem séries) | 45 s | 15 s |
+| F3: netem 300 ms e 5% de perda na WAN | LatenciaWanAlta | 75 s | 15 s |
+| F4: `docker stop db` | PostgresForaDoAr, LojaIndisponivelFilial, LojaLenta, TaxaErrosAlta | 75 s | 60 s |
+| F5: `latencia_ms=800` | LojaLenta | 55 s | 60 s |
+| F6: `taxa_erro=0.2` | TaxaErrosAlta | 70 s | 60 s |
+| F7: `docker stop dns` | DnsFalhando, LojaIndisponivelFilial | 50 s | 20 s |
+
+Os números vêm de `validacao/etapa4/evidencias/falhas*.txt`. F2 rodou com silêncio temporário no Alertmanager, para não
+enviar e-mail. A primeira rodada de F1, F3 e F7 não gerou e-mail: as falhas foram restauradas antes do `group_wait`
+(ver a nota sobre alertas curtos acima). A reexecução manteve as falhas por 100 s.
+
+- E-mail (SMTP falso, Mailpit): `[FIRING]` e `[RESOLVED]` chegaram, e o alerta de sonda chegou agrupado com 8 eventos
+  (`validacao/etapa4/evidencias/mailpit-alertmanager.txt`).
+- E-mail (SMTP real, teste de um alerta): `docker pause` do sidecar `node-web` disparou `ExportadorIndisponivel` em 90 s;
+  `docker unpause` resolveu. O Alertmanager registrou 2 e-mails enviados e 0 falhas (`teste-real-email.txt`).
+- `promtool check config` e `check rules` (13 alertas e 12 regras de gravação), `blackbox_exporter --config.check` e
+  `amtool check-config` passaram. `make test-rede` passou 7 de 7.
+- Grafana (API): 3 dashboards na pasta "Café Planalto", datasource `prometheus`, e todas as consultas dos painéis
+  retornam dados.
+
+Memória do host (`free -m`, 11,8 GB): antes da etapa 4 (lab da etapa 3 no ar), `used` 3559 MB e `available` 8294 MB.
+Depois da etapa 4 (lab completo no ar), `used` 4686 MB e `available` 7167 MB: cerca de 1,1 GB a mais em uso.
 
 ## Zabbix
 

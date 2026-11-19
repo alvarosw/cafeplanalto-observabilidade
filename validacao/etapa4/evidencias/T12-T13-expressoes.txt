@@ -1,0 +1,58 @@
+=== expressoes cp-red (latencia e erros)
+Requisições por segundo ::
+      sum(loja:http_requests:rate1m)
+Erros 5xx (taxa) ::
+      loja:http_erros:ratio_rate1m{rota="total"}
+Latência p95 (total) ::
+      loja:latencia_p95:1m{rota="total"}
+Requisições por segundo, por rota ::
+      sum by (rota) (loja:http_requests:rate1m)
+Requisições por segundo, por status ::
+      sum by (status) (loja:http_requests:rate1m)
+Taxa de 5xx por rota (%) ::
+      loja:http_erros:ratio_rate1m
+      loja:http_erros:ratio_rate1m{rota="total"}
+Respostas 5xx por segundo, por rota ::
+      sum by (rota) (loja:http_requests:rate1m{status=~"5.."})
+Latência total (s) ::
+      loja:latencia_p50:1m{rota="total"}
+      loja:latencia_p95:1m{rota="total"}
+      loja:latencia_p99:1m{rota="total"}
+      vector(0.3)
+Latência p95 por rota (s) ::
+      loja:latencia_p95:1m
+      vector(0.3)
+nginx: requisições por segundo ::
+      sum(rate(nginx_http_requests_total[2m]))
+
+=== expressoes cp-use (U/S/E)
+Utilização de CPU do host (%) :: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m])))
+Saturação: load por CPU :: max(node_load1) / count(count by (cpu) (node_cpu_seconds_total{mode="idle"}))
+Saturação: PSI de CPU (%) :: 100 * rate(node_pressure_cpu_waiting_seconds_total[2m])
+Erros: steal de CPU (%) :: 100 * avg(rate(node_cpu_seconds_total{mode="steal"}[2m]))
+Utilização de memória do host (%) :: 100 * (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
+Saturação: PSI de memória (%) :: 100 * rate(node_pressure_memory_waiting_seconds_total[2m])
+Saturação: swap em uso :: avg(node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes)
+Erros: OOM kills (15 min) :: sum(increase(node_vmstat_oom_kill[15m]))
+Utilização de disco (%) :: 100 * (1 - max(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"
+Saturação: fila de I/O por disco :: rate(node_disk_io_time_weighted_seconds_total[2m])
+Saturação: taxa de I/O (ops/s) :: sum by (device) (rate(node_disk_reads_completed_total[2m]) + rate(node_disk_writes_completed_total[2m]))
+Erros: sistemas de arquivos somente leitura :: sum(node_filesystem_readonly{fstype!~"tmpfs|overlay"})
+Utilização de rede (bit/s) :: rate(node_network_receive_bytes_total{instance=~"$instance", device=~"eth[1-3]"}[2m]) * 8
+Saturação: descartes de pacotes (pps) :: rate(node_network_receive_drop_total{instance=~"$instance", device=~"eth[1-3]"}[2m]) + rate(node_network_transmit_drop_total{instance=~"$instance", de
+Erros de rede (pps) :: rate(node_network_receive_errs_total{instance=~"$instance", device=~"eth[1-3]"}[2m]) + rate(node_network_transmit_errs_total{instance=~"$instance", de
+CPU por contêiner (% de um núcleo) :: sum by (name) (rate(container_cpu_usage_seconds_total{name=~"clab-cafeplanalto-.*"}[2m])) * 100
+Memória por contêiner (working set) :: sum by (name) (container_memory_working_set_bytes{name=~"clab-cafeplanalto-.*"})
+Saturação: escrita em disco por contêiner (B/s) :: sum by (name) (rate(container_fs_writes_bytes_total{name=~"clab-cafeplanalto-.*"}[2m]))
+Reinícios de contêiner (30 min) :: sum(changes(container_start_time_seconds{name=~"clab-cafeplanalto-.*"}[30m]))
+Eventos OOM em contêineres (30 min) :: sum(increase(container_oom_events_total{name=~"clab-cafeplanalto-.*"}[30m]))
+Reinícios por contêiner (30 min) :: sum by (name) (changes(container_start_time_seconds{name=~"clab-cafeplanalto-.*"}[30m]))
+Sucesso das sondas (1 = ok) :: probe_success{job=~"blackbox-.*"}
+Latência das sondas (s) :: probe_duration_seconds{job=~"blackbox-.*"}
+Sondas no ar (up do scrape) :: up{job=~"blackbox-.*"}
+PostgreSQL no ar :: min(pg_up)
+Conexões ativas no banco (loja) :: sum(pg_stat_database_numbackends{datname="loja"})
+Conexões ativas no nginx :: sum(nginx_connections_active)
+nginx no ar :: min(nginx_up)
+PostgreSQL: transações e conexões :: sum(rate(pg_stat_database_xact_commit{datname="loja"}[2m]))
+nginx: requisições e conexões :: sum(rate(nginx_http_requests_total[2m]))

@@ -1,0 +1,8 @@
+loja:latencia_p95:1m: dashboards=red.json  alertas=1
+loja:latencia_p50:1m: dashboards=red.json  alertas=0
+loja:latencia_p99:1m: dashboards=red.json  alertas=0
+loja:http_erros:ratio_rate1m: dashboards=red.json  alertas=1
+loja:http_requests:rate1m: dashboards=red.json  alertas=0
+loja:pedidos:rate1m: dashboards=red.json negocio.json  alertas=0
+loja:faturamento_reais:rate1m: dashboards=negocio.json  alertas=0
+loja:ticket_medio:ratio_rate5m: dashboards=negocio.json  alertas=0

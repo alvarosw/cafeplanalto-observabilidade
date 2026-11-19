@@ -1,0 +1,16 @@
+--- baseline antes de T10:
+firing: [] pending: []
+$ docker stop clab-cafeplanalto-dns
+2026-11-19T03:34:59-03:00
+clab-cafeplanalto-dns
+2026-11-19T03:34:59-03:00
+--- poll DnsFalhando firing (marco zero = fim do docker stop)
+[T10-dns-fora] inicio 2026-11-19T03:34:59-03:00 alvo=['DnsFalhando'] estado=firing timeout=180s
+  t=   0.0s DnsFalhando=ausente
+  t=  25.0s DnsFalhando=pending
+  t=  55.1s DnsFalhando=firing
+RESULTADO: DnsFalhando FIRING em 55.1s apos o marco zero
+--- alertas apos poll:
+  LojaIndisponivelFilial pending
+  LojaIndisponivelFilial pending
+  DnsFalhando firing

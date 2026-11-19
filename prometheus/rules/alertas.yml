@@ -1,0 +1,123 @@
+# Alertas do Cafe Planalto. Severidade: critical = sintoma (o usuario sente); warning = causa ou
+# condicao de infraestrutura. Todos com for: curto para cumprir o prazo de ~2 min da apresentacao.
+groups:
+  - name: cafeplanalto-sintomas
+    rules:
+      - alert: LojaIndisponivelFilial
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Loja indisponivel a partir da filial ({{ $labels.alvo }})"
+          description: "A sonda HTTP da filial nao recebeu resposta 200 de {{ $labels.instance }} por 1 minuto. Verifique WAN, DNS, nginx e API."
+
+      - alert: SondaFilialInacessivel
+        expr: up{job=~"blackbox-.*"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sonda da filial inacessivel ({{ $labels.job }})"
+          description: "O Prometheus nao consegue raspar o blackbox da filial (172.20.20.30:9115) pela WAN. Sintoma tipico de enlace WAN fora ou rota ausente. Alvo: {{ $labels.instance }}."
+
+      - alert: LojaLenta
+        expr: loja:latencia_p95:1m{rota="total"} > 0.3
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Loja lenta: p95 da API acima de 300 ms"
+          description: 'O p95 total da API esta em {{ printf "%.3f" $value }} s nos ultimos 60 s (limite 0,3 s).'
+
+      - alert: TaxaErrosAlta
+        expr: loja:http_erros:ratio_rate1m{rota="total"} > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taxa de erros 5xx acima de 5% na API"
+          description: "{{ $value | humanizePercentage }} das respostas da API nos ultimos 60 s sao 5xx (limite 5%)."
+
+      - alert: ApiForaDoAr
+        expr: up{job="api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "API fora do ar"
+          description: "O endpoint /metrics da API (172.20.10.21:8000) nao responde ha 30 s."
+
+      - alert: PostgresForaDoAr
+        expr: pg_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL fora do ar"
+          description: "O postgres_exporter nao consegue conectar ao banco da loja (172.20.10.22:5432) ha 30 s."
+
+  - name: cafeplanalto-causas
+    rules:
+      - alert: DnsFalhando
+        expr: probe_success{job="blackbox-dns"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "DNS interno nao resolve loja.cafeplanalto.lab"
+          description: "A consulta A de loja.cafeplanalto.lab ao DNS 172.20.10.10 falhou na sonda da filial por 30 s."
+
+      - alert: RoteadorInacessivel
+        expr: probe_success{job="blackbox-icmp"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Roteador inacessivel por ICMP ({{ $labels.alvo }})"
+          description: "A sonda ICMP da filial nao alcanca {{ $labels.instance }} ({{ $labels.alvo }}) por 1 minuto."
+
+      - alert: LatenciaWanAlta
+        expr: probe_duration_seconds{job="blackbox-icmp", instance=~"10\\.0\\.0\\.1|172\\.20\\.10\\.1|172\\.20\\.99\\.1"} > 0.2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia alta no enlace WAN ({{ $labels.alvo }})"
+          description: 'O ICMP da filial ate {{ $labels.instance }} leva {{ printf "%.0f" $value }} ms (limite 200 ms) por 1 minuto.'
+
+      - alert: CpuAltaHost
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU alta no host do laboratorio"
+          description: "Utilizacao de CPU acima de 85% por 2 minutos. Metrica do kernel compartilhado (node_exporter em contêiner)."
+
+      - alert: MemoriaAltaHost
+        expr: 100 * (1 - avg(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memoria alta no host do laboratorio"
+          description: "Memoria em uso acima de 90% por 2 minutos (RAM do host de 11 GB)."
+
+      - alert: ContainerReiniciando
+        expr: sum by (name) (changes(container_start_time_seconds{name=~"clab-cafeplanalto-.*"}[5m])) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Contêiner reiniciado: {{ $labels.name }}"
+          description: "O contêiner {{ $labels.name }} foi iniciado de novo nos ultimos 5 minutos (cAdvisor, start time)."
+
+      - alert: ExportadorIndisponivel
+        expr: up{job=~"node|cadvisor|postgres|nginx"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Exportador sem resposta ({{ $labels.job }} {{ $labels.instance }})"
+          description: "O Prometheus nao consegue raspar {{ $labels.job }} em {{ $labels.instance }} ha 1 minuto."

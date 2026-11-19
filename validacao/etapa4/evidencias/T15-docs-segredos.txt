@@ -1,0 +1,34 @@
+=== T15 README: secao Prometheus/Grafana, portas e credenciais
+215:## Prometheus, Alertmanager e Grafana (etapa 4)
+316:### Alertmanager e e-mail
+--- tabela de acesso (senha Grafana mostrada como placeholder):
+Alertmanager, provisionamento e JSON dos dashboards. Não há passo manual.
+
+### Acessos
+
+| Serviço | Endereço | Login | IP na rede de dados |
+|---|---|---|---|
+| Grafana | http://localhost:3000 | `admin` / `GRAFANA_ADMIN_PASSWORD` (padrao de laboratorio, em .env.example)| 172.20.99.22 |
+| Prometheus | http://localhost:9091 | sem login | 172.20.99.20 |
+| Alertmanager | http://localhost:9093 | sem login | 172.20.99.21 |
+| cAdvisor | 172.20.99.26:8080 (sem porta publicada) | | 172.20.99.26 |
+
+
+=== .env.example: chaves (valores redigidos)
+ZBX_SMTP_SERVER=<valor>
+ZBX_SMTP_PORT=<valor>
+ZBX_SMTP_SECURITY=<valor>
+ZBX_SMTP_USER=<valor>
+ZBX_SMTP_PASSWORD=<valor>
+ZBX_SMTP_FROM=<valor>
+ALERTA_EMAIL_PARA=<valor>
+ZBX_URL_PUBLICA=<valor>
+
+GRAFANA_ADMIN_PASSWORD=<valor>
+
+=== git check-ignore -v .env
+.gitignore:5:.env	.env
+exit=0
+
+=== smtp_auth_password: fora de .env, .git e da pasta de evidencias (valores nao exibidos)
+ocorrencias: 0

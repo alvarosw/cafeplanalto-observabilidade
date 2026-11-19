@@ -1,0 +1,15 @@
+$ date -Is; docker stop clab-cafeplanalto-db; (marco zero = fim do docker stop)
+2026-11-19T03:24:05-03:00
+clab-cafeplanalto-db
+docker stop levou 0.18s
+2026-11-19T03:24:05-03:00
+[T06-falha4] inicio 2026-11-19T03:24:05-03:00 alvo=['PostgresForaDoAr'] estado=firing timeout=180s
+  t=   0.0s PostgresForaDoAr=ausente
+  t=  15.0s PostgresForaDoAr=pending
+  t=  45.1s PostgresForaDoAr=firing
+RESULTADO: PostgresForaDoAr FIRING em 45.1s apos o marco zero
+--- estado completo de alertas apos poll:
+LojaIndisponivelFilial pending 2026-11-19T06:24:16.576628911Z
+LojaLenta pending 2026-11-19T06:24:31.576628911Z
+TaxaErrosAlta pending 2026-11-19T06:24:31.576628911Z
+PostgresForaDoAr firing 2026-11-19T06:24:16.576628911Z

@@ -1,0 +1,26 @@
+{{ define "cafe.assunto" -}}
+[{{ .Status | toUpper }}] [{{ .GroupLabels.severity | toUpper }}] Café Planalto: {{ .GroupLabels.alertname }} ({{ len .Alerts }})
+{{- end }}
+
+{{ define "cafe.corpo" -}}
+Café Planalto - monitoramento (Prometheus + Alertmanager)
+
+Status:            {{ .Status | toUpper }}
+Severidade:        {{ .GroupLabels.severity }}
+Alerta:            {{ .GroupLabels.alertname }}
+Eventos no grupo:  {{ len .Alerts }} (disparando: {{ len .Alerts.Firing }}, resolvidos: {{ len .Alerts.Resolved }})
+
+{{ range .Alerts -}}
+----------------------------------------------------------------
+[{{ .Status | toUpper }}] {{ .Annotations.summary }}
+{{ .Annotations.description }}
+
+{{ if .Labels.instance }}Instancia: {{ .Labels.instance }}{{ if .Labels.alvo }} (alvo: {{ .Labels.alvo }}){{ end }}
+{{ end }}Inicio:    {{ .StartsAt.Format "02/01/2006 15:04:05" }} UTC
+{{- if eq .Status "resolved" }}
+Fim:       {{ .EndsAt.Format "02/01/2006 15:04:05" }} UTC
+{{- end }}
+
+{{ end -}}
+Horarios em UTC. Alertmanager: {{ .ExternalURL }}
+{{- end }}

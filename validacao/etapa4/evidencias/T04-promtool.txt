@@ -1,0 +1,25 @@
+$ docker exec clab-cafeplanalto-r-matriz ip route get 172.20.20.30
+172.20.20.30 via 10.0.0.2 dev eth1 src 10.0.0.1 uid 0 
+    cache 
+
+$ docker exec clab-cafeplanalto-prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 2 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/alertas.yml
+  SUCCESS: 13 rules found
+
+Checking /etc/prometheus/rules/regras-gravacao.yml
+  SUCCESS: 12 rules found
+
+exit=0
+
+$ docker exec clab-cafeplanalto-prometheus promtool check rules /etc/prometheus/rules/alertas.yml /etc/prometheus/rules/regras-gravacao.yml
+Checking /etc/prometheus/rules/alertas.yml
+  SUCCESS: 13 rules found
+
+Checking /etc/prometheus/rules/regras-gravacao.yml
+  SUCCESS: 12 rules found
+
+exit=0

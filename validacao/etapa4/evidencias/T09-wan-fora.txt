@@ -1,0 +1,22 @@
+$ docker exec clab-cafeplanalto-r-filial ip -br addr; docker exec clab-cafeplanalto-r-matriz ip -br addr (interface WAN)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if4043      UP             172.30.0.5/24 fe80::700c:79ff:fede:7a2b/64 
+eth1@if4048      UP             10.0.0.2/30 fe80::a8c1:abff:fea3:4a6/64 
+eth2@if4050      UP             172.20.20.1/24 fe80::a8c1:abff:fef5:a911/64 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if4045      UP             172.30.0.9/24 fe80::e0a5:43ff:fee5:7ca3/64 
+eth1@if4049      UP             10.0.0.1/30 fe80::a8c1:abff:fe4a:8976/64 
+eth2@if4054      UP             172.20.10.1/24 fe80::a8c1:abff:feac:cc88/64 
+eth3@if4056      UP             172.20.99.1/24 fe80::a8c1:abff:fec8:7811/64 
+--- baseline:
+firing: [] pending: []
+blackbox up=1: 8
+$ docker exec clab-cafeplanalto-r-filial ip link set eth1 down
+2026-11-19T03:33:44-03:00
+eth1 down executado
+--- poll SondaFilialInacessivel firing (marco zero = eth1 down)
+[T09-wan-fora] inicio 2026-11-19T03:33:44-03:00 alvo=['SondaFilialInacessivel'] estado=firing timeout=180s
+  t=   0.0s SondaFilialInacessivel=ausente
+  t=  20.0s SondaFilialInacessivel=pending/pending/pending/pending/pending/pending/pending/pending
+  t=  50.1s SondaFilialInacessivel=firing/firing/firing/firing/firing/firing/firing/firing
+RESULTADO: SondaFilialInacessivel FIRING em 50.1s apos o marco zero

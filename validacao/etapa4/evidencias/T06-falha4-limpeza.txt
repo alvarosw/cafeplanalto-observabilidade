@@ -1,0 +1,6 @@
+--- aguardar ContainerReiniciando (efeito do restart do db) resolver antes do proximo teste
+[T06-limpeza] inicio 2026-11-19T03:27:07-03:00 alvo=['ContainerReiniciando'] estado=resolved timeout=330s
+  t=   0.0s ContainerReiniciando=firing
+  t= 120.1s ContainerReiniciando=ausente
+RESULTADO: ContainerReiniciando sem firing em 120.1s apos o marco zero
+firing: []

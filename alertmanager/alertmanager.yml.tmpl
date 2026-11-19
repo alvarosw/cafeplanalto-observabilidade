@@ -1,0 +1,27 @@
+# Alertmanager do Cafe Planalto - MODELO versionado.
+# images/alertmanager/entrypoint.sh gera /etc/alertmanager/alertmanager.yml na inicializacao,
+# trocando os @PLACEHOLDERS@ pelas variaveis do .env (as mesmas do Zabbix). Nao edite o gerado.
+# Agrupamento: um e-mail por alerta (alertname + severidade), com recuperacao (send_resolved).
+
+route:
+  receiver: email-gerencia
+  group_by: ['alertname', 'severity']
+  group_wait: 30s
+  group_interval: 2m
+  repeat_interval: 2h
+
+receivers:
+  - name: email-gerencia
+    email_configs:
+      - to: "@ALERTA_DESTINO@"
+        from: "@SMTP_REMETENTE@"
+        smarthost: "@SMTP_SERVIDOR@:@SMTP_PORTA@"
+        require_tls: @SMTP_REQUIRE_TLS@
+        send_resolved: true
+        headers:
+          Subject: '{{ template "cafe.assunto" . }}'
+        text: '{{ template "cafe.corpo" . }}'
+@AUTENTICACAO@
+
+templates:
+  - /etc/alertmanager/templates/*.tmpl
