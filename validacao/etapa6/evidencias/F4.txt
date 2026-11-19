@@ -1,0 +1,201 @@
+[2026-11-19T09:52:23.242401+00:00] ===== F4 injetar =====
+[2026-11-19T09:52:23.242494+00:00] Requisito: Falha 4 - Banco parado | docker stop do contêiner db (PostgreSQL)
+[2026-11-19T09:52:23.561193+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:52:23.561271+00:00] linha de base antes da injecao: ok=True espera=0.3s
+[2026-11-19T09:52:23.561314+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T09:52:53.808496+00:00] INJECAO em t0=2026-11-19T09:52:53.808244+00:00
+[2026-11-19T09:52:54.246475+00:00] $ docker stop clab-cafeplanalto-db
+[exit=0]
+clab-cafeplanalto-db
+[2026-11-19T09:52:54.595585+00:00] ZBX abertos agora=0
+[2026-11-19T09:52:54.597043+00:00] PROM alertas: SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:53:05.571090+00:00] ZBX novo problema: sev=Alta hosts=['db'] nome=PostgreSQL: Service is down clock=1795081981 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:53:05.571198+00:00] ZBX novo problema: sev=Desastre hosts=['web'] nome=Loja fora: cenario web falhou clock=1795081983 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:53:05.571257+00:00] ZBX abertos agora=2
+[2026-11-19T09:53:16.864821+00:00] PROM alertas: LojaIndisponivelFilial=pending; LojaLenta=pending; PostgresForaDoAr=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; TaxaErrosAlta=pending
+[2026-11-19T09:53:39.381422+00:00] ZBX novo problema: sev=Media hosts=['web'] nome=Loja lenta: tempo de resposta acima de 0,5 s clock=1795082013 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:53:39.381506+00:00] ZBX abertos agora=3
+[2026-11-19T09:53:50.662776+00:00] PROM alertas: LojaIndisponivelFilial=pending; LojaLenta=firing; PostgresForaDoAr=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; TaxaErrosAlta=firing
+[2026-11-19T09:53:50.674902+00:00] todos os itens esperados observados; mais 45s de observacao
+[2026-11-19T09:54:18.945674+00:00] PROM alertas: LojaIndisponivelFilial=firing; LojaLenta=firing; PostgresForaDoAr=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; TaxaErrosAlta=firing
+[2026-11-19T09:54:36.536523+00:00] $ docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'health_matriz=%{http_code}\n' http://172.20.10.21:8000/health
+[exit=127]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH
+[2026-11-19T09:54:36.592272+00:00] $ docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'loja_produtos_matriz=%{http_code}\n' http://localhost/api/produtos
+[exit=127]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH
+[2026-11-19T09:54:38.725161+00:00] $ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w 'loja_produtos_filial=%{http_code}\n' --max-time 8 http://loja.cafeplanalto.lab/api/produtos
+[exit=0]
+loja_produtos_filial=503
+[2026-11-19T09:54:38.960414+00:00] LOKI {servico="api", nivel="error"}: 30 linhas (mostrando ate 5)
+[2026-11-19T09:54:38.960524+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T09:54:36.395Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "145a3183dc2ee647193cd4cb6e4193bb", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec"}
+[2026-11-19T09:54:38.960591+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T09:54:36.398Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2005.42, "trace_id": "145a3183dc2ee647193cd4cb6e4193bb", "mensagem": "GET /produtos -> 503"}
+[2026-11-19T09:54:38.960651+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T09:54:36.490Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "5721adb374c73bab9c52a36fa0afb165", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec"}
+[2026-11-19T09:54:38.960722+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T09:54:36.492Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2002.6, "trace_id": "5721adb374c73bab9c52a36fa0afb165", "mensagem": "GET /produtos -> 503"}
+[2026-11-19T09:54:38.960777+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T09:54:36.591Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "ffca2c82a4f3d2d6e376e0fddad477e1", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec"}
+[2026-11-19T09:54:38.960829+00:00] LOKI {servico="db"}: 23 linhas (mostrando ate 5)
+[2026-11-19T09:54:38.960884+00:00]    {'container': 'clab-cafeplanalto-db', 'nivel': 'info', 'servico': 'db'} 2026-11-19 09:52:53.931 UTC [1] LOG:  received fast shutdown request
+[2026-11-19T09:54:38.960937+00:00]    {'container': 'clab-cafeplanalto-db', 'nivel': 'info', 'servico': 'db'} 2026-11-19 09:52:53.934 UTC [1] LOG:  aborting any active transactions
+[2026-11-19T09:54:38.960991+00:00]    {'container': 'clab-cafeplanalto-db', 'nivel': 'fatal', 'servico': 'db'} 2026-11-19 09:52:53.935 UTC [96] FATAL:  terminating connection due to administrator command
+[2026-11-19T09:54:38.961044+00:00]    {'container': 'clab-cafeplanalto-db', 'nivel': 'fatal', 'servico': 'db'} 2026-11-19 09:52:53.935 UTC [945] FATAL:  terminating connection due to administrator command
+[2026-11-19T09:54:38.961097+00:00]    {'container': 'clab-cafeplanalto-db', 'nivel': 'fatal', 'servico': 'db'} 2026-11-19 09:52:53.935 UTC [950] FATAL:  terminating connection due to administrator command
+[2026-11-19T09:54:38.961212+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "41",
+  "name": "PostgreSQL: Service is down",
+  "severity": 4,
+  "sev_nome": "Alta",
+  "hosts": [
+   "db"
+  ],
+  "clock": 1795081981,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "42",
+  "name": "Loja fora: cenario web falhou",
+  "severity": 5,
+  "sev_nome": "Desastre",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795081983,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "43",
+  "name": "Loja lenta: tempo de resposta acima de 0,5 s",
+  "severity": 3,
+  "sev_nome": "Media",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795082013,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T09:54:38.961335+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "5.379033578460032e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "5.379033578460031e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "LojaIndisponivelFilial",
+  "state": "firing",
+  "activeAt": 1795081996.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-catalogo",
+   "instance": "http://loja.cafeplanalto.lab/api/produtos",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "LojaLenta",
+  "state": "firing",
+  "activeAt": 1795081996.576629,
+  "valor": "4.85e+00",
+  "labels": {
+   "rota": "total"
+  }
+ },
+ {
+  "alertname": "TaxaErrosAlta",
+  "state": "firing",
+  "activeAt": 1795081996.576629,
+  "valor": "1e+00",
+  "labels": {
+   "rota": "total"
+  }
+ },
+ {
+  "alertname": "PostgresForaDoAr",
+  "state": "firing",
+  "activeAt": 1795081996.576629,
+  "valor": "0e+00",
+  "labels": {
+   "instance": "postgres-exporter",
+   "job": "postgres",
+   "site": "matriz"
+  }
+ }
+]
+[2026-11-19T09:54:48.518313+00:00] captura zabbix problem -> evidencias/F4-zabbix-problemas-banco.png rc=0 5D%5Bfield%5D=type&inventory%5B0%5D%5Bvalue%5D=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&acknowledgement_status=0&filter_name=&filter_show_counter=0&filter_custom_time=0&age_state=0&show_symptoms=0&show_suppressed=0&acknowledged_by_me=0&action=problem.view
+[2026-11-19T09:55:10.946205+00:00] captura grafana cp-red -> evidencias/F4-grafana-cp-red-banco.png rc=0 screenshot_ok /work/evidencias/F4-grafana-cp-red-banco.png url=http://localhost:3000/d/cp-red/aplicacao-e28094-metodo-red?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&refresh=15s
+[2026-11-19T09:55:11.352007+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T09:55:11.355319+00:00] FIM injetar
+[2026-11-19T09:55:11.437086+00:00] ===== F4 restaurar =====
+[2026-11-19T09:55:11.437651+00:00] RESTAURACAO em t_r=2026-11-19T09:55:11.437607+00:00 (t_r - t0 = 137.6s)
+[2026-11-19T09:55:11.731728+00:00] $ docker start clab-cafeplanalto-db
+[exit=0]
+clab-cafeplanalto-db
+[2026-11-19T09:55:12.361010+00:00] estado: zbx_abertos=3 prom_ativos=['LojaIndisponivelFilial', 'LojaLenta', 'PostgresForaDoAr', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'TaxaErrosAlta']
+[2026-11-19T09:55:18.022825+00:00] estado: zbx_abertos=3 prom_ativos=['LojaLenta', 'PostgresForaDoAr', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'TaxaErrosAlta']
+[2026-11-19T09:55:23.951858+00:00] ZBX resolvido(s): ['41']
+[2026-11-19T09:55:23.953442+00:00] estado: zbx_abertos=2 prom_ativos=['ContainerReiniciando', 'LojaLenta', 'PostgresForaDoAr', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'TaxaErrosAlta']
+[2026-11-19T09:55:35.442555+00:00] ZBX resolvido(s): ['42']
+[2026-11-19T09:55:35.444114+00:00] PROM PostgresForaDoAr saiu de ativos
+[2026-11-19T09:55:35.444187+00:00] estado: zbx_abertos=1 prom_ativos=['ContainerReiniciando', 'LojaLenta', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'TaxaErrosAlta']
+[2026-11-19T09:56:20.380009+00:00] PROM TaxaErrosAlta saiu de ativos
+[2026-11-19T09:56:20.380091+00:00] estado: zbx_abertos=1 prom_ativos=['ContainerReiniciando', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:56:21.044370+00:00] FIM restaurar
+[2026-11-19T09:56:21.130704+00:00] ===== F4 limpo =====
+[2026-11-19T09:56:21.748031+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:56:33.133650+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["ContainerReiniciando", "firing"], ["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:56:44.493178+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:56:55.630805+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["ContainerReiniciando", "firing"], ["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:01.147354+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:06.723576+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["ContainerReiniciando", "firing"], ["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:12.309459+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:23.374939+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["ContainerReiniciando", "firing"], ["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:34.446828+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:45.498133+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["ContainerReiniciando", "firing"], ["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:51.057642+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"], ["ContainerReiniciando", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:57:56.582396+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "pending"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:59:52.835937+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T10:04:25.225915+00:00] linha de base limpa=False espera=484.1s test-rede=None
+[2026-11-19T10:04:50.682767+00:00] ===== F4 limpo =====
+[2026-11-19T10:04:51.209849+00:00] linha de base: ok=False {"zbx_abertos": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"], "Media"]], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T10:05:35.303643+00:00] linha de base: ok=False {"zbx_abertos": [], "prom_ativos": [["SLODisponibilidadeQueimaModerada", "firing"]], "up_zero": [], "alvos_up": 24}
+[2026-11-19T10:08:12.429518+00:00] ===== F4 limpo =====
+[2026-11-19T10:08:12.805348+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"]]}}
+[2026-11-19T10:08:13.210373+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T10:08:13.210464+00:00] linha de base limpa=True espera=0.4s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

@@ -1,0 +1,1135 @@
+{
+ "teste": "C1",
+ "t0": 1795083782.1582782,
+ "t0_iso": "2026-11-19T10:23:02.158278+00:00",
+ "inj": [
+  {
+   "cmd": "docker stop clab-cafeplanalto-db",
+   "rc": 0,
+   "out": "clab-cafeplanalto-db"
+  },
+  {
+   "cmd": "docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24",
+   "rc": 0,
+   "out": ""
+  }
+ ],
+ "linha_base": {
+  "zbx_abertos": [],
+  "prom_ativos": [],
+  "up_zero": [],
+  "probe_zero": [],
+  "alvos_up": 24,
+  "caos": {
+   "latencia_ms": 0,
+   "taxa_erro": 0.0
+  },
+  "residuais": {
+   "zbx": [],
+   "prom": [
+    [
+     "SLODisponibilidadeQueimaModerada",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket3x",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket1x",
+     "firing"
+    ],
+    [
+     "SLOLatenciaTicket1x",
+     "pending"
+    ]
+   ]
+  }
+ },
+ "espera_base_s": 0.3,
+ "pre_pq": {
+  "loja:latencia_p95:1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:latencia_p95:1m",
+     "rota": "total"
+    },
+    "valor": 0.04458333333333336
+   }
+  ],
+  "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:http_erros:ratio_rate1m",
+     "rota": "total"
+    },
+    "valor": 0.0
+   }
+  ],
+  "probe_success{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.012188509
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.00504659
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-icmp\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000678053
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000753783
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000834572
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.001153215
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000211755
+   }
+  ],
+  "probe_success{job=\"blackbox-dns\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "up{job=~\"blackbox.*\"}": [
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "pg_up": [
+   {
+    "labels": {
+     "__name__": "pg_up",
+     "instance": "postgres-exporter",
+     "job": "postgres",
+     "site": "matriz"
+    },
+    "valor": 1.0
+   }
+  ],
+  "slo:disponibilidade:orcamento_restante_ratio": [
+   {
+    "labels": {
+     "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+    },
+    "valor": -5.760082291351051
+   }
+  ]
+ },
+ "zabbix_deteccao": {
+  "PostgreSQL: Service is down @ db": {
+   "deteccao_s": 8.841721773147583,
+   "severidade": "Alta",
+   "hosts": [
+    "db"
+   ],
+   "suprimido_por_dependencia": false,
+   "dependencias_ativas": [],
+   "eventids": [
+    "59"
+   ]
+  },
+  "Filial inacessível com enlace WAN ativo @ r-matriz": {
+   "deteccao_s": 15.841721773147583,
+   "severidade": "Alta",
+   "hosts": [
+    "r-matriz",
+    "r-filial",
+    "cliente-carga",
+    "sonda"
+   ],
+   "suprimido_por_dependencia": false,
+   "dependencias_ativas": [],
+   "eventids": [
+    "60"
+   ]
+  },
+  "Loja fora: cenario web falhou @ web": {
+   "deteccao_s": 30.841721773147583,
+   "severidade": "Desastre",
+   "hosts": [
+    "web"
+   ],
+   "suprimido_por_dependencia": false,
+   "dependencias_ativas": [],
+   "eventids": [
+    "61"
+   ]
+  },
+  "CP ICMP: host inacessivel por ICMP @ cliente-carga": {
+   "deteccao_s": null
+  }
+ },
+ "prom_tempos": {
+  "PostgresForaDoAr": {
+   "pending_s": 14.41835069656372,
+   "pending_obs_s": 16.369213342666626,
+   "firing_obs_s": 43.950663566589355,
+   "activeAt_firing_s": 14.41835069656372
+  },
+  "SondaFilialInacessivel": {
+   "pending_s": 14.41835069656372,
+   "pending_obs_s": 16.369213342666626,
+   "firing_obs_s": 43.950663566589355,
+   "activeAt_firing_s": 14.41835069656372
+  },
+  "TaxaErrosAlta": {
+   "pending_s": 59.41835069656372,
+   "pending_obs_s": 60.50417637825012,
+   "firing_obs_s": 93.79866671562195,
+   "activeAt_firing_s": 59.41835069656372
+  }
+ },
+ "pico": {
+  "abertos": [
+   {
+    "eventid": "59",
+    "name": "PostgreSQL: Service is down",
+    "severity": 4,
+    "sev_nome": "Alta",
+    "hosts": [
+     "db"
+    ],
+    "clock": 1795083791,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   },
+   {
+    "eventid": "60",
+    "name": "Filial inacessível com enlace WAN ativo (provável problema de roteamento)",
+    "severity": 4,
+    "sev_nome": "Alta",
+    "hosts": [
+     "r-matriz",
+     "r-filial",
+     "cliente-carga",
+     "sonda"
+    ],
+    "clock": 1795083798,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   },
+   {
+    "eventid": "61",
+    "name": "Loja fora: cenario web falhou",
+    "severity": 5,
+    "sev_nome": "Desastre",
+    "hosts": [
+     "web"
+    ],
+    "clock": 1795083813,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   },
+   {
+    "eventid": "62",
+    "name": "Loja lenta: tempo de resposta acima de 0,5 s",
+    "severity": 3,
+    "sev_nome": "Media",
+    "hosts": [
+     "web"
+    ],
+    "clock": 1795083843,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   }
+  ],
+  "prom_alertas": [
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083811.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083811.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SondaFilialInacessivel",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "LojaLenta",
+    "state": "firing",
+    "activeAt": 1795083841.576629,
+    "valor": "4.85e+00",
+    "labels": {
+     "rota": "total"
+    }
+   },
+   {
+    "alertname": "TaxaErrosAlta",
+    "state": "firing",
+    "activeAt": 1795083841.576629,
+    "valor": "1e+00",
+    "labels": {
+     "rota": "total"
+    }
+   },
+   {
+    "alertname": "PostgresForaDoAr",
+    "state": "firing",
+    "activeAt": 1795083796.576629,
+    "valor": "0e+00",
+    "labels": {
+     "instance": "postgres-exporter",
+     "job": "postgres",
+     "site": "matriz"
+    }
+   },
+   {
+    "alertname": "ExportadorIndisponivel",
+    "state": "firing",
+    "activeAt": 1795083801.5307004,
+    "valor": "0e+00",
+    "labels": {
+     "instance": "r-filial",
+     "job": "node",
+     "site": "filial"
+    }
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket3x",
+    "state": "firing",
+    "activeAt": 1795076027.4713068,
+    "valor": "6.761293395313137e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket1x",
+    "state": "firing",
+    "activeAt": 1795075937.4713068,
+    "valor": "6.761293395313137e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLOLatenciaTicket1x",
+    "state": "pending",
+    "activeAt": 1795083047.4713068,
+    "valor": "1.0820157628378326e+00",
+    "labels": {}
+   }
+  ],
+  "medidas": {
+   "cmds": [
+    {
+     "cmd": "docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'loja_produtos_matriz=%{http_code}\\n' http://localhost/api/produtos",
+     "rc": 127,
+     "out": "OCI runtime exec failed: exec failed: unable to start container process: exec: \"curl\": executable file not found in $PATH"
+    },
+    {
+     "cmd": "docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'health_matriz=%{http_code}\\n' http://172.20.10.21:8000/health",
+     "rc": 127,
+     "out": "OCI runtime exec failed: exec failed: unable to start container process: exec: \"curl\": executable file not found in $PATH"
+    },
+    {
+     "cmd": "docker exec clab-cafeplanalto-node-web ping -c 2 -W 2 172.20.20.20",
+     "rc": 1,
+     "out": "PING 172.20.20.20 (172.20.20.20): 56 data bytes\nping: permission denied (are you root?)"
+    },
+    {
+     "cmd": "docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 5 -o /dev/null -w 'filial_por_ip=%{http_code}\\n' http://172.20.10.20/",
+     "rc": 28,
+     "out": "filial_por_ip=000\ncurl: (28) Connection timed out after 5000 milliseconds"
+    }
+   ],
+   "pq": {
+    "pg_up": [
+     {
+      "labels": {
+       "__name__": "pg_up",
+       "instance": "postgres-exporter",
+       "job": "postgres",
+       "site": "matriz"
+      },
+      "valor": 0.0
+     }
+    ],
+    "up{job=~\"blackbox.*\"}": [
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "r-matriz-servicos",
+       "instance": "172.20.10.1",
+       "job": "blackbox-icmp",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "loja-catalogo",
+       "instance": "http://loja.cafeplanalto.lab/api/produtos",
+       "job": "blackbox-http",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "r-matriz-gerencia",
+       "instance": "172.20.99.1",
+       "job": "blackbox-icmp",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "r-filial-wan",
+       "instance": "10.0.0.2",
+       "job": "blackbox-icmp",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "loja-pagina",
+       "instance": "http://loja.cafeplanalto.lab/",
+       "job": "blackbox-http",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "dns-loja",
+       "instance": "172.20.10.10",
+       "job": "blackbox-dns",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "r-matriz-wan",
+       "instance": "10.0.0.1",
+       "job": "blackbox-icmp",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     },
+     {
+      "labels": {
+       "__name__": "up",
+       "alvo": "r-filial-lan",
+       "instance": "172.20.20.1",
+       "job": "blackbox-icmp",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     }
+    ],
+    "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+     {
+      "labels": {
+       "__name__": "loja:http_erros:ratio_rate1m",
+       "rota": "total"
+      },
+      "valor": 1.0
+     }
+    ]
+   },
+   "zitem": {}
+  },
+  "loki": {
+   "{servico=\"api\", nivel=\"error\"}": [
+    {
+     "ts": 1795083784.2885003,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:23:04.287Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"de6f21dc96e6fe8e9617617fb5408a0d\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795083784.2927077,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:23:04.291Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2004.8, \"trace_id\": \"de6f21dc96e6fe8e9617617fb5408a0d\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083813.3182895,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:23:33.317Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"bd8a14f5076dcbc2113a92ee4f3bf34a\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795083813.323872,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:23:33.321Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2005.2, \"trace_id\": \"bd8a14f5076dcbc2113a92ee4f3bf34a\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083843.343912,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:24:03.342Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"f12aa67ce07cd9574ed3be1510bfdf6c\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795083843.3477697,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:24:03.346Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2005.04, \"trace_id\": \"f12aa67ce07cd9574ed3be1510bfdf6c\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083873.368043,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:24:33.367Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"981ed1b90cb9119b1c5bdb451abecd48\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec\"}"
+    },
+    {
+     "ts": 1795083873.3714402,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:24:33.370Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2004.18, \"trace_id\": \"981ed1b90cb9119b1c5bdb451abecd48\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083903.3953605,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:25:03.394Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"32fbcb2bd51a3bbe1d64813e85ca2bbf\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795083903.3998542,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:25:03.398Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2006.17, \"trace_id\": \"32fbcb2bd51a3bbe1d64813e85ca2bbf\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083933.4125626,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:25:33.411Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"867b878e3491d1757568f1ba834e7d4c\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec\"}"
+    },
+    {
+     "ts": 1795083933.416844,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:25:33.415Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2004.35, \"trace_id\": \"867b878e3491d1757568f1ba834e7d4c\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083963.4319994,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:26:03.431Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"7b8a4e65a9553faf58a5287714539d13\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec\"}"
+    },
+    {
+     "ts": 1795083963.4367962,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:26:03.435Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2005.11, \"trace_id\": \"7b8a4e65a9553faf58a5287714539d13\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795083993.461504,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:26:33.460Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"4996b609498eed47217b5da554e52561\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec\"}"
+    },
+    {
+     "ts": 1795083993.4683328,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:26:33.465Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2005.74, \"trace_id\": \"4996b609498eed47217b5da554e52561\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795084023.4800658,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:27:03.479Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"2daf73611e6cc6c3b76d083b4c475c3e\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec\"}"
+    },
+    {
+     "ts": 1795084023.4849029,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:27:03.483Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2004.9, \"trace_id\": \"2daf73611e6cc6c3b76d083b4c475c3e\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795084053.5087602,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:27:33.508Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"82a95787adb11d09e401231d733a3936\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795084053.5103655,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:27:33.510Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2002.23, \"trace_id\": \"82a95787adb11d09e401231d733a3936\", \"mensagem\": \"GET /produtos -> 503\"}"
+    },
+    {
+     "ts": 1795084083.531512,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:28:03.530Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": null, \"status\": null, \"duracao_ms\": null, \"trace_id\": \"d4544b10c98f52769769603c785f0edc\", \"mensagem\": \"falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \\\"172.20.10.22\\\", port 5432 failed: Connection refused\\n\\tIs the server run"
+    },
+    {
+     "ts": 1795084083.533872,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:28:03.533Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 503, \"duracao_ms\": 2003.34, \"trace_id\": \"d4544b10c98f52769769603c785f0edc\", \"mensagem\": \"GET /produtos -> 503\"}"
+    }
+   ]
+  }
+ },
+ "capturas": [
+  {
+   "arquivo": "evidencias/C1-grafana-cp-combinado.png",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "arquivo": "evidencias/C1-zabbix-problemas.png",
+   "rc": 0,
+   "ok": true
+  }
+ ],
+ "serie_resumo": {
+  "loja:latencia_p95:1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0446,
+   "mediana": 0.0693,
+   "p95": 0.0787,
+   "max": 0.0787
+  },
+  "loja:latencia_p95:1m{rota=\"total\"} [falha]": {
+   "n": 56,
+   "min": 0.0224,
+   "mediana": 4.85,
+   "p95": 4.85,
+   "max": 4.85
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [falha]": {
+   "n": 56,
+   "min": 0.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-http\"} [falha]": {
+   "n": 5,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 0.0014,
+   "mediana": 0.0054,
+   "p95": 0.0187,
+   "max": 0.0187
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [falha]": {
+   "n": 5,
+   "min": 0.005,
+   "mediana": 0.005,
+   "p95": 0.0122,
+   "max": 0.0122
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [base]": {
+   "n": 30,
+   "min": 0.0002,
+   "mediana": 0.0006,
+   "p95": 0.0009,
+   "max": 0.0009
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [falha]": {
+   "n": 15,
+   "min": 0.0002,
+   "mediana": 0.0008,
+   "p95": 0.0012,
+   "max": 0.0012
+  },
+  "probe_success{job=\"blackbox-dns\"} [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-dns\"} [falha]": {
+   "n": 3,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [base]": {
+   "n": 48,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [falha]": {
+   "n": 448,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [falha]": {
+   "n": 56,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 0.0,
+   "max": 1.0
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [base]": {
+   "n": 6,
+   "min": -5.7852,
+   "mediana": -5.7601,
+   "p95": -5.7601,
+   "max": -5.7601
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [falha]": {
+   "n": 56,
+   "min": -5.7613,
+   "mediana": -5.7521,
+   "p95": -5.7407,
+   "max": -5.7407
+  }
+ },
+ "zabbix_vistos": [
+  {
+   "eventid": "59",
+   "name": "PostgreSQL: Service is down",
+   "severity": 4,
+   "sev_nome": "Alta",
+   "hosts": [
+    "db"
+   ],
+   "clock": 1795083791,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083792.971894
+  },
+  {
+   "eventid": "60",
+   "name": "Filial inacessível com enlace WAN ativo (provável problema de roteamento)",
+   "severity": 4,
+   "sev_nome": "Alta",
+   "hosts": [
+    "r-matriz",
+    "r-filial",
+    "cliente-carga",
+    "sonda"
+   ],
+   "clock": 1795083798,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083804.0329254
+  },
+  {
+   "eventid": "61",
+   "name": "Loja fora: cenario web falhou",
+   "severity": 5,
+   "sev_nome": "Desastre",
+   "hosts": [
+    "web"
+   ],
+   "clock": 1795083813,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083815.071408
+  },
+  {
+   "eventid": "62",
+   "name": "Loja lenta: tempo de resposta acima de 0,5 s",
+   "severity": 3,
+   "sev_nome": "Media",
+   "hosts": [
+    "web"
+   ],
+   "clock": 1795083843,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083848.1879778
+  }
+ ]
+}

@@ -1,0 +1,233 @@
+[2026-11-19T09:43:46.831396+00:00] ===== F3 injetar =====
+[2026-11-19T09:43:46.831502+00:00] Requisito: Falha 3 - Latencia e perda na WAN | netem 300 ms de atraso e 5% de perda na eth1 do r-filial
+[2026-11-19T09:43:47.130987+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:43:47.131072+00:00] linha de base antes da injecao: ok=True espera=0.3s
+[2026-11-19T09:43:47.131136+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T09:44:17.448618+00:00] INJECAO em t0=2026-11-19T09:44:17.448497+00:00
+[2026-11-19T09:44:17.496626+00:00] $ docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%
+[exit=0]
+
+[2026-11-19T09:44:17.753567+00:00] ZBX abertos agora=0
+[2026-11-19T09:44:17.755048+00:00] PROM alertas: SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:44:23.115620+00:00] PROM alertas: LatenciaWanAlta=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:44:39.117657+00:00] PROM alertas: LatenciaWanAlta=pending; LatenciaWanAlta=pending; LatenciaWanAlta=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:44:44.714282+00:00] ZBX novo problema: sev=Atencao hosts=['r-filial'] nome=Perda de pacotes no enlace WAN clock=1795081476 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:44:44.714364+00:00] ZBX abertos agora=1
+[2026-11-19T09:45:01.394308+00:00] ZBX novo problema: sev=Media hosts=['r-filial'] nome=Latência alta no enlace WAN clock=1795081496 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:45:01.394381+00:00] ZBX abertos agora=2
+[2026-11-19T09:45:23.988397+00:00] PROM alertas: LatenciaWanAlta=firing; LatenciaWanAlta=pending; LatenciaWanAlta=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:45:40.914138+00:00] PROM alertas: DnsFalhando=pending; LatenciaWanAlta=firing; LatenciaWanAlta=firing; LatenciaWanAlta=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:45:52.072190+00:00] PROM alertas: DnsFalhando=pending; LatenciaWanAlta=firing; LatenciaWanAlta=firing; LatenciaWanAlta=firing; RoteadorInacessivel=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:46:08.838892+00:00] PROM alertas: LatenciaWanAlta=firing; LatenciaWanAlta=firing; LatenciaWanAlta=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:47:15.862687+00:00] ZBX novo problema: sev=Atencao hosts=['sonda'] nome=CP ICMP: latencia acima de 200 ms clock=1795081628 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:47:15.862761+00:00] ZBX abertos agora=3
+[2026-11-19T09:47:21.434619+00:00] ZBX novo problema: sev=Atencao hosts=['r-filial'] nome=CP ICMP: latencia acima de 200 ms clock=1795081636 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:47:21.434687+00:00] ZBX novo problema: sev=Atencao hosts=['cliente-carga'] nome=CP ICMP: latencia acima de 200 ms clock=1795081637 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:47:21.434740+00:00] ZBX abertos agora=5
+[2026-11-19T09:49:02.294910+00:00] PROM alertas: LatenciaWanAlta=firing; LatenciaWanAlta=firing; LatenciaWanAlta=firing; LojaIndisponivelFilial=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:49:19.053408+00:00] PROM alertas: LatenciaWanAlta=firing; LatenciaWanAlta=firing; LatenciaWanAlta=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:49:19.065103+00:00] tempo maximo de deteccao atingido
+[2026-11-19T09:49:19.690153+00:00] $ docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1
+[exit=0]
+qdisc netem 800d: root refcnt 5 limit 1000 delay 300ms loss 5% seed 12884143378532131762
+[2026-11-19T09:49:29.042093+00:00] $ docker exec clab-cafeplanalto-r-matriz ping -c 10 -W 3 10.0.0.2
+[exit=0]
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=2 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=3 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=4 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=5 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=6 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=7 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=8 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=9 ttl=64 time=300 ms
+64 bytes from 10.0.0.2: icmp_seq=10 ttl=64 time=300 ms
+
+--- 10.0.0.2 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 9000ms
+rtt min/avg/max/mdev = 300.046/300.105/300.234/0.051 ms
+[2026-11-19T09:49:39.107407+00:00] $ docker exec clab-cafeplanalto-sonda ping -c 10 -W 3 10.0.0.1
+[exit=0]
+PING 10.0.0.1 (10.0.0.1): 56 data bytes
+64 bytes from 10.0.0.1: seq=0 ttl=63 time=300.108 ms
+64 bytes from 10.0.0.1: seq=2 ttl=63 time=300.269 ms
+64 bytes from 10.0.0.1: seq=3 ttl=63 time=300.211 ms
+64 bytes from 10.0.0.1: seq=4 ttl=63 time=300.350 ms
+64 bytes from 10.0.0.1: seq=5 ttl=63 time=300.276 ms
+64 bytes from 10.0.0.1: seq=6 ttl=63 time=300.541 ms
+64 bytes from 10.0.0.1: seq=7 ttl=63 time=300.183 ms
+64 bytes from 10.0.0.1: seq=8 ttl=63 time=300.120 ms
+64 bytes from 10.0.0.1: seq=9 ttl=63 time=300.302 ms
+
+--- 10.0.0.1 ping statistics ---
+10 packets transmitted, 9 packets received, 10% packet loss
+round-trip min/avg/max = 300.108/300.262/300.541 ms
+[2026-11-19T09:49:40.290424+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "29",
+  "name": "Perda de pacotes no enlace WAN",
+  "severity": 2,
+  "sev_nome": "Atencao",
+  "hosts": [
+   "r-filial"
+  ],
+  "clock": 1795081476,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "30",
+  "name": "Latência alta no enlace WAN",
+  "severity": 3,
+  "sev_nome": "Media",
+  "hosts": [
+   "r-filial"
+  ],
+  "clock": 1795081496,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "31",
+  "name": "CP ICMP: latencia acima de 200 ms",
+  "severity": 2,
+  "sev_nome": "Atencao",
+  "hosts": [
+   "sonda"
+  ],
+  "clock": 1795081628,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "32",
+  "name": "CP ICMP: latencia acima de 200 ms",
+  "severity": 2,
+  "sev_nome": "Atencao",
+  "hosts": [
+   "r-filial"
+  ],
+  "clock": 1795081636,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "33",
+  "name": "CP ICMP: latencia acima de 200 ms",
+  "severity": 2,
+  "sev_nome": "Atencao",
+  "hosts": [
+   "cliente-carga"
+  ],
+  "clock": 1795081637,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T09:49:40.290530+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "LatenciaWanAlta",
+  "state": "firing",
+  "activeAt": 1795081461.5307004,
+  "valor": "3.01064156e-01",
+  "labels": {
+   "alvo": "r-matriz-wan",
+   "instance": "10.0.0.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "LatenciaWanAlta",
+  "state": "firing",
+  "activeAt": 1795081476.5307004,
+  "valor": "3.00583743e-01",
+  "labels": {
+   "alvo": "r-matriz-servicos",
+   "instance": "172.20.10.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "LatenciaWanAlta",
+  "state": "firing",
+  "activeAt": 1795081476.5307004,
+  "valor": "3.00926985e-01",
+  "labels": {
+   "alvo": "r-matriz-gerencia",
+   "instance": "172.20.99.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "3.504218823524018e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "3.5042188235240173e+00",
+  "labels": {}
+ }
+]
+[2026-11-19T09:49:49.698463+00:00] captura zabbix map -> evidencias/F3-zabbix-mapa-latencia.png rc=0 screenshot_ok /work/evidencias/F3-zabbix-mapa-latencia.png url=http://localhost:8081/zabbix.php?action=map.view&sysmapid=2
+[2026-11-19T09:50:11.801683+00:00] captura grafana cp-combinado -> evidencias/F3-grafana-cp-combinado-latencia.png rc=0 screenshot_ok /work/evidencias/F3-grafana-cp-combinado-latencia.png url=http://localhost:3000/d/cp-combinado/visao-combinada-e28094-zabbix-prometheus-e-wan?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&refresh=1m
+[2026-11-19T09:50:12.224257+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T09:50:12.227489+00:00] FIM injetar
+[2026-11-19T09:50:12.307430+00:00] ===== F3 restaurar =====
+[2026-11-19T09:50:12.307896+00:00] RESTAURACAO em t_r=2026-11-19T09:50:12.307853+00:00 (t_r - t0 = 354.9s)
+[2026-11-19T09:50:12.350669+00:00] $ docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root
+[exit=0]
+
+[2026-11-19T09:50:12.892961+00:00] estado: zbx_abertos=5 prom_ativos=['LatenciaWanAlta', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:50:18.520397+00:00] estado: zbx_abertos=5 prom_ativos=['LatenciaWanAlta', 'LojaIndisponivelFilial', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:50:24.454287+00:00] ZBX resolvido(s): ['33', '32']
+[2026-11-19T09:50:24.455792+00:00] estado: zbx_abertos=2 prom_ativos=['LatenciaWanAlta', 'LojaIndisponivelFilial', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:50:35.538978+00:00] estado: zbx_abertos=2 prom_ativos=['LatenciaWanAlta', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:50:41.467336+00:00] ZBX resolvido(s): ['30']
+[2026-11-19T09:50:41.468871+00:00] PROM LatenciaWanAlta saiu de ativos
+[2026-11-19T09:50:41.468958+00:00] estado: zbx_abertos=1 prom_ativos=['SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:52:11.116556+00:00] ZBX resolvido(s): ['29']
+[2026-11-19T09:52:11.118325+00:00] estado: zbx_abertos=0 prom_ativos=['SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:52:11.445477+00:00] FIM restaurar
+[2026-11-19T09:52:11.552104+00:00] ===== F3 limpo =====
+[2026-11-19T09:52:11.965121+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:52:12.308946+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T09:52:12.309038+00:00] linha de base limpa=True espera=0.4s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

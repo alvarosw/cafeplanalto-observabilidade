@@ -1,0 +1,291 @@
+{
+ "teste": "F3",
+ "t_r": 1795081812.3078535,
+ "t_r_iso": "2026-11-19T09:50:12.307853+00:00",
+ "rest": [
+  {
+   "cmd": "docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root",
+   "rc": 0,
+   "out": ""
+  }
+ ],
+ "recuperacao": {
+  "zabbix": {
+   "33": {
+    "nome": "CP ICMP: latencia acima de 200 ms",
+    "recuperacao_s_r_clock": 4.69214653968811,
+    "recuperacao_s_poll": 11.21265697479248
+   },
+   "30": {
+    "nome": "Latência alta no enlace WAN",
+    "recuperacao_s_r_clock": 23.69214653968811,
+    "recuperacao_s_poll": 28.23172378540039
+   },
+   "32": {
+    "nome": "CP ICMP: latencia acima de 200 ms",
+    "recuperacao_s_r_clock": 3.6921465396881104,
+    "recuperacao_s_poll": 11.21265697479248
+   },
+   "29": {
+    "nome": "Perda de pacotes no enlace WAN",
+    "recuperacao_s_r_clock": 113.69214653968811,
+    "recuperacao_s_poll": 118.1795802116394
+   }
+  },
+  "prom": {
+   "LatenciaWanAlta": {
+    "recuperacao_s_poll": 28.23172378540039
+   }
+  }
+ },
+ "pos": {
+  "pq": {
+   "loja:latencia_p95:1m{rota=\"total\"}": [
+    {
+     "labels": {
+      "__name__": "loja:latencia_p95:1m",
+      "rota": "total"
+     },
+     "valor": 0.07115384615384611
+    }
+   ],
+   "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+    {
+     "labels": {
+      "__name__": "loja:http_erros:ratio_rate1m",
+      "rota": "total"
+     },
+     "valor": 0.0
+    }
+   ],
+   "probe_success{job=\"blackbox-http\"}": [
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "probe_duration_seconds{job=\"blackbox-http\"}": [
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.005649983
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.004392143
+    }
+   ],
+   "probe_duration_seconds{job=\"blackbox-icmp\"}": [
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-servicos",
+      "instance": "172.20.10.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000625389
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-gerencia",
+      "instance": "172.20.99.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000770148
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-filial-wan",
+      "instance": "10.0.0.2",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000805446
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-wan",
+      "instance": "10.0.0.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000867186
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-filial-lan",
+      "instance": "172.20.20.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000976636
+    }
+   ],
+   "probe_success{job=\"blackbox-dns\"}": [
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "dns-loja",
+      "instance": "172.20.10.10",
+      "job": "blackbox-dns",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "up{job=~\"blackbox.*\"}": [
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-servicos",
+      "instance": "172.20.10.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-gerencia",
+      "instance": "172.20.99.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-filial-wan",
+      "instance": "10.0.0.2",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "dns-loja",
+      "instance": "172.20.10.10",
+      "job": "blackbox-dns",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-wan",
+      "instance": "10.0.0.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-filial-lan",
+      "instance": "172.20.20.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "pg_up": [
+    {
+     "labels": {
+      "__name__": "pg_up",
+      "instance": "postgres-exporter",
+      "job": "postgres",
+      "site": "matriz"
+     },
+     "valor": 1.0
+    }
+   ],
+   "slo:disponibilidade:orcamento_restante_ratio": [
+    {
+     "labels": {
+      "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+     },
+     "valor": -2.412836913511566
+    }
+   ]
+  }
+ },
+ "zabbix_abertos_apos_recuperacao": []
+}

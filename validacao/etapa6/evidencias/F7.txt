@@ -1,0 +1,169 @@
+[2026-11-19T10:16:44.423098+00:00] ===== F7 injetar =====
+[2026-11-19T10:16:44.423229+00:00] Requisito: Falha 7 - DNS fora | docker stop do contêiner dns (CoreDNS)
+[2026-11-19T10:16:44.802817+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:16:44.802926+00:00] linha de base antes da injecao: ok=True espera=0.4s
+[2026-11-19T10:16:44.802991+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T10:17:15.088466+00:00] INJECAO em t0=2026-11-19T10:17:15.088229+00:00
+[2026-11-19T10:17:15.439111+00:00] $ docker stop clab-cafeplanalto-dns
+[exit=0]
+clab-cafeplanalto-dns
+[2026-11-19T10:17:15.883676+00:00] ZBX abertos agora=0
+[2026-11-19T10:17:15.885257+00:00] PROM alertas: SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:17:26.765565+00:00] ZBX novo problema: sev=Alta hosts=['api'] nome=CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora) clock=1795083441 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:17:26.765649+00:00] ZBX abertos agora=1
+[2026-11-19T10:17:26.767288+00:00] PROM alertas: DnsFalhando=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:17:32.364468+00:00] PROM alertas: DnsFalhando=pending; LojaIndisponivelFilial=pending; LojaIndisponivelFilial=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:17:37.954614+00:00] ZBX novo problema: sev=Desastre hosts=['web'] nome=Loja fora: cenario web falhou clock=1795083451 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:17:37.954696+00:00] ZBX abertos agora=2
+[2026-11-19T10:17:54.768085+00:00] PROM alertas: DnsFalhando=firing; LojaIndisponivelFilial=pending; LojaIndisponivelFilial=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:17:54.779660+00:00] todos os itens esperados observados; mais 45s de observacao
+[2026-11-19T10:18:33.849523+00:00] PROM alertas: DnsFalhando=firing; LojaIndisponivelFilial=firing; LojaIndisponivelFilial=firing; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:18:45.664546+00:00] $ docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab
+[exit=9]
+;; communications error to 172.20.10.10#53: connection refused
+;; no servers could be reached
+[2026-11-19T10:18:45.721722+00:00] $ docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 8 -o /dev/null -w 'por_nome=%{http_code}\n' http://loja.cafeplanalto.lab/
+[exit=6]
+por_nome=000
+curl: (6) Could not resolve host: loja.cafeplanalto.lab (Could not contact DNS servers)
+[2026-11-19T10:18:45.792691+00:00] $ docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 8 -o /dev/null -w 'por_ip=%{http_code}\n' http://172.20.10.20/
+[exit=0]
+por_ip=200
+[2026-11-19T10:18:46.042385+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "55",
+  "name": "CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)",
+  "severity": 4,
+  "sev_nome": "Alta",
+  "hosts": [
+   "api"
+  ],
+  "clock": 1795083441,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "56",
+  "name": "Loja fora: cenario web falhou",
+  "severity": 5,
+  "sev_nome": "Desastre",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795083451,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T10:18:46.042545+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "LojaIndisponivelFilial",
+  "state": "firing",
+  "activeAt": 1795083451.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-catalogo",
+   "instance": "http://loja.cafeplanalto.lab/api/produtos",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "LojaIndisponivelFilial",
+  "state": "firing",
+  "activeAt": 1795083451.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-pagina",
+   "instance": "http://loja.cafeplanalto.lab/",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "DnsFalhando",
+  "state": "firing",
+  "activeAt": 1795083441.5307004,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "dns-loja",
+   "instance": "172.20.10.10",
+   "job": "blackbox-dns",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SLODisponibilidadeQueimaModerada",
+  "state": "firing",
+  "activeAt": 1795082087.4713068,
+  "valor": "6.9221906391256365e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "6.9221906391256365e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "6.9221906391256365e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLOLatenciaTicket1x",
+  "state": "pending",
+  "activeAt": 1795083047.4713068,
+  "valor": "1.1093097222801864e+00",
+  "labels": {}
+ }
+]
+[2026-11-19T10:19:07.996065+00:00] captura grafana cp-use -> evidencias/F7-grafana-cp-use-dns.png rc=0 screenshot_ok /work/evidencias/F7-grafana-cp-use-dns.png url=http://localhost:3000/d/cp-use/infraestrutura-e28094-metodo-use?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&var-instance=$__all&refresh=15s
+[2026-11-19T10:19:17.434824+00:00] captura zabbix problem -> evidencias/F7-zabbix-problemas-dns.png rc=0 5D%5Bfield%5D=type&inventory%5B0%5D%5Bvalue%5D=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&acknowledgement_status=0&filter_name=&filter_show_counter=0&filter_custom_time=0&age_state=0&show_symptoms=0&show_suppressed=0&acknowledged_by_me=0&action=problem.view
+[2026-11-19T10:19:17.887801+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T10:19:17.890759+00:00] FIM injetar
+[2026-11-19T10:19:17.974088+00:00] ===== F7 restaurar =====
+[2026-11-19T10:19:17.974468+00:00] RESTAURACAO em t_r=2026-11-19T10:19:17.974426+00:00 (t_r - t0 = 122.9s)
+[2026-11-19T10:19:18.204973+00:00] $ docker start clab-cafeplanalto-dns
+[exit=0]
+clab-cafeplanalto-dns
+[2026-11-19T10:19:18.807193+00:00] estado: zbx_abertos=2 prom_ativos=['DnsFalhando', 'LojaIndisponivelFilial', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:19:24.795817+00:00] ZBX resolvido(s): ['55']
+[2026-11-19T10:19:24.797537+00:00] estado: zbx_abertos=1 prom_ativos=['DnsFalhando', 'LojaIndisponivelFilial', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:19:35.770860+00:00] estado: zbx_abertos=0 prom_ativos=['DnsFalhando', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:19:41.053608+00:00] PROM DnsFalhando saiu de ativos
+[2026-11-19T10:19:41.053687+00:00] estado: zbx_abertos=0 prom_ativos=['ContainerReiniciando', 'SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:19:41.365877+00:00] FIM restaurar
+[2026-11-19T10:19:41.455811+00:00] ===== F7 limpo =====
+[2026-11-19T10:19:41.854959+00:00] linha de base: ok=False {"zbx_abertos": [], "prom_ativos": [["ContainerReiniciando", "pending"]], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:20:08.810241+00:00] linha de base: ok=False {"zbx_abertos": [], "prom_ativos": [["ContainerReiniciando", "firing"]], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:22:23.594095+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:22:23.941220+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T10:22:23.941308+00:00] linha de base limpa=True espera=162.1s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

@@ -1,0 +1,276 @@
+{
+ "teste": "F7",
+ "t_r": 1795083557.9744258,
+ "t_r_iso": "2026-11-19T10:19:17.974426+00:00",
+ "rest": [
+  {
+   "cmd": "docker start clab-cafeplanalto-dns",
+   "rc": 0,
+   "out": "clab-cafeplanalto-dns"
+  }
+ ],
+ "recuperacao": {
+  "zabbix": {
+   "55": {
+    "nome": "CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)",
+    "recuperacao_s_r_clock": 3.025574207305908,
+    "recuperacao_s_poll": 5.832916498184204
+   }
+  },
+  "prom": {
+   "DnsFalhando": {
+    "recuperacao_s_poll": 22.796591997146606
+   }
+  }
+ },
+ "pos": {
+  "pq": {
+   "loja:latencia_p95:1m{rota=\"total\"}": [
+    {
+     "labels": {
+      "__name__": "loja:latencia_p95:1m",
+      "rota": "total"
+     },
+     "valor": 0.08058823529411761
+    }
+   ],
+   "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+    {
+     "labels": {
+      "__name__": "loja:http_erros:ratio_rate1m",
+      "rota": "total"
+     },
+     "valor": 0.0
+    }
+   ],
+   "probe_success{job=\"blackbox-http\"}": [
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "probe_duration_seconds{job=\"blackbox-http\"}": [
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.014523821
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.004160519
+    }
+   ],
+   "probe_duration_seconds{job=\"blackbox-icmp\"}": [
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-servicos",
+      "instance": "172.20.10.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000199146
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-gerencia",
+      "instance": "172.20.99.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000666364
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-filial-wan",
+      "instance": "10.0.0.2",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000204845
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-matriz-wan",
+      "instance": "10.0.0.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.00082736
+    },
+    {
+     "labels": {
+      "__name__": "probe_duration_seconds",
+      "alvo": "r-filial-lan",
+      "instance": "172.20.20.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 0.000887297
+    }
+   ],
+   "probe_success{job=\"blackbox-dns\"}": [
+    {
+     "labels": {
+      "__name__": "probe_success",
+      "alvo": "dns-loja",
+      "instance": "172.20.10.10",
+      "job": "blackbox-dns",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "up{job=~\"blackbox.*\"}": [
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-servicos",
+      "instance": "172.20.10.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "loja-catalogo",
+      "instance": "http://loja.cafeplanalto.lab/api/produtos",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-gerencia",
+      "instance": "172.20.99.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-filial-wan",
+      "instance": "10.0.0.2",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "loja-pagina",
+      "instance": "http://loja.cafeplanalto.lab/",
+      "job": "blackbox-http",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "dns-loja",
+      "instance": "172.20.10.10",
+      "job": "blackbox-dns",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-matriz-wan",
+      "instance": "10.0.0.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    },
+    {
+     "labels": {
+      "__name__": "up",
+      "alvo": "r-filial-lan",
+      "instance": "172.20.20.1",
+      "job": "blackbox-icmp",
+      "site": "filial",
+      "sonda": "sonda"
+     },
+     "valor": 1.0
+    }
+   ],
+   "pg_up": [
+    {
+     "labels": {
+      "__name__": "pg_up",
+      "instance": "postgres-exporter",
+      "job": "postgres",
+      "site": "matriz"
+     },
+     "valor": 1.0
+    }
+   ],
+   "slo:disponibilidade:orcamento_restante_ratio": [
+    {
+     "labels": {
+      "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+     },
+     "valor": -5.911012256240019
+    }
+   ]
+  }
+ },
+ "zabbix_abertos_apos_recuperacao": []
+}

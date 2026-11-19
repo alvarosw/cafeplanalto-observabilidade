@@ -1,0 +1,44 @@
+{
+ "teste": "C1",
+ "ok": true,
+ "espera_s": 17.5,
+ "estado": {
+  "zbx_abertos": [],
+  "prom_ativos": [],
+  "up_zero": [],
+  "probe_zero": [],
+  "alvos_up": 24,
+  "caos": {
+   "latencia_ms": 0,
+   "taxa_erro": 0.0
+  },
+  "residuais": {
+   "zbx": [
+    [
+     "PostgreSQL: Service has been restarted (uptime < 10m)",
+     [
+      "db"
+     ]
+    ]
+   ],
+   "prom": [
+    [
+     "SLODisponibilidadeTicket3x",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket1x",
+     "firing"
+    ],
+    [
+     "SLOLatenciaTicket1x",
+     "pending"
+    ]
+   ]
+  }
+ },
+ "test_rede": {
+  "rc": 0,
+  "tail": "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"
+ }
+}

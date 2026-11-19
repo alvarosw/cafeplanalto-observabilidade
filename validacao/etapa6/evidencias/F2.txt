@@ -1,0 +1,239 @@
+[2026-11-19T09:37:07.606810+00:00] ===== F2 injetar =====
+[2026-11-19T09:37:07.606961+00:00] Requisito: Falha 2 - Rota estatica removida | Rota 172.20.20.0/24 removida do r-matriz (enlace fisico continua up)
+[2026-11-19T09:37:07.956836+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:37:07.956921+00:00] linha de base antes da injecao: ok=True espera=0.3s
+[2026-11-19T09:37:07.956967+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T09:37:38.256771+00:00] INJECAO em t0=2026-11-19T09:37:38.256501+00:00
+[2026-11-19T09:37:38.334015+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24
+[exit=0]
+
+[2026-11-19T09:37:38.574979+00:00] ZBX abertos agora=0
+[2026-11-19T09:37:38.576468+00:00] PROM alertas: SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing
+[2026-11-19T09:37:59.978256+00:00] ZBX novo problema: sev=Atencao hosts=['r-filial'] nome=Perda de pacotes no enlace WAN clock=1795081076 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:37:59.978332+00:00] ZBX abertos agora=1
+[2026-11-19T09:38:05.492727+00:00] ZBX novo problema: sev=Alta hosts=['r-matriz', 'r-filial', 'cliente-carga', 'sonda'] nome=Filial inacessível com enlace WAN ativo (provável problema de roteamento) clock=1795081077 suprimido_dep=False deps_ativas=[]
+[2026-11-19T09:38:05.492797+00:00] ZBX abertos agora=2
+[2026-11-19T09:38:05.494592+00:00] PROM alertas: SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T09:38:11.022815+00:00] ZBX abertos agora=1
+[2026-11-19T09:38:11.024711+00:00] PROM alertas: ExportadorIndisponivel=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T09:38:33.753205+00:00] PROM alertas: ExportadorIndisponivel=pending; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing
+[2026-11-19T09:39:07.001072+00:00] PROM alertas: ExportadorIndisponivel=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing
+[2026-11-19T09:42:43.649179+00:00] tempo maximo de deteccao atingido
+[2026-11-19T09:42:44.298647+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route
+[exit=0]
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.1 
+172.20.10.0/24 dev eth2 proto kernel scope link src 172.20.10.1 
+172.20.99.0/24 dev eth3 proto kernel scope link src 172.20.99.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.4
+[2026-11-19T09:42:44.387187+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route get 172.20.20.20
+[exit=2]
+RTNETLINK answers: Network unreachable
+[2026-11-19T09:42:44.436484+00:00] $ docker exec clab-cafeplanalto-node-web ping -c 2 -W 2 172.20.20.20
+[exit=1]
+PING 172.20.20.20 (172.20.20.20): 56 data bytes
+ping: permission denied (are you root?)
+[2026-11-19T09:42:45.501500+00:00] $ docker exec clab-cafeplanalto-r-matriz ping -c 2 -W 2 10.0.0.2
+[exit=0]
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.055 ms
+64 bytes from 10.0.0.2: icmp_seq=2 ttl=64 time=0.069 ms
+
+--- 10.0.0.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1012ms
+rtt min/avg/max/mdev = 0.055/0.062/0.069/0.007 ms
+[2026-11-19T09:42:48.573369+00:00] $ docker exec clab-cafeplanalto-sonda ping -c 2 -W 2 172.20.10.20
+[exit=1]
+PING 172.20.10.20 (172.20.10.20): 56 data bytes
+
+--- 172.20.10.20 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+[2026-11-19T09:42:53.676406+00:00] $ docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 5 -o /dev/null -w 'http=%{http_code}\n' http://172.20.10.20/
+[exit=28]
+http=000
+curl: (28) Connection timed out after 5002 milliseconds
+[2026-11-19T09:42:54.008470+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "24",
+  "name": "Filial inacessível com enlace WAN ativo (provável problema de roteamento)",
+  "severity": 4,
+  "sev_nome": "Alta",
+  "hosts": [
+   "r-matriz",
+   "r-filial",
+   "cliente-carga",
+   "sonda"
+  ],
+  "clock": 1795081077,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T09:42:54.008670+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "dns-loja",
+   "instance": "172.20.10.10",
+   "job": "blackbox-dns",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-wan",
+   "instance": "10.0.0.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-filial-lan",
+   "instance": "172.20.20.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-servicos",
+   "instance": "172.20.10.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-catalogo",
+   "instance": "http://loja.cafeplanalto.lab/api/produtos",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-gerencia",
+   "instance": "172.20.99.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-filial-wan",
+   "instance": "10.0.0.2",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795081081.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-pagina",
+   "instance": "http://loja.cafeplanalto.lab/",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "ExportadorIndisponivel",
+  "state": "firing",
+  "activeAt": 1795081086.5307004,
+  "valor": "0e+00",
+  "labels": {
+   "instance": "r-filial",
+   "job": "node",
+   "site": "filial"
+  }
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "3.6701696624403737e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "3.6701696624403723e+00",
+  "labels": {}
+ }
+]
+[2026-11-19T09:43:02.949797+00:00] captura zabbix problem -> evidencias/F2-zabbix-problemas-rota.png rc=0 5D%5Bfield%5D=type&inventory%5B0%5D%5Bvalue%5D=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&acknowledgement_status=0&filter_name=&filter_show_counter=0&filter_custom_time=0&age_state=0&show_symptoms=0&show_suppressed=0&acknowledged_by_me=0&action=problem.view
+[2026-11-19T09:43:24.789660+00:00] captura grafana cp-use -> evidencias/F2-grafana-cp-use-rota.png rc=0 screenshot_ok /work/evidencias/F2-grafana-cp-use-rota.png url=http://localhost:3000/d/cp-use/infraestrutura-e28094-metodo-use?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&var-instance=$__all&refresh=15s
+[2026-11-19T09:43:25.181463+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T09:43:25.184856+00:00] FIM injetar
+[2026-11-19T09:43:25.271518+00:00] ===== F2 restaurar =====
+[2026-11-19T09:43:25.272042+00:00] RESTAURACAO em t_r=2026-11-19T09:43:25.271989+00:00 (t_r - t0 = 347.0s)
+[2026-11-19T09:43:25.317951+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2
+[exit=0]
+
+[2026-11-19T09:43:25.903665+00:00] estado: zbx_abertos=1 prom_ativos=['ExportadorIndisponivel', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SondaFilialInacessivel']
+[2026-11-19T09:43:31.471241+00:00] ZBX resolvido(s): ['24']
+[2026-11-19T09:43:31.472953+00:00] estado: zbx_abertos=0 prom_ativos=['ExportadorIndisponivel', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SondaFilialInacessivel']
+[2026-11-19T09:43:36.737365+00:00] PROM SondaFilialInacessivel saiu de ativos
+[2026-11-19T09:43:36.737439+00:00] estado: zbx_abertos=0 prom_ativos=['SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x']
+[2026-11-19T09:43:37.077027+00:00] FIM restaurar
+[2026-11-19T09:43:37.162630+00:00] ===== F2 limpo =====
+[2026-11-19T09:43:37.430962+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "alvos_up": 24}
+[2026-11-19T09:43:37.785968+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T09:43:37.786067+00:00] linha de base limpa=True espera=0.3s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

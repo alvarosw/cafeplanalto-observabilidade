@@ -1,0 +1,326 @@
+[2026-11-19T10:22:31.593782+00:00] ===== C1 injetar =====
+[2026-11-19T10:22:31.593898+00:00] Requisito: Combinacao 1 - Rota removida + banco parado | Falha 2 e falha 4 ao mesmo tempo: causa e sintoma
+[2026-11-19T10:22:31.924940+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:22:31.925064+00:00] linha de base antes da injecao: ok=True espera=0.3s
+[2026-11-19T10:22:31.925118+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T10:23:02.158433+00:00] INJECAO em t0=2026-11-19T10:23:02.158278+00:00
+[2026-11-19T10:23:02.333705+00:00] $ docker stop clab-cafeplanalto-db
+[exit=0]
+clab-cafeplanalto-db
+[2026-11-19T10:23:02.374969+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24
+[exit=0]
+
+[2026-11-19T10:23:02.656216+00:00] ZBX abertos agora=0
+[2026-11-19T10:23:02.657710+00:00] PROM alertas: SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:23:13.514149+00:00] ZBX novo problema: sev=Alta hosts=['db'] nome=PostgreSQL: Service is down clock=1795083791 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:23:13.514219+00:00] ZBX abertos agora=1
+[2026-11-19T10:23:19.020899+00:00] PROM alertas: PostgresForaDoAr=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T10:23:24.563579+00:00] ZBX novo problema: sev=Alta hosts=['r-matriz', 'r-filial', 'cliente-carga', 'sonda'] nome=Filial inacessível com enlace WAN ativo (provável problema de roteamento) clock=1795083798 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:23:24.563668+00:00] ZBX abertos agora=2
+[2026-11-19T10:23:24.565419+00:00] PROM alertas: ExportadorIndisponivel=pending; PostgresForaDoAr=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T10:23:35.591161+00:00] ZBX novo problema: sev=Desastre hosts=['web'] nome=Loja fora: cenario web falhou clock=1795083813 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:23:35.591248+00:00] ZBX abertos agora=3
+[2026-11-19T10:23:35.593149+00:00] PROM alertas: ExportadorIndisponivel=pending; PostgresForaDoAr=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T10:23:46.620338+00:00] PROM alertas: ExportadorIndisponivel=pending; PostgresForaDoAr=firing; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=pending; SondaFilialInacessivel=pending
+[2026-11-19T10:24:03.176183+00:00] PROM alertas: ExportadorIndisponivel=pending; LojaLenta=pending; PostgresForaDoAr=firing; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; TaxaErrosAlta=pending
+[2026-11-19T10:24:08.702790+00:00] ZBX novo problema: sev=Media hosts=['web'] nome=Loja lenta: tempo de resposta acima de 0,5 s clock=1795083843 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:24:08.702869+00:00] ZBX abertos agora=4
+[2026-11-19T10:24:25.408267+00:00] PROM alertas: ExportadorIndisponivel=firing; LojaLenta=pending; PostgresForaDoAr=firing; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; TaxaErrosAlta=pending
+[2026-11-19T10:24:36.482993+00:00] PROM alertas: ExportadorIndisponivel=firing; LojaLenta=firing; PostgresForaDoAr=firing; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; TaxaErrosAlta=firing
+[2026-11-19T10:25:20.783082+00:00] PROM alertas: ExportadorIndisponivel=firing; LojaLenta=firing; PostgresForaDoAr=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; SondaFilialInacessivel=firing; TaxaErrosAlta=firing
+[2026-11-19T10:28:06.842104+00:00] tempo maximo de deteccao atingido
+[2026-11-19T10:28:07.400834+00:00] $ docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'loja_produtos_matriz=%{http_code}\n' http://localhost/api/produtos
+[exit=127]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH
+[2026-11-19T10:28:07.445478+00:00] $ docker exec clab-cafeplanalto-node-web curl -s -o /dev/null -w 'health_matriz=%{http_code}\n' http://172.20.10.21:8000/health
+[exit=127]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH
+[2026-11-19T10:28:07.490104+00:00] $ docker exec clab-cafeplanalto-node-web ping -c 2 -W 2 172.20.20.20
+[exit=1]
+PING 172.20.20.20 (172.20.20.20): 56 data bytes
+ping: permission denied (are you root?)
+[2026-11-19T10:28:12.553319+00:00] $ docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 5 -o /dev/null -w 'filial_por_ip=%{http_code}\n' http://172.20.10.20/
+[exit=28]
+filial_por_ip=000
+curl: (28) Connection timed out after 5000 milliseconds
+[2026-11-19T10:28:12.687075+00:00] LOKI {servico="api", nivel="error"}: 22 linhas (mostrando ate 5)
+[2026-11-19T10:28:12.687210+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:23:04.287Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "de6f21dc96e6fe8e9617617fb5408a0d", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server run
+[2026-11-19T10:28:12.687284+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:23:04.291Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2004.8, "trace_id": "de6f21dc96e6fe8e9617617fb5408a0d", "mensagem": "GET /produtos -> 503"}
+[2026-11-19T10:28:12.687350+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:23:33.317Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "bd8a14f5076dcbc2113a92ee4f3bf34a", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server run
+[2026-11-19T10:28:12.687402+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:23:33.321Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2005.2, "trace_id": "bd8a14f5076dcbc2113a92ee4f3bf34a", "mensagem": "GET /produtos -> 503"}
+[2026-11-19T10:28:12.687454+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:24:03.342Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "f12aa67ce07cd9574ed3be1510bfdf6c", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server run
+[2026-11-19T10:28:12.687587+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "59",
+  "name": "PostgreSQL: Service is down",
+  "severity": 4,
+  "sev_nome": "Alta",
+  "hosts": [
+   "db"
+  ],
+  "clock": 1795083791,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "60",
+  "name": "Filial inacessível com enlace WAN ativo (provável problema de roteamento)",
+  "severity": 4,
+  "sev_nome": "Alta",
+  "hosts": [
+   "r-matriz",
+   "r-filial",
+   "cliente-carga",
+   "sonda"
+  ],
+  "clock": 1795083798,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "61",
+  "name": "Loja fora: cenario web falhou",
+  "severity": 5,
+  "sev_nome": "Desastre",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795083813,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ },
+ {
+  "eventid": "62",
+  "name": "Loja lenta: tempo de resposta acima de 0,5 s",
+  "severity": 3,
+  "sev_nome": "Media",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795083843,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T10:28:12.687749+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-gerencia",
+   "instance": "172.20.99.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-filial-wan",
+   "instance": "10.0.0.2",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-pagina",
+   "instance": "http://loja.cafeplanalto.lab/",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "dns-loja",
+   "instance": "172.20.10.10",
+   "job": "blackbox-dns",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-wan",
+   "instance": "10.0.0.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083811.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-filial-lan",
+   "instance": "172.20.20.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083811.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "r-matriz-servicos",
+   "instance": "172.20.10.1",
+   "job": "blackbox-icmp",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "SondaFilialInacessivel",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-catalogo",
+   "instance": "http://loja.cafeplanalto.lab/api/produtos",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "LojaLenta",
+  "state": "firing",
+  "activeAt": 1795083841.576629,
+  "valor": "4.85e+00",
+  "labels": {
+   "rota": "total"
+  }
+ },
+ {
+  "alertname": "TaxaErrosAlta",
+  "state": "firing",
+  "activeAt": 1795083841.576629,
+  "valor": "1e+00",
+  "labels": {
+   "rota": "total"
+  }
+ },
+ {
+  "alertname": "PostgresForaDoAr",
+  "state": "firing",
+  "activeAt": 1795083796.576629,
+  "valor": "0e+00",
+  "labels": {
+   "instance": "postgres-exporter",
+   "job": "postgres",
+   "site": "matriz"
+  }
+ },
+ {
+  "alertname": "ExportadorIndisponivel",
+  "state": "firing",
+  "activeAt": 1795083801.5307004,
+  "valor": "0e+00",
+  "labels": {
+   "instance": "r-filial",
+   "job": "node",
+   "site": "filial"
+  }
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "6.761293395313137e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "6.761293395313137e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLOLatenciaTicket1x",
+  "state": "pending",
+  "activeAt": 1795083047.4713068,
+  "valor": "1.0820157628378326e+00",
+  "labels": {}
+ }
+]
+[2026-11-19T10:28:34.576986+00:00] captura grafana cp-combinado -> evidencias/C1-grafana-cp-combinado.png rc=0 screenshot_ok /work/evidencias/C1-grafana-cp-combinado.png url=http://localhost:3000/d/cp-combinado/visao-combinada-e28094-zabbix-prometheus-e-wan?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&refresh=1m
+[2026-11-19T10:28:43.227290+00:00] captura zabbix problem -> evidencias/C1-zabbix-problemas.png rc=0 5D%5Bfield%5D=type&inventory%5B0%5D%5Bvalue%5D=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&acknowledgement_status=0&filter_name=&filter_show_counter=0&filter_custom_time=0&age_state=0&show_symptoms=0&show_suppressed=0&acknowledged_by_me=0&action=problem.view
+[2026-11-19T10:28:43.610866+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T10:28:43.614376+00:00] FIM injetar
+[2026-11-19T10:28:43.695111+00:00] ===== C1 restaurar =====
+[2026-11-19T10:28:43.695760+00:00] RESTAURACAO em t_r=2026-11-19T10:28:43.695715+00:00 (t_r - t0 = 341.5s)
+[2026-11-19T10:28:43.738815+00:00] $ docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2
+[exit=0]
+
+[2026-11-19T10:28:43.944551+00:00] $ docker start clab-cafeplanalto-db
+[exit=0]
+clab-cafeplanalto-db
+[2026-11-19T10:28:44.582113+00:00] estado: zbx_abertos=4 prom_ativos=['ExportadorIndisponivel', 'LojaLenta', 'PostgresForaDoAr', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'SondaFilialInacessivel', 'TaxaErrosAlta']
+[2026-11-19T10:28:50.384318+00:00] ZBX resolvido(s): ['60']
+[2026-11-19T10:28:56.148200+00:00] ZBX resolvido(s): ['59']
+[2026-11-19T10:28:56.149768+00:00] estado: zbx_abertos=2 prom_ativos=['LojaLenta', 'PostgresForaDoAr', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'SondaFilialInacessivel', 'TaxaErrosAlta']
+[2026-11-19T10:29:01.707748+00:00] PROM PostgresForaDoAr saiu de ativos
+[2026-11-19T10:29:01.707819+00:00] PROM SondaFilialInacessivel saiu de ativos
+[2026-11-19T10:29:01.707870+00:00] estado: zbx_abertos=2 prom_ativos=['LojaLenta', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'TaxaErrosAlta']
+[2026-11-19T10:29:07.218861+00:00] ZBX resolvido(s): ['61']
+[2026-11-19T10:29:07.220371+00:00] estado: zbx_abertos=0 prom_ativos=['LojaLenta', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'TaxaErrosAlta']
+[2026-11-19T10:29:17.745805+00:00] estado: zbx_abertos=0 prom_ativos=['LojaLenta', 'SLODisponibilidadeQueimaRapida', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'TaxaErrosAlta']
+[2026-11-19T10:29:33.901051+00:00] PROM TaxaErrosAlta saiu de ativos
+[2026-11-19T10:29:33.901124+00:00] estado: zbx_abertos=1 prom_ativos=['LojaLenta', 'SLODisponibilidadeQueimaRapida', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:29:34.417916+00:00] FIM restaurar
+[2026-11-19T10:29:34.502819+00:00] ===== C1 limpo =====
+[2026-11-19T10:29:35.062409+00:00] linha de base: ok=False {"zbx_abertos": [], "prom_ativos": [["LojaLenta", "firing"]], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"]]], "prom": [["SLODisponibilidadeQueimaRapida", "pending"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:29:51.992996+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [["PostgreSQL: Service has been restarted (uptime < 10m)", ["db"]]], "prom": [["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:29:52.337154+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T10:29:52.337245+00:00] linha de base limpa=True espera=17.5s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

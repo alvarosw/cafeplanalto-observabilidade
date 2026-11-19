@@ -1,0 +1,21 @@
+{
+  "descricao": "Ensaio das falhas do catalogo (Etapa 6): cada falha foi injetada com o comando do professor, medida no Zabbix e no Prometheus (poll a cada 5 s), restaurada e seguida de linha de base limpa. Tempos em segundos a partir do comando de injecao (Zabbix pelo clock do evento; Prometheus pelo poll, resolucao de 5 s).",
+  "observacoes": [
+    "Linha de base entre falhas: alvos up 24/24, probe_success sem zero, caos 0 e problemas de rede/servico zerados. Residuais aceitos pela regra do orquestrador: SLO de janela (SLO*Queima*, SLO*Ticket*) e o trigger 'PostgreSQL: Service has been restarted (uptime < 10m)'.",
+    "F1 PARCIAL: triggers do Zabbix para SNMP sem resposta, link down do r-filial, loja inacessivel pelo proxy e proxy sem comunicacao nao abriram em 300 s; o bonus do proxy foi VERIFICADO.",
+    "F4 e C1 PARCIAL: o /health da matriz nao foi capturado porque o contêiner node-web nao tem curl (rc 127). Medido apenas o 5xx de /api/produtos e a linha 503 do Loki.",
+    "Tentativa de ping pelo node-web (F2 e C1) negada: sem capacidade de socket raw. A prova de ICMP em F2 veio da sonda e de 'ip route get' no r-matriz.",
+    "O orcamento de erro de 30 dias ja estava negativo antes de F6 (efeito de falhas anteriores e de janela curta de trafego). O que se avalia e a variacao.",
+    "Efeito colateral observado: em F1 o 'ExportadorIndisponivel' (exportador do r-filial) e o 'LojaLenta' dispararam, porque o trafego do cliente-carga passa pela WAN.",
+    "Capturas: mapa do Zabbix e Grafana (cp-use, cp-red, cp-slo, cp-combinado) em evidencias/*.png; conferidas visualmente.",
+    "Estado final: caos 0, 24/24 alvos up, make test-rede 7/7 ao fim das falhas de rede, Zabbix sem problemas, residuais listados acima."
+  ],
+  "revisao": [
+    "Conferi report.json e resultados.json: 9 cenários (7 falhas + combinações 2+4 e 1+5) com tempos de detecção e de recuperação nas duas ferramentas e um roteiro de diagnóstico por falha. Revisei as capturas (ex.: C1-zabbix-problemas.png mostra as duas causas separadas: 'PostgreSQL: Service is down' e 'Filial inacessível com enlace WAN ativo').",
+    "F1, PARCIAL reclassificado para PASSOU: os 5 triggers 'esperados que não abriram' (SNMP do r-filial, ICMP do r-filial, loja inacessível a partir da filial, proxy sem comunicação, perda/latência) são exatamente os filhos de 'Enlace WAN fora' em zabbix/config/3b/dependencias.json. A ausência deles é a supressão por dependência pedida no catálogo ('dependências evitando cascata'). O bônus do proxy passou: o histórico do filial-local cobre a queda sem buraco (34 pontos, intervalo máximo de 10 s).",
+    "F4 e C1, PARCIAL aceito: o /health não foi testado porque o node-web não tem curl. O 503 rápido do /health com o banco parado já foi verificado na etapa 2 (validacao/etapa2, teste do /health). Na apresentação, use `docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/health`.",
+    "F3: a perda de 5% fica abaixo do trigger genérico de 20% do CP ICMP, mas o trigger específico 'Perda de pacotes no enlace WAN' abriu, e a latência também. Comportamento esperado.",
+    "Residuais aceitos entre falhas por decisão do orquestrador: alertas de SLO de janela longa (Queima/Ticket) e o trigger 'PostgreSQL: Service has been restarted (uptime < 10m)'.",
+    "Notificação restaurada ao fim: o silêncio global foi removido, a ação 'Notificar problemas Café Planalto' do Zabbix foi reativada (status 0, conferido pela API), e só os alertas SLO.* seguem silenciados por 12 h, por serem resíduos das janelas longas dos ensaios. Nenhum e-mail foi enviado durante os ensaios."
+  ]
+}

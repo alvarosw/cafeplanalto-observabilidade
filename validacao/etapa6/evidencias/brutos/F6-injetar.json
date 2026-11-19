@@ -1,0 +1,868 @@
+{
+ "teste": "F6",
+ "t0": 1795083176.9521723,
+ "t0_iso": "2026-11-19T10:12:56.952172+00:00",
+ "inj": [
+  {
+   "cmd": "docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{\"taxa_erro\": 0.2}' http://localhost:8000/admin/caos",
+   "rc": 0,
+   "out": "{\"latencia_ms\":0,\"taxa_erro\":0.2}"
+  }
+ ],
+ "linha_base": {
+  "zbx_abertos": [],
+  "prom_ativos": [],
+  "up_zero": [],
+  "probe_zero": [],
+  "alvos_up": 24,
+  "caos": {
+   "latencia_ms": 0,
+   "taxa_erro": 0.0
+  },
+  "residuais": {
+   "zbx": [],
+   "prom": [
+    [
+     "SLODisponibilidadeQueimaModerada",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket3x",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket1x",
+     "firing"
+    ],
+    [
+     "SLOLatenciaTicket1x",
+     "pending"
+    ]
+   ]
+  }
+ },
+ "espera_base_s": 0.4,
+ "pre_pq": {
+  "loja:latencia_p95:1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:latencia_p95:1m",
+     "rota": "total"
+    },
+    "valor": 0.0401470588235294
+   }
+  ],
+  "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:http_erros:ratio_rate1m",
+     "rota": "total"
+    },
+    "valor": 0.0
+   }
+  ],
+  "probe_success{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.014102206
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.006431665
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-icmp\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.00077681
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000794811
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000871261
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.002437311
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000795
+   }
+  ],
+  "probe_success{job=\"blackbox-dns\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "up{job=~\"blackbox.*\"}": [
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "pg_up": [
+   {
+    "labels": {
+     "__name__": "pg_up",
+     "instance": "postgres-exporter",
+     "job": "postgres",
+     "site": "matriz"
+    },
+    "valor": 1.0
+   }
+  ],
+  "slo:disponibilidade:orcamento_restante_ratio": [
+   {
+    "labels": {
+     "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+    },
+    "valor": -5.302625964041927
+   }
+  ]
+ },
+ "zabbix_deteccao": {
+  "Loja fora: cenario web falhou @ web": {
+   "deteccao_s": 64.04782772064209,
+   "severidade": "Desastre",
+   "hosts": [
+    "web"
+   ],
+   "suprimido_por_dependencia": false,
+   "dependencias_ativas": [],
+   "eventids": [
+    "51"
+   ]
+  }
+ },
+ "prom_tempos": {
+  "TaxaErrosAlta": {
+   "pending_s": 34.62445664405823,
+   "pending_obs_s": 37.343371629714966,
+   "firing_obs_s": 69.30605936050415,
+   "activeAt_firing_s": 34.62445664405823
+  }
+ },
+ "pico": {
+  "abertos": [
+   {
+    "eventid": "51",
+    "name": "Loja fora: cenario web falhou",
+    "severity": 5,
+    "sev_nome": "Desastre",
+    "hosts": [
+     "web"
+    ],
+    "clock": 1795083241,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   }
+  ],
+  "prom_alertas": [
+   {
+    "alertname": "LojaIndisponivelFilial",
+    "state": "pending",
+    "activeAt": 1795083286.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "TaxaErrosAlta",
+    "state": "firing",
+    "activeAt": 1795083211.576629,
+    "valor": "2.0224719101123595e-01",
+    "labels": {
+     "rota": "total"
+    }
+   },
+   {
+    "alertname": "SLODisponibilidadeQueimaModerada",
+    "state": "firing",
+    "activeAt": 1795082087.4713068,
+    "valor": "6.723276557554329e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket3x",
+    "state": "firing",
+    "activeAt": 1795076027.4713068,
+    "valor": "6.723276557554329e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket1x",
+    "state": "firing",
+    "activeAt": 1795075937.4713068,
+    "valor": "6.723276557554327e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLOLatenciaTicket1x",
+    "state": "pending",
+    "activeAt": 1795083047.4713068,
+    "valor": "1.1308974374340497e+00",
+    "labels": {}
+   }
+  ],
+  "medidas": {
+   "cmds": [
+    {
+     "cmd": "docker exec clab-cafeplanalto-node-api wget -qO- http://localhost:8000/admin/caos",
+     "rc": 0,
+     "out": "{\"latencia_ms\":0,\"taxa_erro\":0.2}"
+    }
+   ],
+   "pq": {
+    "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+     {
+      "labels": {
+       "__name__": "loja:http_erros:ratio_rate1m",
+       "rota": "total"
+      },
+      "valor": 0.20720720720720723
+     }
+    ],
+    "slo:disponibilidade:burn_rate_5m": [
+     {
+      "labels": {
+       "__name__": "slo:disponibilidade:burn_rate_5m"
+      },
+      "valor": 14.501935938049968
+     }
+    ],
+    "slo:disponibilidade:burn_rate_1h": [
+     {
+      "labels": {
+       "__name__": "slo:disponibilidade:burn_rate_1h"
+      },
+      "valor": 10.961700929315676
+     }
+    ],
+    "slo:disponibilidade:orcamento_restante_ratio": [
+     {
+      "labels": {
+       "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+      },
+      "valor": -5.723276557554329
+     }
+    ],
+    "slo:latencia:orcamento_restante_ratio": [
+     {
+      "labels": {
+       "__name__": "slo:latencia:orcamento_restante_ratio"
+      },
+      "valor": -0.13089743743404525
+     }
+    ]
+   },
+   "zitem": {}
+  },
+  "loki": {
+   "{servico=\"api\"} |= \"\\\"status\\\": 500\"": [
+    {
+     "ts": 1795083277.9075944,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:37.906Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 1.19, \"trace_id\": \"f47341b119dff408cbdc18fd86b83dc4\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083277.9939961,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:37.992Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.22, \"trace_id\": \"a308a2557bfa12c0f2153961005f9731\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083278.2050304,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:38.202Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 8.62, \"trace_id\": \"1861a7d88dfe06b805d566fdda431638\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083278.693463,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:38.692Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.32, \"trace_id\": \"43ff209b8d19e3dd0bbc26d294e368d1\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083278.7951066,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:38.794Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.78, \"trace_id\": \"f877037050a77ae5dce9ec25bc37e55e\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083278.8948922,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:38.893Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.58, \"trace_id\": \"a0c20aded1b46a0f1235f75872f54e5e\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083280.0958018,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:40.094Z\", \"nivel\": \"error\", \"rota\": \"/pedidos\", \"metodo\": \"POST\", \"status\": 500, \"duracao_ms\": 3.31, \"trace_id\": \"13f19843159ba34ea1eb55eb57452c42\", \"mensagem\": \"POST /pedidos -> 500\"}"
+    },
+    {
+     "ts": 1795083281.5945518,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:41.593Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 3.0, \"trace_id\": \"f91386c1b81697a5841e92c7bd245c12\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083281.89081,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:41.890Z\", \"nivel\": \"error\", \"rota\": \"/pedidos\", \"metodo\": \"POST\", \"status\": 500, \"duracao_ms\": 1.85, \"trace_id\": \"2f95850ef0dc1a5ddfc44ede225c0abf\", \"mensagem\": \"POST /pedidos -> 500\"}"
+    },
+    {
+     "ts": 1795083282.2941391,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:42.292Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.55, \"trace_id\": \"19cbd25680d1115340e89bc415ab7d93\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083282.5960867,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:42.594Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 3.13, \"trace_id\": \"1f5b20e35574880390b2db0b63c3dc43\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083282.6945944,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:42.693Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.42, \"trace_id\": \"490a30ac3f2db6af3819803f6fc9af11\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083282.9919128,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:42.991Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 1.73, \"trace_id\": \"81f22e265653ac4b2e673bd6c3b2782c\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083283.2933402,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:43.292Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.4, \"trace_id\": \"a7ad0dac183f8acb0f2def0e28136609\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083283.6193445,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:43.617Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.64, \"trace_id\": \"c24dcbe4afed40935657fff7418577d8\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083284.0875978,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:44.087Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 1.03, \"trace_id\": \"f880e234ef9f48dfceb22dda3b314fc3\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083284.1882722,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:44.187Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 1.24, \"trace_id\": \"06b6727bc97aa6b28c48033f1c9917ed\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083284.8961554,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:44.893Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.55, \"trace_id\": \"4137a4ae309b9700387ea37932ed6c0d\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083286.2870948,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:46.286Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 0.59, \"trace_id\": \"745066dfa58e3bb53be5e234b734a72b\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083286.8936117,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:46.892Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.65, \"trace_id\": \"f354398fe491fc03f5f99284ecd14193\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083287.2936153,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:47.292Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.43, \"trace_id\": \"9323b9ef019355371e070a78aee4113c\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083287.7952166,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:47.794Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 3.7, \"trace_id\": \"6c4cc80939f88e5590701b105db65bdd\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083288.0889704,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:48.088Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 0.98, \"trace_id\": \"75988a9166fd67fe1e7d789b24287e17\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083288.6970167,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:48.696Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.89, \"trace_id\": \"deb7b8d6ff4942cb01734f3499d68d62\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083288.8947766,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:48.893Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.61, \"trace_id\": \"30d3e9c69350b27f656b6924d0513541\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083289.4963086,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:49.493Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 3.41, \"trace_id\": \"f0498b36d5463737962d75c07a08209b\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083289.7946522,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:49.793Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.65, \"trace_id\": \"68d41c0bde89c1d77071640d3490acd1\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083290.2935247,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:50.292Z\", \"nivel\": \"error\", \"rota\": \"/pedidos\", \"metodo\": \"POST\", \"status\": 500, \"duracao_ms\": 2.4, \"trace_id\": \"a5a009bd63e9c2301c843b1ebafc3c51\", \"mensagem\": \"POST /pedidos -> 500\"}"
+    },
+    {
+     "ts": 1795083291.1953056,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:51.194Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 3.33, \"trace_id\": \"11157b5a6004fc51f04060df512a83da\", \"mensagem\": \"GET /produtos -> 500\"}"
+    },
+    {
+     "ts": 1795083291.6933012,
+     "labels": {
+      "container": "clab-cafeplanalto-api",
+      "nivel": "error",
+      "servico": "api"
+     },
+     "linha": "{\"timestamp\": \"2026-11-19T10:14:51.692Z\", \"nivel\": \"error\", \"rota\": \"/produtos\", \"metodo\": \"GET\", \"status\": 500, \"duracao_ms\": 2.36, \"trace_id\": \"20c73358142328a66364c0650a11e178\", \"mensagem\": \"GET /produtos -> 500\"}"
+    }
+   ]
+  }
+ },
+ "capturas": [
+  {
+   "arquivo": "evidencias/F6-grafana-cp-red-erros.png",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "arquivo": "evidencias/F6-grafana-cp-slo-erros.png",
+   "rc": 0,
+   "ok": true
+  }
+ ],
+ "serie_resumo": {
+  "loja:latencia_p95:1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0413,
+   "mediana": 0.0417,
+   "p95": 0.0421,
+   "max": 0.0421
+  },
+  "loja:latencia_p95:1m{rota=\"total\"} [falha]": {
+   "n": 22,
+   "min": 0.0381,
+   "mediana": 0.0411,
+   "p95": 0.0423,
+   "max": 0.0423
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [falha]": {
+   "n": 22,
+   "min": 0.0,
+   "mediana": 0.1928,
+   "p95": 0.2178,
+   "max": 0.2178
+  },
+  "probe_success{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-http\"} [falha]": {
+   "n": 44,
+   "min": 0.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 0.0009,
+   "mediana": 0.0108,
+   "p95": 0.0169,
+   "max": 0.0169
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [falha]": {
+   "n": 44,
+   "min": 0.001,
+   "mediana": 0.0087,
+   "p95": 0.0182,
+   "max": 0.0202
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [base]": {
+   "n": 30,
+   "min": 0.0002,
+   "mediana": 0.0008,
+   "p95": 0.0014,
+   "max": 0.0024
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [falha]": {
+   "n": 110,
+   "min": 0.0002,
+   "mediana": 0.0007,
+   "p95": 0.0011,
+   "max": 0.0024
+  },
+  "probe_success{job=\"blackbox-dns\"} [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-dns\"} [falha]": {
+   "n": 22,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [base]": {
+   "n": 48,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [falha]": {
+   "n": 176,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [falha]": {
+   "n": 22,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [base]": {
+   "n": 6,
+   "min": -5.3266,
+   "mediana": -5.3146,
+   "p95": -5.3026,
+   "max": -5.3026
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [falha]": {
+   "n": 22,
+   "min": -5.7233,
+   "mediana": -5.4794,
+   "p95": -5.3026,
+   "max": -5.3026
+  }
+ },
+ "zabbix_vistos": [
+  {
+   "eventid": "51",
+   "name": "Loja fora: cenario web falhou",
+   "severity": 5,
+   "sev_nome": "Desastre",
+   "hosts": [
+    "web"
+   ],
+   "clock": 1795083241,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083246.2582316
+  }
+ ]
+}

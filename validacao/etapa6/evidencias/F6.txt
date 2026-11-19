@@ -1,0 +1,132 @@
+[2026-11-19T10:12:26.352606+00:00] ===== F6 injetar =====
+[2026-11-19T10:12:26.352722+00:00] Requisito: Falha 6 - Erros na API | Caos taxa_erro=0.2 na API (20% das rotas de negocio respondem 500)
+[2026-11-19T10:12:26.719224+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:12:26.719309+00:00] linha de base antes da injecao: ok=True espera=0.4s
+[2026-11-19T10:12:26.719362+00:00] amostra da linha de base (6 polls, ~30 s)
+[2026-11-19T10:12:56.952300+00:00] INJECAO em t0=2026-11-19T10:12:56.952172+00:00
+[2026-11-19T10:12:57.011594+00:00] $ docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{"taxa_erro": 0.2}' http://localhost:8000/admin/caos
+[exit=0]
+{"latencia_ms":0,"taxa_erro":0.2}
+[2026-11-19T10:12:57.308039+00:00] ZBX abertos agora=0
+[2026-11-19T10:12:57.309605+00:00] PROM alertas: SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:13:18.605865+00:00] PROM alertas: LojaIndisponivelFilial=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending
+[2026-11-19T10:13:34.629874+00:00] PROM alertas: LojaIndisponivelFilial=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; TaxaErrosAlta=pending
+[2026-11-19T10:13:50.544737+00:00] PROM alertas: SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; TaxaErrosAlta=pending
+[2026-11-19T10:14:07.014844+00:00] ZBX novo problema: sev=Desastre hosts=['web'] nome=Loja fora: cenario web falhou clock=1795083241 suprimido_dep=False deps_ativas=[]
+[2026-11-19T10:14:07.014929+00:00] ZBX abertos agora=1
+[2026-11-19T10:14:07.016627+00:00] PROM alertas: SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; TaxaErrosAlta=firing
+[2026-11-19T10:14:07.028365+00:00] todos os itens esperados observados; mais 45s de observacao
+[2026-11-19T10:14:52.061343+00:00] PROM alertas: LojaIndisponivelFilial=pending; SLODisponibilidadeQueimaModerada=firing; SLODisponibilidadeTicket1x=firing; SLODisponibilidadeTicket3x=firing; SLOLatenciaTicket1x=pending; TaxaErrosAlta=firing
+[2026-11-19T10:14:52.662975+00:00] $ docker exec clab-cafeplanalto-node-api wget -qO- http://localhost:8000/admin/caos
+[exit=0]
+{"latencia_ms":0,"taxa_erro":0.2}
+[2026-11-19T10:14:52.697257+00:00] LOKI {servico="api"} |= "\"status\": 500": 30 linhas (mostrando ate 5)
+[2026-11-19T10:14:52.697335+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:14:37.906Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 1.19, "trace_id": "f47341b119dff408cbdc18fd86b83dc4", "mensagem": "GET /produtos -> 500"}
+[2026-11-19T10:14:52.697384+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:14:37.992Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 2.22, "trace_id": "a308a2557bfa12c0f2153961005f9731", "mensagem": "GET /produtos -> 500"}
+[2026-11-19T10:14:52.697424+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:14:38.202Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 8.62, "trace_id": "1861a7d88dfe06b805d566fdda431638", "mensagem": "GET /produtos -> 500"}
+[2026-11-19T10:14:52.697465+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:14:38.692Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 2.32, "trace_id": "43ff209b8d19e3dd0bbc26d294e368d1", "mensagem": "GET /produtos -> 500"}
+[2026-11-19T10:14:52.697514+00:00]    {'container': 'clab-cafeplanalto-api', 'nivel': 'error', 'servico': 'api'} {"timestamp": "2026-11-19T10:14:38.794Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 2.78, "trace_id": "f877037050a77ae5dce9ec25bc37e55e", "mensagem": "GET /produtos -> 500"}
+[2026-11-19T10:14:52.697586+00:00] PICO - problemas abertos (Zabbix)
+[
+ {
+  "eventid": "51",
+  "name": "Loja fora: cenario web falhou",
+  "severity": 5,
+  "sev_nome": "Desastre",
+  "hosts": [
+   "web"
+  ],
+  "clock": 1795083241,
+  "r_clock": 0,
+  "suprimido_api": false,
+  "dependencias_ativas": [],
+  "suprimido_por_dependencia": false
+ }
+]
+[2026-11-19T10:14:52.697666+00:00] PICO - alertas Prometheus
+[
+ {
+  "alertname": "LojaIndisponivelFilial",
+  "state": "pending",
+  "activeAt": 1795083286.576629,
+  "valor": "0e+00",
+  "labels": {
+   "alvo": "loja-catalogo",
+   "instance": "http://loja.cafeplanalto.lab/api/produtos",
+   "job": "blackbox-http",
+   "site": "filial",
+   "sonda": "sonda"
+  }
+ },
+ {
+  "alertname": "TaxaErrosAlta",
+  "state": "firing",
+  "activeAt": 1795083211.576629,
+  "valor": "2.0224719101123595e-01",
+  "labels": {
+   "rota": "total"
+  }
+ },
+ {
+  "alertname": "SLODisponibilidadeQueimaModerada",
+  "state": "firing",
+  "activeAt": 1795082087.4713068,
+  "valor": "6.723276557554329e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket3x",
+  "state": "firing",
+  "activeAt": 1795076027.4713068,
+  "valor": "6.723276557554329e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLODisponibilidadeTicket1x",
+  "state": "firing",
+  "activeAt": 1795075937.4713068,
+  "valor": "6.723276557554327e+00",
+  "labels": {}
+ },
+ {
+  "alertname": "SLOLatenciaTicket1x",
+  "state": "pending",
+  "activeAt": 1795083047.4713068,
+  "valor": "1.1308974374340497e+00",
+  "labels": {}
+ }
+]
+[2026-11-19T10:15:14.740644+00:00] captura grafana cp-red -> evidencias/F6-grafana-cp-red-erros.png rc=0 screenshot_ok /work/evidencias/F6-grafana-cp-red-erros.png url=http://localhost:3000/d/cp-red/aplicacao-e28094-metodo-red?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&refresh=15s
+[2026-11-19T10:15:36.692270+00:00] captura grafana cp-slo -> evidencias/F6-grafana-cp-slo-erros.png rc=0 screenshot_ok /work/evidencias/F6-grafana-cp-slo-erros.png url=http://localhost:3000/d/cp-slo/slo-da-loja-e28094-disponibilidade-e-latencia?orgId=1&from=now-30m&to=now&kiosk=true&timezone=America%2FSao_Paulo&refresh=1m
+[2026-11-19T10:15:37.116025+00:00] $ sudo -n chown -R albus:albus /home/albus/development/ifba/redes/validacao/etapa6
+[exit=0]
+
+[2026-11-19T10:15:37.118347+00:00] FIM injetar
+[2026-11-19T10:15:37.204240+00:00] ===== F6 restaurar =====
+[2026-11-19T10:15:37.204733+00:00] RESTAURACAO em t_r=2026-11-19T10:15:37.204684+00:00 (t_r - t0 = 160.3s)
+[2026-11-19T10:15:37.256784+00:00] $ docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{"latencia_ms": 0, "taxa_erro": 0}' http://localhost:8000/admin/caos
+[exit=0]
+{"latencia_ms":0,"taxa_erro":0.0}
+[2026-11-19T10:15:38.090488+00:00] ZBX resolvido(s): ['51']
+[2026-11-19T10:15:38.117598+00:00] estado: zbx_abertos=1 prom_ativos=['SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'TaxaErrosAlta']
+[2026-11-19T10:16:05.971953+00:00] estado: zbx_abertos=0 prom_ativos=['SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x', 'TaxaErrosAlta']
+[2026-11-19T10:16:32.569021+00:00] PROM TaxaErrosAlta saiu de ativos
+[2026-11-19T10:16:32.569092+00:00] estado: zbx_abertos=0 prom_ativos=['SLODisponibilidadeQueimaModerada', 'SLODisponibilidadeTicket1x', 'SLODisponibilidadeTicket3x', 'SLOLatenciaTicket1x']
+[2026-11-19T10:16:32.821589+00:00] FIM restaurar
+[2026-11-19T10:16:32.907639+00:00] ===== F6 limpo =====
+[2026-11-19T10:16:33.295316+00:00] linha de base: ok=True {"zbx_abertos": [], "prom_ativos": [], "up_zero": [], "probe_zero": [], "alvos_up": 24, "caos": {"latencia_ms": 0, "taxa_erro": 0.0}, "residuais": {"zbx": [], "prom": [["SLODisponibilidadeQueimaModerada", "firing"], ["SLODisponibilidadeTicket3x", "firing"], ["SLODisponibilidadeTicket1x", "firing"], ["SLOLatenciaTicket1x", "pending"]]}}
+[2026-11-19T10:16:33.654151+00:00] $ make -C /home/albus/development/ifba/redes test-rede
+[exit=0]
+make: Entering directory '/home/albus/development/ifba/redes'
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+make: Leaving directory '/home/albus/development/ifba/redes'
+[2026-11-19T10:16:33.654254+00:00] linha de base limpa=True espera=0.4s test-rede={'rc': 0, 'tail': "cliente-carga -> grafana)\n[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)\n[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20\n[ OK ] DNS prometheus.cafeplanalto.lab\n[ OK ] traceroute filial -> web passa por 10.0.0.1\n\nTodos os testes passaram.\nmake: Leaving directory '/home/albus/development/ifba/redes'"}

@@ -1,0 +1,634 @@
+{
+ "teste": "F7",
+ "t0": 1795083435.088229,
+ "t0_iso": "2026-11-19T10:17:15.088229+00:00",
+ "inj": [
+  {
+   "cmd": "docker stop clab-cafeplanalto-dns",
+   "rc": 0,
+   "out": "clab-cafeplanalto-dns"
+  }
+ ],
+ "linha_base": {
+  "zbx_abertos": [],
+  "prom_ativos": [],
+  "up_zero": [],
+  "probe_zero": [],
+  "alvos_up": 24,
+  "caos": {
+   "latencia_ms": 0,
+   "taxa_erro": 0.0
+  },
+  "residuais": {
+   "zbx": [],
+   "prom": [
+    [
+     "SLODisponibilidadeQueimaModerada",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket3x",
+     "firing"
+    ],
+    [
+     "SLODisponibilidadeTicket1x",
+     "firing"
+    ],
+    [
+     "SLOLatenciaTicket1x",
+     "pending"
+    ]
+   ]
+  }
+ },
+ "espera_base_s": 0.4,
+ "pre_pq": {
+  "loja:latencia_p95:1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:latencia_p95:1m",
+     "rota": "total"
+    },
+    "valor": 0.041388888888888906
+   }
+  ],
+  "loja:http_erros:ratio_rate1m{rota=\"total\"}": [
+   {
+    "labels": {
+     "__name__": "loja:http_erros:ratio_rate1m",
+     "rota": "total"
+    },
+    "valor": 0.0
+   }
+  ],
+  "probe_success{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-http\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.014752446
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.004308693
+   }
+  ],
+  "probe_duration_seconds{job=\"blackbox-icmp\"}": [
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000714867
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.00020782
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000724401
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.00442563
+   },
+   {
+    "labels": {
+     "__name__": "probe_duration_seconds",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 0.000338602
+   }
+  ],
+  "probe_success{job=\"blackbox-dns\"}": [
+   {
+    "labels": {
+     "__name__": "probe_success",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "up{job=~\"blackbox.*\"}": [
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-servicos",
+     "instance": "172.20.10.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-gerencia",
+     "instance": "172.20.99.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-wan",
+     "instance": "10.0.0.2",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-matriz-wan",
+     "instance": "10.0.0.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   },
+   {
+    "labels": {
+     "__name__": "up",
+     "alvo": "r-filial-lan",
+     "instance": "172.20.20.1",
+     "job": "blackbox-icmp",
+     "site": "filial",
+     "sonda": "sonda"
+    },
+    "valor": 1.0
+   }
+  ],
+  "pg_up": [
+   {
+    "labels": {
+     "__name__": "pg_up",
+     "instance": "postgres-exporter",
+     "job": "postgres",
+     "site": "matriz"
+    },
+    "valor": 1.0
+   }
+  ],
+  "slo:disponibilidade:orcamento_restante_ratio": [
+   {
+    "labels": {
+     "__name__": "slo:disponibilidade:orcamento_restante_ratio"
+    },
+    "valor": -5.930766177968178
+   }
+  ]
+ },
+ "zabbix_deteccao": {
+  "CP DNS: loja.cafeplanalto.lab nao resolve @ api": {
+   "deteccao_s": 5.911771059036255,
+   "severidade": "Alta",
+   "hosts": [
+    "api"
+   ],
+   "suprimido_por_dependencia": false,
+   "dependencias_ativas": [],
+   "eventids": [
+    "55"
+   ]
+  }
+ },
+ "prom_tempos": {
+  "DnsFalhando": {
+   "pending_s": 6.442471504211426,
+   "pending_obs_s": 11.125423908233643,
+   "firing_obs_s": 39.05584454536438,
+   "activeAt_firing_s": 6.442471504211426
+  }
+ },
+ "pico": {
+  "abertos": [
+   {
+    "eventid": "55",
+    "name": "CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)",
+    "severity": 4,
+    "sev_nome": "Alta",
+    "hosts": [
+     "api"
+    ],
+    "clock": 1795083441,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   },
+   {
+    "eventid": "56",
+    "name": "Loja fora: cenario web falhou",
+    "severity": 5,
+    "sev_nome": "Desastre",
+    "hosts": [
+     "web"
+    ],
+    "clock": 1795083451,
+    "r_clock": 0,
+    "suprimido_api": false,
+    "dependencias_ativas": [],
+    "suprimido_por_dependencia": false
+   }
+  ],
+  "prom_alertas": [
+   {
+    "alertname": "LojaIndisponivelFilial",
+    "state": "firing",
+    "activeAt": 1795083451.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "loja-catalogo",
+     "instance": "http://loja.cafeplanalto.lab/api/produtos",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "LojaIndisponivelFilial",
+    "state": "firing",
+    "activeAt": 1795083451.576629,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "loja-pagina",
+     "instance": "http://loja.cafeplanalto.lab/",
+     "job": "blackbox-http",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "DnsFalhando",
+    "state": "firing",
+    "activeAt": 1795083441.5307004,
+    "valor": "0e+00",
+    "labels": {
+     "alvo": "dns-loja",
+     "instance": "172.20.10.10",
+     "job": "blackbox-dns",
+     "site": "filial",
+     "sonda": "sonda"
+    }
+   },
+   {
+    "alertname": "SLODisponibilidadeQueimaModerada",
+    "state": "firing",
+    "activeAt": 1795082087.4713068,
+    "valor": "6.9221906391256365e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket3x",
+    "state": "firing",
+    "activeAt": 1795076027.4713068,
+    "valor": "6.9221906391256365e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLODisponibilidadeTicket1x",
+    "state": "firing",
+    "activeAt": 1795075937.4713068,
+    "valor": "6.9221906391256365e+00",
+    "labels": {}
+   },
+   {
+    "alertname": "SLOLatenciaTicket1x",
+    "state": "pending",
+    "activeAt": 1795083047.4713068,
+    "valor": "1.1093097222801864e+00",
+    "labels": {}
+   }
+  ],
+  "medidas": {
+   "cmds": [
+    {
+     "cmd": "docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab",
+     "rc": 9,
+     "out": ";; communications error to 172.20.10.10#53: connection refused\n;; no servers could be reached"
+    },
+    {
+     "cmd": "docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 8 -o /dev/null -w 'por_nome=%{http_code}\\n' http://loja.cafeplanalto.lab/",
+     "rc": 6,
+     "out": "por_nome=000\ncurl: (6) Could not resolve host: loja.cafeplanalto.lab (Could not contact DNS servers)"
+    },
+    {
+     "cmd": "docker exec clab-cafeplanalto-cliente-carga curl -sS --max-time 8 -o /dev/null -w 'por_ip=%{http_code}\\n' http://172.20.10.20/",
+     "rc": 0,
+     "out": "por_ip=200"
+    }
+   ],
+   "pq": {
+    "probe_success{job=\"blackbox-dns\"}": [
+     {
+      "labels": {
+       "__name__": "probe_success",
+       "alvo": "dns-loja",
+       "instance": "172.20.10.10",
+       "job": "blackbox-dns",
+       "site": "filial",
+       "sonda": "sonda"
+      },
+      "valor": 0.0
+     }
+    ]
+   },
+   "zitem": {
+    "api:net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]": [
+     {
+      "host": "api",
+      "key": "net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]",
+      "name": "DNS: resolve loja.cafeplanalto.lab via 172.20.10.10 (1 = ok)",
+      "lastvalue": "0",
+      "lastclock": 1795083516,
+      "itemid": "72351",
+      "value_type": "3"
+     }
+    ]
+   }
+  }
+ },
+ "capturas": [
+  {
+   "arquivo": "evidencias/F7-grafana-cp-use-dns.png",
+   "rc": 0,
+   "ok": true
+  },
+  {
+   "arquivo": "evidencias/F7-zabbix-problemas-dns.png",
+   "rc": 0,
+   "ok": true
+  }
+ ],
+ "serie_resumo": {
+  "loja:latencia_p95:1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0386,
+   "mediana": 0.0398,
+   "p95": 0.0414,
+   "max": 0.0414
+  },
+  "loja:latencia_p95:1m{rota=\"total\"} [falha]": {
+   "n": 17,
+   "min": 0.0414,
+   "mediana": 0.0428,
+   "p95": NaN,
+   "max": NaN
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [base]": {
+   "n": 6,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "loja:http_erros:ratio_rate1m{rota=\"total\"} [falha]": {
+   "n": 17,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": NaN,
+   "max": NaN
+  },
+  "probe_success{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-http\"} [falha]": {
+   "n": 34,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [base]": {
+   "n": 12,
+   "min": 0.0043,
+   "mediana": 0.0101,
+   "p95": 0.0173,
+   "max": 0.0173
+  },
+  "probe_duration_seconds{job=\"blackbox-http\"} [falha]": {
+   "n": 34,
+   "min": 0.0043,
+   "mediana": 5.0009,
+   "p95": 5.0012,
+   "max": 5.0015
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [base]": {
+   "n": 30,
+   "min": 0.0002,
+   "mediana": 0.0007,
+   "p95": 0.0009,
+   "max": 0.0044
+  },
+  "probe_duration_seconds{job=\"blackbox-icmp\"} [falha]": {
+   "n": 85,
+   "min": 0.0002,
+   "mediana": 0.0007,
+   "p95": 0.0009,
+   "max": 0.0044
+  },
+  "probe_success{job=\"blackbox-dns\"} [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "probe_success{job=\"blackbox-dns\"} [falha]": {
+   "n": 17,
+   "min": 0.0,
+   "mediana": 0.0,
+   "p95": 0.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [base]": {
+   "n": 48,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "up{job=~\"blackbox.*\"} [falha]": {
+   "n": 136,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [base]": {
+   "n": 6,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "pg_up [falha]": {
+   "n": 17,
+   "min": 1.0,
+   "mediana": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [base]": {
+   "n": 6,
+   "min": -5.9563,
+   "mediana": -5.9563,
+   "p95": -5.9308,
+   "max": -5.9308
+  },
+  "slo:disponibilidade:orcamento_restante_ratio [falha]": {
+   "n": 17,
+   "min": -5.9308,
+   "mediana": -5.9222,
+   "p95": -5.9222,
+   "max": -5.9222
+  }
+ },
+ "zabbix_vistos": [
+  {
+   "eventid": "55",
+   "name": "CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)",
+   "severity": 4,
+   "sev_nome": "Alta",
+   "hosts": [
+    "api"
+   ],
+   "clock": 1795083441,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083446.2136528
+  },
+  {
+   "eventid": "56",
+   "name": "Loja fora: cenario web falhou",
+   "severity": 5,
+   "sev_nome": "Desastre",
+   "hosts": [
+    "web"
+   ],
+   "clock": 1795083451,
+   "r_clock": 0,
+   "suprimido_api": false,
+   "dependencias_ativas": [],
+   "suprimido_por_dependencia": false,
+   "visto_em": 1795083457.3767347
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "falha": "Falha 1 - Queda do enlace WAN",
+    "zabbix_deteccao_s": 6.5,
+    "zabbix_primeiro_problema": "Enlace WAN fora (r-matriz)",
+    "prometheus_firing_s": 44.6,
+    "prometheus_alerta": "SondaFilialInacessivel",
+    "recuperacao_zabbix_s": 6.4,
+    "recuperacao_prometheus_s": 22.5,
+    "como_localizar_causa": "Zabbix: abrir Problemas e o mapa 'Cafe Planalto - Topologia' (enlace WAN fica vermelho com 'Enlace WAN fora'). Depois o cp-use no Grafana para ver a sonda sumindo (up do blackbox).",
+    "observacoes": "Triggers de SNMP sem resposta, link down do r-filial, loja inacessivel e proxy sem comunicacao nao abriram; investigacao fora do escopo (nao corrigida)."
+  },
+  {
+    "falha": "Falha 2 - Rota estatica removida",
+    "zabbix_deteccao_s": 18.7,
+    "zabbix_primeiro_problema": "Filial inacessivel com enlace WAN ativo (r-matriz)",
+    "prometheus_firing_s": 55.0,
+    "prometheus_alerta": "SondaFilialInacessivel",
+    "recuperacao_zabbix_s": 1.7,
+    "recuperacao_prometheus_s": 11.2,
+    "como_localizar_causa": "Zabbix: 'Filial inacessivel com enlace WAN ativo' e o item cp.if.oper[eth1] (enlace up = nao e queda). Prometheus: sonda com up=0 e, na matriz, 'ip route' no r-matriz (falta 172.20.20.0/24).",
+    "observacoes": "Explicacao: a sonda e alcancada pela matriz via rota; sem a rota, pacotes da matriz para 172.20.20.0/24 nao tem caminho (Network unreachable). O enlace fisico/L2 segue up."
+  },
+  {
+    "falha": "Falha 3 - Latencia e perda na WAN",
+    "zabbix_deteccao_s": 18.6,
+    "zabbix_primeiro_problema": "Perda de pacotes no enlace WAN (r-filial)",
+    "prometheus_firing_s": 65.8,
+    "prometheus_alerta": "LatenciaWanAlta",
+    "recuperacao_zabbix_s": 113.7,
+    "recuperacao_prometheus_s": 28.2,
+    "como_localizar_causa": "Zabbix: itens icmppingsec e icmppingloss do r-filial (Latest data) e triggers de latencia/perda. Grafana cp-combinado: painel de latencia WAN (ICMP) e cp-use para a sonda.",
+    "observacoes": "Perda de 5% nao chega ao limiar de 20% do trigger 'CP ICMP: perda acima de 20%'; o trigger de perda do enlace WAN (maior que 0) abriu."
+  },
+  {
+    "falha": "Falha 4 - Banco parado",
+    "zabbix_deteccao_s": 7.2,
+    "zabbix_primeiro_problema": "PostgreSQL: Service is down (db)",
+    "prometheus_firing_s": 56.2,
+    "prometheus_alerta": "PostgresForaDoAr",
+    "recuperacao_zabbix_s": 19.6,
+    "recuperacao_prometheus_s": 68.3,
+    "como_localizar_causa": "Zabbix: Problemas (PostgreSQL: Service is down, depois Loja fora). Grafana cp-red: taxa de 5xx em 100%. Loki: {servico=\"api\", nivel=\"error\"} para ver a causa (falha de conexao com o banco).",
+    "observacoes": "Residuais na recuperacao: 'PostgreSQL: Service has been restarted (uptime < 10m)' e SLODisponibilidadeQueimaModerada (janela de 6 h / 30 min), aceitos pela regra do orquestrador."
+  },
+  {
+    "falha": "Falha 5 - API lenta",
+    "zabbix_deteccao_s": 41.8,
+    "zabbix_primeiro_problema": "Loja lenta: tempo de resposta acima de 0,5 s (web)",
+    "prometheus_firing_s": 59.2,
+    "prometheus_alerta": "LojaLenta",
+    "recuperacao_zabbix_s": 18.6,
+    "recuperacao_prometheus_s": 65.1,
+    "como_localizar_causa": "Grafana cp-red: 'Latencia p95 (total)' com referencia de 300 ms. Zabbix: problema 'Loja lenta' no host web (cenario web roda da matriz).",
+    "observacoes": ""
+  },
+  {
+    "falha": "Falha 6 - Erros na API",
+    "zabbix_deteccao_s": 64.0,
+    "zabbix_primeiro_problema": "Loja fora: cenario web falhou (web)",
+    "prometheus_firing_s": 69.3,
+    "prometheus_alerta": "TaxaErrosAlta",
+    "recuperacao_zabbix_s": 0.1,
+    "recuperacao_prometheus_s": 55.0,
+    "como_localizar_causa": "Grafana cp-red: 'Erros 5xx (taxa)' e 'Taxa de 5xx por rota'. Depois cp-slo para o orcamento de erro. Loki: {servico=\"api\"} |= \"status\": 500 para ver as linhas.",
+    "observacoes": "Orcamento de 30 dias ja negativo antes do ensaio (efeito das falhas anteriores e da janela curta de trafego); a leitura valida e a variacao."
+  },
+  {
+    "falha": "Falha 7 - DNS fora",
+    "zabbix_deteccao_s": 5.9,
+    "zabbix_primeiro_problema": "CP DNS: loja.cafeplanalto.lab nao resolve (api)",
+    "prometheus_firing_s": 39.1,
+    "prometheus_alerta": "DnsFalhando",
+    "recuperacao_zabbix_s": 3.0,
+    "recuperacao_prometheus_s": 22.8,
+    "como_localizar_causa": "Zabbix: trigger 'CP DNS: loja.cafeplanalto.lab nao resolve' no host api e item net.dns. Prometheus: probe_success{job=\"blackbox-dns\"} = 0 (cp-use/cp-combinado).",
+    "observacoes": "Durante a falha, o cenario web do Zabbix tambem marcou 'Loja fora' (web)."
+  },
+  {
+    "falha": "Combinacao 1 - Rota removida + banco parado",
+    "zabbix_deteccao_s": 8.8,
+    "zabbix_primeiro_problema": "PostgreSQL: Service is down (db)",
+    "prometheus_firing_s": 44.0,
+    "prometheus_alerta": "PostgresForaDoAr",
+    "recuperacao_zabbix_s": 17.3,
+    "recuperacao_prometheus_s": 49.7,
+    "como_localizar_causa": "1) Zabbix Problemas: 'PostgreSQL: Service is down' (causa) e 'Filial inacessivel' (causa separada). 2) Grafana cp-combinado: 5xx da loja (sintoma do banco) e up do blackbox (sintoma da rota). 3) Regra: causa e o item de infraestrutura que cai primeiro (db, rota); o resto e sintoma.",
+    "observacoes": "Mesma limitacao de /health da matriz da falha 4."
+  },
+  {
+    "falha": "Combinacao 2 - WAN fora + API lenta",
+    "zabbix_deteccao_s": 7.4,
+    "zabbix_primeiro_problema": "Enlace WAN fora (r-matriz)",
+    "prometheus_firing_s": 39.0,
+    "prometheus_alerta": "SondaFilialInacessivel",
+    "recuperacao_zabbix_s": 20.1,
+    "recuperacao_prometheus_s": 22.5,
+    "como_localizar_causa": "Zabbix: 'Enlace WAN fora' mostra a causa; 'Perda de pacotes' aparece suprimido. Grafana cp-combinado: p95 da loja (matriz) e up do blackbox (filial).",
+    "observacoes": "O trigger 'Proxy da filial sem comunicacao' nao abriu neste ensaio (igual a F1)."
+  }
+]
