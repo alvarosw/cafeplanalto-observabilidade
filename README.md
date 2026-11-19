@@ -350,12 +350,12 @@ Endereços: http://localhost:3000/d/cp-use, `/d/cp-red` e `/d/cp-negocio`.
 | F6: `taxa_erro=0.2` | TaxaErrosAlta | 70 s | 60 s |
 | F7: `docker stop dns` | DnsFalhando, LojaIndisponivelFilial | 50 s | 20 s |
 
-Os números vêm de `validacao/etapa4/evidencias/falhas*.txt`. F2 rodou com silêncio temporário no Alertmanager, para não
+Os números vêm de `validacao/etapa4/desenvolvimento/falhas*.txt`. F2 rodou com silêncio temporário no Alertmanager, para não
 enviar e-mail. A primeira rodada de F1, F3 e F7 não gerou e-mail: as falhas foram restauradas antes do `group_wait`
 (ver a nota sobre alertas curtos acima). A reexecução manteve as falhas por 100 s.
 
 - E-mail (SMTP falso, Mailpit): `[FIRING]` e `[RESOLVED]` chegaram, e o alerta de sonda chegou agrupado com 8 eventos
-  (`validacao/etapa4/evidencias/mailpit-alertmanager.txt`).
+  (`validacao/etapa4/desenvolvimento/mailpit-alertmanager.txt`).
 - E-mail (SMTP real, teste de um alerta): `docker pause` do sidecar `node-web` disparou `ExportadorIndisponivel` em 90 s;
   `docker unpause` resolveu. O Alertmanager registrou 2 e-mails enviados e 0 falhas (`teste-real-email.txt`).
 - `promtool check config` e `check rules` (13 alertas e 12 regras de gravação), `blackbox_exporter --config.check` e
