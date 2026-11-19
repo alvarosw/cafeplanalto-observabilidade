@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Café Planalto: Monitoramento e Observabilidade com Zabbix e Prometheus + Grafana</title>
+<style>
+@page { size: A4; margin: 18mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Liberation Serif", "Times New Roman", Times, serif;
+  font-size: 10.5pt;
+  line-height: 1.27;
+  color: #161616;
+  background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  hyphens: auto;
+}
+p { margin: 0 0 5pt; text-align: justify; }
+ul, ol { margin: 0 0 5pt 0; padding-left: 15pt; }
+li { margin: 0 0 2.5pt; text-align: justify; }
+b, strong { font-weight: bold; }
+code, .mono { font-family: "Liberation Mono", "Courier New", monospace; font-size: 8.4pt; }
+
+h1, h2, h3, .sans { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; }
+h2 {
+  font-size: 12.5pt; color: #1b3a5c; margin: 10pt 0 6pt; padding-bottom: 2pt;
+  border-bottom: 1.2pt solid #1b3a5c; break-after: avoid;
+}
+h3 { font-size: 10.5pt; color: #1b3a5c; margin: 7pt 0 3pt; break-after: avoid; }
+.pb { break-before: page; }
+
+/* capa */
+.capa { border-top: 5pt solid #1b3a5c; padding-top: 8pt; margin-bottom: 6pt; }
+.capa .inst { font-family: "Liberation Sans", Arial, sans-serif; font-size: 8.8pt; color: #3a4a5c; letter-spacing: .2pt; text-transform: uppercase; }
+.capa h1 { font-size: 19pt; line-height: 1.18; color: #1b3a5c; margin: 6pt 0 3pt; font-weight: bold; }
+.capa .sub { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; color: #333; margin-bottom: 7pt; }
+.capa table.meta { width: 100%; border-collapse: collapse; font-family: "Liberation Sans", Arial, sans-serif; font-size: 9pt; }
+.capa table.meta td { padding: 2pt 0; vertical-align: top; border: none; }
+.capa table.meta td:first-child { width: 26mm; color: #3a4a5c; font-weight: bold; }
+.capa a { color: #1b3a5c; word-break: break-all; }
+
+/* tabelas */
+table { border-collapse: collapse; width: 100%; font-family: "Liberation Sans", Arial, sans-serif; font-size: 8.1pt; line-height: 1.22; margin: 3pt 0 6pt; }
+th, td { border-bottom: 0.5pt solid #b9c3cf; padding: 2.2pt 3.5pt; vertical-align: top; text-align: left; }
+th { background: #e6edf5; color: #1b3a5c; font-weight: bold; border-bottom: 0.9pt solid #1b3a5c; }
+tr { break-inside: avoid; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.c, th.c { text-align: center; }
+table.compacta { font-size: 7.8pt; }
+table caption { caption-side: top; text-align: left; font-family: "Liberation Sans", Arial, sans-serif; font-size: 8.6pt; font-weight: bold; color: #1b3a5c; padding-bottom: 2pt; break-after: avoid; }
+.ok { color: #1d6b32; font-weight: bold; }
+.par { color: #8a5a00; font-weight: bold; }
+.vz { color: #7a2415; font-weight: bold; }
+.vp { color: #1b3a5c; font-weight: bold; }
+
+/* figuras */
+figure { margin: 5pt 0 7pt; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 0.5pt solid #c7d0db; }
+figcaption { font-family: "Liberation Sans", Arial, sans-serif; font-size: 7.9pt; color: #3d4954; text-align: left; margin-top: 2pt; }
+figure svg { width: 100%; height: auto; display: block; }
+.recorte { position: relative; overflow: hidden; margin: 0 auto; border: 0.5pt solid #c7d0db; }
+.recorte img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; border: 0; }
+.recorte-slo { width: 112mm; height: 70mm; }
+.recorte-c1 { width: 174mm; height: 31mm; }
+.recorte-c1 img { top: -45.5mm; }
+
+.caixa { background: #f2f6fa; border-left: 3pt solid #1b3a5c; padding: 4pt 7pt; margin: 5pt 0 7pt; break-inside: avoid; }
+.caixa p:last-child { margin-bottom: 0; }
+.nota { font-family: "Liberation Sans", Arial, sans-serif; font-size: 8pt; color: #3d4954; margin: 1pt 0 6pt; }
+.destaque { font-weight: bold; color: #1b3a5c; }
+.dup { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ CAPA + RESUMO ============ -->
+<section class="capa">
+  <div class="inst">Projeto e Administração de Redes · Bacharelado em Sistemas de Informação · IFBA, campus Vitória da Conquista</div>
+  <h1>Café Planalto: monitoramento e observabilidade com Zabbix e Prometheus + Grafana</h1>
+  <div class="sub">Relatório final do trabalho prático</div>
+  <table class="meta">
+    <tr><td>Professor</td><td>Igor Luiz Oliveira de Souza</td></tr>
+    <tr><td>Autores</td><td>Álvaro Santos e Robert Guimarães</td></tr>
+    <tr><td>Data</td><td>novembro de 2026</td></tr>
+    <tr><td>Repositório</td><td><a href="https://github.com/alvarosw/cafeplanalto-observabilidade">https://github.com/alvarosw/cafeplanalto-observabilidade</a></td></tr>
+  </table>
+</section>
+
+<h2>1. Resumo executivo</h2>
+<p>A Café Planalto vende pela loja virtual, hospedada na matriz e acessada pela filial por um enlace WAN. Este trabalho montou esse ambiente em laboratório, com roteadores, DNS, a loja em três camadas e carga contínua da filial, e implantou dois sistemas de monitoramento complementares: o Zabbix 8.0 LTS, para rede e infraestrutura, e o Prometheus com Grafana, Loki e Tempo, para a aplicação. Todo o ambiente sobe com um comando. Os sete cenários de falha do catálogo foram injetados e detectados. O Zabbix percebeu a queda do enlace WAN em 6,5 s, e o Prometheus, em 44,6 s. O Zabbix percebeu a parada do banco em 7,2 s, e o Prometheus, em 56,2 s. Recomendamos usar as duas ferramentas, cada uma no que faz melhor. O Zabbix cuida de roteadores, enlace e servidores, e o Prometheus com Grafana cuida da saúde da loja, dos SLOs e do diagnóstico com logs e traces. Os pontos de atenção são a operação de duas plataformas, o consumo de memória do conjunto de observabilidade (cerca de 1,6 GB no laboratório) e a ausência de volumes persistentes, que devem ser resolvidos antes de produção.</p>
+
+<!-- ============ 2. ARQUITETURA ============ -->
+<h2>2. Arquitetura</h2>
+<p>A topologia tem duas unidades ligadas por um enlace ponto a ponto. A matriz tem duas LANs: a de Serviços, com DNS, loja e banco, e a de Gerência, com o Zabbix e a pilha de observabilidade. A filial tem uma LAN com o cliente de carga, a sonda e o proxy do Zabbix. Os roteadores usam roteamento estático. Cada nó é um contêiner Docker criado pelo Containerlab, e o arquivo de topologia define IPs, rotas e firewall.</p>
+
+
+<h3>Plano de endereçamento</h3>
+<table>
+  <thead><tr><th>Segmento</th><th>Rede</th><th>Equipamentos (IP final ou gateway)</th></tr></thead>
+  <tbody>
+    <tr><td>WAN matriz-filial</td><td>10.0.0.0/30</td><td>r-matriz 10.0.0.1 (eth1), r-filial 10.0.0.2 (eth1)</td></tr>
+    <tr><td>LAN Serviços (matriz)</td><td>172.20.10.0/24, gw .1</td><td>dns .10 (ns-dns), web .20, api .21, db .22 (ns-db), postgres-exporter .30, nginx-exporter .31</td></tr>
+    <tr><td>LAN Gerência (matriz)</td><td>172.20.99.0/24, gw .1</td><td>zabbix-server .10, zabbix-web .11, zabbix-db .12, prometheus .20, alertmanager .21, grafana .22, loki .23, tempo .24, alloy .25, cadvisor .26</td></tr>
+    <tr><td>LAN Filial</td><td>172.20.20.0/24, gw .1</td><td>cliente-carga .20, sonda .30 (blackbox), zabbix-proxy .40</td></tr>
+    <tr><td>Gerência fora de banda</td><td>172.30.0.0/24</td><td>eth0 de todos os nós (administração e internet)</td></tr>
+  </tbody>
+</table>
+<p class="nota">Os nós dns e db compartilham o IP e o netns de ns-dns e ns-db. Os sidecars de node_exporter (web, api, db, dns e os dois roteadores) usam o netns do serviço correspondente. Os IPs seguem docs/arquitetura.md.</p>
+
+<figure>
+<svg viewBox="0 74 760 501" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama da topologia Café Planalto">
+  <defs>
+    <marker id="seta" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b3a5c"/></marker>
+  </defs>
+  <!-- roteadores -->
+  <rect x="10" y="96" width="230" height="74" rx="6" fill="#e6edf5" stroke="#1b3a5c" stroke-width="1.5"/>
+  <text x="125" y="119" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="14" font-weight="bold" fill="#1b3a5c">r-filial</text>
+  <text x="125" y="139" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">eth1 10.0.0.2 (WAN)</text>
+  <text x="125" y="156" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">eth2 172.20.20.1 (LAN Filial)</text>
+
+  <rect x="340" y="96" width="410" height="74" rx="6" fill="#e6edf5" stroke="#1b3a5c" stroke-width="1.5"/>
+  <text x="545" y="119" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="14" font-weight="bold" fill="#1b3a5c">r-matriz</text>
+  <text x="545" y="139" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">eth1 10.0.0.1 (WAN) · eth2 172.20.10.1 · eth3 172.20.99.1</text>
+  <text x="545" y="156" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">nftables (SSH e SNMP só da gerência) · sem rota padrão</text>
+
+  <!-- WAN -->
+  <line x1="240" y1="133" x2="340" y2="133" stroke="#a6401f" stroke-width="3"/>
+  <text x="290" y="122" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" font-weight="bold" fill="#a6401f">WAN</text>
+  <text x="290" y="150" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10" fill="#a6401f">10.0.0.0/30</text>
+
+  <!-- ligacoes -->
+  <line x1="125" y1="170" x2="125" y2="230" stroke="#1b3a5c" stroke-width="1.8"/>
+  <line x1="450" y1="170" x2="450" y2="230" stroke="#1b3a5c" stroke-width="1.8"/>
+  <line x1="662" y1="170" x2="662" y2="230" stroke="#1b3a5c" stroke-width="1.8"/>
+
+  <!-- LAN Filial -->
+  <rect x="10" y="230" width="230" height="150" rx="6" fill="#fff" stroke="#1b3a5c" stroke-width="1.2"/>
+  <text x="20" y="249" font-family="Liberation Sans, Arial" font-size="11.5" font-weight="bold" fill="#1b3a5c">sw-filial · 172.20.20.0/24</text>
+  <text x="20" y="270" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">cliente-carga 172.20.20.20 (k6)</text>
+  <text x="20" y="289" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">sonda 172.20.20.30 (blackbox)</text>
+  <text x="20" y="308" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">zabbix-proxy 172.20.20.40</text>
+  <text x="20" y="327" font-family="Liberation Sans, Arial" font-size="10.5" fill="#555">gateway 172.20.20.1 (r-filial)</text>
+
+  <!-- LAN Servicos -->
+  <rect x="340" y="230" width="220" height="232" rx="6" fill="#fff" stroke="#1b3a5c" stroke-width="1.2"/>
+  <text x="350" y="249" font-family="Liberation Sans, Arial" font-size="11.5" font-weight="bold" fill="#1b3a5c">sw-servicos · 172.20.10.0/24</text>
+  <text x="350" y="270" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">dns 172.20.10.10 (ns-dns)</text>
+  <text x="350" y="289" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">web 172.20.10.20</text>
+  <text x="350" y="308" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">api 172.20.10.21</text>
+  <text x="350" y="327" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">db 172.20.10.22 (ns-db)</text>
+  <text x="350" y="346" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">postgres-exporter 172.20.10.30</text>
+  <text x="350" y="365" font-family="Liberation Sans, Arial" font-size="10.5" fill="#222">nginx-exporter 172.20.10.31</text>
+  <text x="350" y="384" font-family="Liberation Sans, Arial" font-size="10.5" fill="#555">gateway 172.20.10.1 (r-matriz)</text>
+  <text x="350" y="408" font-family="Liberation Sans, Arial" font-size="9.5" fill="#444">Sidecars de node_exporter e agentes</text>
+  <text x="350" y="421" font-family="Liberation Sans, Arial" font-size="9.5" fill="#444">Zabbix dividem o netns dos serviços.</text>
+
+  <!-- LAN Gerencia -->
+  <rect x="575" y="230" width="175" height="262" rx="6" fill="#fff" stroke="#1b3a5c" stroke-width="1.2"/>
+  <text x="583" y="249" font-family="Liberation Sans, Arial" font-size="11.5" font-weight="bold" fill="#1b3a5c">sw-gerencia</text>
+  <text x="583" y="264" font-family="Liberation Sans, Arial" font-size="10" fill="#1b3a5c">172.20.99.0/24</text>
+  <text x="583" y="284" font-family="Liberation Sans, Arial" font-size="10" fill="#222">zabbix-server .10</text>
+  <text x="583" y="300" font-family="Liberation Sans, Arial" font-size="10" fill="#222">zabbix-web .11</text>
+  <text x="583" y="316" font-family="Liberation Sans, Arial" font-size="10" fill="#222">zabbix-db .12</text>
+  <text x="583" y="332" font-family="Liberation Sans, Arial" font-size="10" fill="#222">prometheus .20</text>
+  <text x="583" y="348" font-family="Liberation Sans, Arial" font-size="10" fill="#222">alertmanager .21</text>
+  <text x="583" y="364" font-family="Liberation Sans, Arial" font-size="10" fill="#222">grafana .22</text>
+  <text x="583" y="380" font-family="Liberation Sans, Arial" font-size="10" fill="#222">loki .23</text>
+  <text x="583" y="396" font-family="Liberation Sans, Arial" font-size="10" fill="#222">tempo .24</text>
+  <text x="583" y="412" font-family="Liberation Sans, Arial" font-size="10" fill="#222">alloy .25</text>
+  <text x="583" y="428" font-family="Liberation Sans, Arial" font-size="10" fill="#222">cadvisor .26</text>
+  <text x="583" y="450" font-family="Liberation Sans, Arial" font-size="10" fill="#555">gateway .1 (r-matriz)</text>
+
+  <!-- gerencia fora de banda -->
+  <rect x="10" y="532" width="740" height="34" rx="5" fill="none" stroke="#7a7a7a" stroke-dasharray="5 4" stroke-width="1"/>
+  <text x="380" y="553" text-anchor="middle" font-family="Liberation Sans, Arial" font-size="10.5" fill="#444">Gerência fora de banda 172.30.0.0/24 (eth0 de todos os nós): só administração e internet, sem coleta</text>
+</svg>
+<figcaption>Figura 1. Topologia do laboratório. Linhas sólidas são enlaces de dados. A gerência fora de banda (eth0) está na faixa inferior e não entra na coleta.</figcaption>
+</figure>
+<h3>Tabela de rotas estáticas</h3>
+<table>
+  <thead><tr><th>Equipamento</th><th>Destino</th><th>Próximo salto</th><th>Observação</th></tr></thead>
+  <tbody>
+    <tr><td>r-matriz</td><td>172.20.20.0/24</td><td>10.0.0.2</td><td>caminho para a filial</td></tr>
+    <tr><td>r-filial</td><td>172.20.10.0/24</td><td>10.0.0.1</td><td>caminho para a matriz (Serviços)</td></tr>
+    <tr><td>r-filial</td><td>172.20.99.0/24</td><td>10.0.0.1</td><td>caminho para a matriz (Gerência)</td></tr>
+    <tr><td>Hosts de cada LAN (inclui ns-*, dns, db)</td><td>172.20.0.0/16 e 10.0.0.0/30</td><td>gateway .1 da própria LAN</td><td>toda a coleta usa a eth1</td></tr>
+    <tr><td>Hosts</td><td>rota padrão</td><td>eth0 (gerência)</td><td>só internet; a coleta nunca usa</td></tr>
+    <tr><td>r-matriz e r-filial</td><td>rota padrão</td><td>nenhum</td><td><span class="mono">ip route del default</span>: tráfego sem rota falha localmente (Network unreachable) e não vaza para a gerência</td></tr>
+  </tbody>
+</table>
+
+<h3>Por que o monitoramento usa a rede de dados</h3>
+<p>A gerência fora de banda (eth0, 172.30.0.0/24) existe para o acesso de administração e para a internet. Toda coleta usa os endereços 172.20.x.x e 10.0.0.x e passa pelos roteadores. Essa escolha faz a coleta enxergar o que os usuários enxergam: se o enlace WAN cai, a falha aparece na coleta. Se a coleta passasse pela gerência, ela não veria as falhas da rede de dados, que são justamente o que se quer detectar. O e-mail de alerta sai pela eth0, porque notificação não é coleta, e nenhum dado de monitoramento passa por ali.</p>
+
+<!-- ============ 3. DECISOES ============ -->
+<h2>3. Decisões de projeto</h2>
+<ul>
+  <li><b>Tudo como código, com um comando.</b> Topologia, Dockerfiles, regras, dashboards em JSON e provisionamento do Zabbix estão no repositório, e <span class="mono">make up</span> faz o resto. Configuração só feita na interface não é reproduzível e vale metade no barema.</li>
+  <li><b>Zabbix provisionado por YAML e API, de forma idempotente.</b> O YAML cobre grupos, templates e hosts; dependências, mídia, ação e dashboard vão por API e JSON. A importação roda uma vez, porque o reenvio após timeout duplicava hosts.</li>
+  <li><b>Contêineres donos de netns (ns-dns e ns-db).</b> O IP e as rotas ficam com o dono. Um <span class="mono">docker stop</span> no serviço mantém o IP do host. Se o serviço fosse o dono, o IP se perderia, porque o Containerlab só aplica <span class="mono">exec:</span> no deploy.</li>
+  <li><b>Roteadores sem rota padrão e rotas-keeper.</b> Tráfego sem rota falha no roteador e não vaza para a gerência. O keeper reinstala rotas só na volta de um enlace, então a falha 2 não é mascarada.</li>
+  <li><b>Proxy Zabbix na filial (bônus) e sonda blackbox coletada pela WAN.</b> O proxy guarda o histórico durante a queda. A sonda mede o que o cliente vê, mas perde amostras durante a queda.</li>
+  <li><b>SNMPv3 authPriv (SHA e AES), somente leitura, e nftables no r-matriz (bônus).</b> No r-matriz, SSH e SNMP só são aceitos da gerência. O tráfego entre LANs não é filtrado.</li>
+  <li><b>Imagens finas.</b> Os <span class="mono">exec:</span> precisam de root para configurar IPs. O entrypoint de cada imagem configura a rede e troca de usuário antes de iniciar o serviço.</li>
+  <li><b>OpenTelemetry.</b> A API exporta spans por OTLP gRPC, e o nginx propaga o contexto W3C até o Tempo.</li>
+  <li><b>Segredos.</b> SMTP e a senha do Grafana ficam em <span class="mono">.env</span>, fora do Git. As senhas de laboratório (banco, Zabbix e roteador) estão no repositório e valem só no laboratório.</li>
+</ul>
+
+<!-- ============ 4. MONITORAMENTO ============ -->
+<h2>4. Monitoramento implantado</h2>
+<h3>Zabbix 8.0.0 LTS</h3>
+<ul>
+  <li><b>Servidor, frontend e banco</b> na gerência, com IPs fixos. Agent 2 nos netns de dns e db e em sidecars de web e api, com os templates Linux, Nginx e PostgreSQL.</li>
+  <li><b>SNMPv3</b> nos roteadores, com LLD de eth1 a eth3 (tráfego, erros e estado). <b>ICMP</b> de r-matriz, r-filial, cliente-carga e sonda.</li>
+  <li><b>Cenário web</b> de dois passos a cada 30 s, executado na matriz: catálogo (200 e "Arabica") e pedido (201 e "valor_reais").</li>
+  <li><b>Triggers</b> com severidades: Desastre para "Loja fora"; Alta para enlace WAN, host, banco e DNS; Média para latência e Nginx; Atenção para CPU e perda. "Enlace WAN fora" é a raiz das dependências da filial.</li>
+  <li><b>Mapa</b> "Café Planalto - Topologia", <b>dashboard</b> "Café Planalto - Infraestrutura" e <b>e-mail</b> por SMTP, com reenvio, escalonamento e recuperação.</li>
+</ul>
+<h3>Prometheus, Alertmanager, Grafana, Loki e Tempo</h3>
+<ul>
+  <li><b>Prometheus</b> com 24 alvos <i>up</i>: node_exporter em seis sidecars, cAdvisor, API, postgres e nginx exporters, CoreDNS e alvos internos. A sonda da filial tem os módulos http_2xx, dns e icmp.</li>
+  <li><b>Regras</b> em alertas.yml (13 alertas) e slo.yml (8 de burn rate), todas com <span class="mono">for:</span> e severidade. Recording rules <span class="mono">loja:*</span> e <span class="mono">slo:*</span>.</li>
+  <li><b>Alertmanager</b> agrupa por alertname e severity. Alertas de ticket repetem a cada 24 h. O e-mail real foi testado com um exportador parado.</li>
+  <li><b>Grafana</b> com cinco dashboards em JSON, provisionados: cp-use, cp-red, cp-negocio, cp-slo e cp-combinado. O plugin do Zabbix (bônus) alimenta o cp-combinado.</li>
+  <li><b>Logs e traces.</b> O Alloy envia os logs de api, web e db ao Loki, com labels de baixa cardinalidade e <span class="mono">trace_id</span> como metadado. O Tempo recebe os traces de web, api e banco.</li>
+</ul>
+
+<h3>Atendimento aos requisitos</h3>
+<table class="compacta">
+  <caption>Tabela 1. Requisitos do enunciado e como cada um foi atendido</caption>
+  <thead><tr><th style="width:9%">Item</th><th style="width:37%">Requisito (resumo)</th><th>Como foi atendido</th></tr></thead>
+  <tbody>
+    <tr><td>I1</td><td>Roteamento estático; traceroute da filial passa pelos dois roteadores; rotas criadas pelo arquivo de topologia</td><td>Rotas em <span class="mono">exec:</span> de <span class="mono">topology/cafeplanalto.clab.yml</span>; traceroute 172.20.20.1, 10.0.0.1, 172.20.10.20</td></tr>
+    <tr><td>I2</td><td>DNS interno resolve os hosts e a loja</td><td>CoreDNS com a zona cafeplanalto.lab; os 25 nomes resolvidos a partir de cliente-carga e do Prometheus</td></tr>
+    <tr><td>I3</td><td>Sobe do zero com um comando; descrito no README</td><td><span class="mono">make up</span>; tempo medido de 2 min 22 s a 9 min 31 s, conforme o cache de imagens</td></tr>
+    <tr><td>I4</td><td>Diagrama, endereçamento e tabela de rotas no relatório</td><td>Figura 1, plano de endereçamento e tabela de rotas desta seção</td></tr>
+    <tr><td>A1</td><td>Loja com web, api e db acessível por loja.cafeplanalto.lab da filial</td><td>nginx com página e proxy <span class="mono">/api/</span>, FastAPI e PostgreSQL 16; teste da filial com pedido gravado no banco</td></tr>
+    <tr><td>A2</td><td>Métricas, logs JSON, /health e /admin/caos</td><td>Métricas exigidas em /metrics; logs JSON com timestamp, nivel, rota, status, duracao_ms e trace_id; /health retorna 503 sem banco; caos com latência e taxa de erro</td></tr>
+    <tr><td>A3</td><td>Carga contínua a partir da filial</td><td>k6 em 172.20.20.20, cerca de 10 req/s pela WAN (faixa de 5 a 20, por <span class="mono">CARGA_RPS</span>), com produtos, pedidos e a página</td></tr>
+    <tr><td>Z1</td><td>Zabbix server, frontend e banco em contêineres na Gerência, versão LTS</td><td>Zabbix 8.0.0 LTS em 172.20.99.10 a .12</td></tr>
+    <tr><td>Z2</td><td>Agent 2 em dns, web, api e db com templates Linux, Nginx e PostgreSQL</td><td>Agentes nos netns de dns e db e nos sidecars de web e api; templates de Linux, Nginx e PostgreSQL</td></tr>
+    <tr><td>Z3</td><td>Roteadores por SNMP, com LLD de interfaces (tráfego, erros e estado)</td><td>SNMPv3 authPriv; LLD de eth1 a eth3 com tráfego, erros e estado operacional</td></tr>
+    <tr><td>Z4</td><td>ICMP dos roteadores, do enlace WAN e dos hosts da filial</td><td>Itens de ping de r-matriz, r-filial, cliente-carga e sonda, com latência e perda</td></tr>
+    <tr><td>Z5</td><td>Cenário web com 2 passos, verificando código e conteúdo</td><td>Catálogo (200 e "Arabica") e pedido (201 e "valor_reais"), a cada 30 s</td></tr>
+    <tr><td>Z6</td><td>Severidades adequadas e dependências (filial não dispara em cascata)</td><td>Triggers na seção 4; a supressão aparece nas falhas 1 e 2 (seção 6)</td></tr>
+    <tr><td>Z7</td><td>Mapa com a topologia real, estado dos hosts e tráfego dos enlaces</td><td>Mapa com links WAN que ficam vermelhos na falha, e rótulos In e Out nas interfaces</td></tr>
+    <tr><td>Z8</td><td>Dashboard de infraestrutura e notificação por canal real</td><td>Dashboard "Café Planalto - Infraestrutura"; e-mail por SMTP, com reenvio e recuperação</td></tr>
+    <tr><td>P1</td><td>Prometheus com node_exporter, cAdvisor, /metrics da api, postgres_exporter e nginx exporter</td><td>24 de 24 alvos <i>up</i>, todos em IPs 172.20.x ou 10.0.0.x</td></tr>
+    <tr><td>P2</td><td>Blackbox na filial: HTTP da loja, DNS e ICMP dos roteadores</td><td>Sonda 172.20.20.30, módulos http_2xx, dns e icmp; <i>probe_success</i> igual a 1 nas oito séries</td></tr>
+    <tr><td>P3</td><td>Regras com <span class="mono">for:</span> e severidade; Alertmanager com notificação agrupada</td><td>21 alertas com <span class="mono">for:</span> e severity; agrupamento por alertname e severity; e-mail real testado</td></tr>
+    <tr><td>P4</td><td>Dashboards provisionados como código: USE, RED e negócio</td><td>Datasource e cinco dashboards em JSON, com <span class="mono">allowUiUpdates: false</span></td></tr>
+    <tr><td>O1</td><td>Loki com os logs dos contêineres, via Alloy ou Promtail</td><td>Alloy com o socket do Docker; logs de api, web e db no Loki, com retenção de 7 dias</td></tr>
+    <tr><td>O2</td><td>Do pico de erros no painel da aplicação aos logs, com um clique</td><td>Data links no cp-red para o Explore do Loki, no mesmo intervalo, e painel de logs de erro</td></tr>
+    <tr><td>O3</td><td>Dois SLOs definidos e calculados no Grafana, com orçamento de erro</td><td>Disponibilidade de 99,5% e latência de 95% abaixo de 300 ms; painel cp-slo com SLI, objetivo e orçamento</td></tr>
+    <tr><td>Bônus</td><td>Traces (4), proxy na filial (2), burn rate (2), plugin Zabbix (2), nftables (1), regra de gravação (1), SNMPv3 (1)</td><td>Tempo com trace web, api e banco; proxy com histórico sem buraco; alertas de burn rate; cp-combinado; nftables no r-matriz; regras slo:* e loja:*; SNMPv3 authPriv</td></tr>
+  </tbody>
+</table>
+<p class="nota">Validação independente (validacao/etapa1 a etapa6): 92 testes nas seis etapas, sem nenhum FALHOU na rodada final. Os parciais são o traceroute em rajada sem intervalo (etapa 1), os logs JSON e a configuração de imagem (etapa 2), o mapa e o e-mail com o DNS fora (etapa 3, corrigidos depois, mas a queda do DNS não foi repetida), o burn rate e a correlação trace-log (etapa 5), e o /health e a checagem do ICMP da loja (etapa 6).</p>
+
+<!-- ============ 5. SLOs ============ -->
+<h2>5. SLOs definidos e justificados</h2>
+<table>
+  <thead><tr><th>SLO</th><th>Objetivo (janela de 30 dias)</th><th>Orçamento de erro</th><th>Medição no Prometheus</th></tr></thead>
+  <tbody>
+    <tr><td><b>Disponibilidade</b></td><td>99,5% das requisições sem 5xx</td><td>0,5%, ou 3 h 36 min de falha total por mês</td><td><span class="mono">slo:disponibilidade:sli_30d</span>, com ruins_ratio por janela (5 min a 30 dias)</td></tr>
+    <tr><td><b>Latência</b></td><td>95% das requisições abaixo de 300 ms</td><td>5% das requisições lentas</td><td><span class="mono">slo:latencia:sli_30d</span>, pelo bucket <span class="mono">le="0.3"</span> do histograma</td></tr>
+  </tbody>
+</table>
+
+<h3>Por que estes valores</h3>
+<p><b>Disponibilidade de 99,5%.</b> Com 99,9%, o orçamento seria de 43 min por mês, pouco para uma loja cuja base é um único banco e um enlace WAN sem redundância. Com 99%, seriam 7 h 12 min, e cada erro seria um pedido perdido. 99,5% fica entre os dois extremos e cabe no tamanho do laboratório.</p>
+<p><b>Latência de 300 ms para 95% das requisições.</b> É o mesmo limiar dos painéis RED e do alerta LojaLenta, então o SLO e o alerta medem a mesma coisa. O SLO conta a fração de requisições abaixo de 300 ms, e não o p95 em si. O p95 não gera um orçamento que se consome ao longo do tempo, e a fração gera.</p>
+<p><b>Error budget.</b> Em 30 dias, 0,5% das requisições são o orçamento, ou 3 h 36 min de indisponibilidade total equivalente. Se 20% das requisições falham durante 1 hora, e o tráfego é uniforme no mês, isso representa 0,2 × 1/720 = 0,028% do total do mês, ou 5,6% do orçamento. O painel <i>cp-slo</i> mostra o orçamento restante.</p>
+
+<h3>Alertas de burn rate (multiwindow, multi-burn-rate)</h3>
+<p>Seguimos a tabela do Google SRE Workbook. O burn rate é a velocidade de consumo do orçamento: 1 significa consumir exatamente o orçamento em 30 dias. Um alerta só dispara quando as duas janelas, a longa e a curta, estão acima do limiar. A janela curta faz o alerta resolver rápido quando o problema passa.</p>
+<table>
+  <caption>Tabela 2. Alertas de burn rate aplicados aos dois SLOs</caption>
+  <thead><tr><th>Alerta</th><th>Janelas (longa / curta)</th><th class="n">Limiar</th><th class="n">Orçamento consumido na janela longa</th><th class="n">for</th><th>Severidade e destino</th></tr></thead>
+  <tbody>
+    <tr><td>QueimaRapida</td><td>1 h / 5 min</td><td class="n">14,4x</td><td class="n">2%</td><td class="n">2 min</td><td>critical (página)</td></tr>
+    <tr><td>QueimaModerada</td><td>6 h / 30 min</td><td class="n">6x</td><td class="n">5%</td><td class="n">5 min</td><td>critical (página)</td></tr>
+    <tr><td>Ticket3x</td><td>1 dia / 2 h</td><td class="n">3x</td><td class="n">10%</td><td class="n">15 min</td><td>warning (ticket, repete a cada 24 h)</td></tr>
+    <tr><td>Ticket1x</td><td>3 dias / 6 h</td><td class="n">1x</td><td class="n">10%</td><td class="n">1 h</td><td>warning (ticket, repete a cada 24 h)</td></tr>
+  </tbody>
+</table>
+<p class="nota">O consumo na janela longa é o limiar multiplicado pela janela e dividido por 30 dias: 14,4 × 1 h / 720 h = 2%; 6 × 6 h / 720 h = 5%; 3 × 24 h / 720 h = 10%; 1 × 72 h / 720 h = 10%. Os alertas de ticket ficam ativos por horas após um ensaio, porque as janelas são longas. Por isso eles repetem a cada 24 h e não geram página.</p>
+
+<h3>Resultado medido</h3>
+<p>No teste com 20% de erro (<span class="mono">taxa_erro=0.2</span>), o alerta de taxa comum <i>TaxaErrosAlta</i> disparou em 60 s. Os alertas de burn rate são mais lentos por desenho:</p>
+<table>
+  <caption>Tabela 3. Tempos do alerta de erro com 20% de falhas</caption>
+  <thead><tr><th>Evento</th><th class="n">Desenvolvimento</th><th class="n">Validação independente</th></tr></thead>
+  <tbody>
+    <tr><td>TaxaErrosAlta (5% por 1 min), em firing</td><td class="n">não medido</td><td class="n">60 s</td></tr>
+    <tr><td>SLODisponibilidadeQueimaModerada (6x), em firing</td><td class="n">420 s</td><td class="n">541 s</td></tr>
+    <tr><td>SLODisponibilidadeQueimaRapida (14,4x), em firing</td><td class="n">480 s (a janela de 1 h já tinha 5xx de reinícios)</td><td class="n">não disparou em 15 min</td></tr>
+  </tbody>
+</table>
+<p>A página de 14,4x demora por conta. O limiar exige média de 14,4 × 0,5% = 7,2% de erro na janela de 1 h. Com 20% de erro, esse valor é atingido após (0,072 / 0,2) × 60 = 21,6 min, mais o <span class="mono">for:</span> de 2 min: cerca de 22 min. O teste durou 15 min, então esse alerta não chegou a disparar na validação. A detecção rápida fica com o alerta comum, em 60 s, e o burn rate avisa quando o orçamento está em risco de acabar.</p>
+
+<figure>
+  <div class="recorte recorte-slo"><img src="img/grafana-slo.png" alt="Painel cp-slo do Grafana"></div>
+  <figcaption>Figura 2. Painel cp-slo do Grafana: SLI, objetivo, orçamento restante, consumo ao longo do tempo e burn rate. A janela de 30 dias do laboratório ainda estava parcial, por isso o orçamento aparece negativo.</figcaption>
+</figure>
+
+<!-- ============ 6. FALHAS ============ -->
+<h2>6. Resultado do ensaio das falhas</h2>
+<p>Cada falha do catálogo foi injetada com o comando do professor, em um ambiente limpo. O Zabbix foi consultado pela API (<i>problem.get</i>) e o Prometheus, pela API de alertas, com amostragem a cada 5 s. Os tempos são contados a partir do comando de injeção. A restauração é o comando inverso, seguido de conferência do estado limpo. Os dados brutos estão em <span class="mono">validacao/etapa6/</span>.</p>
+
+<table>
+  <caption>Tabela 4. Detecção e recuperação de cada falha, em segundos</caption>
+  <thead>
+    <tr><th style="width:14%">Falha</th><th style="width:25%">Injeção</th><th style="width:25%">Zabbix: primeiro problema (s)</th><th style="width:25%">Prometheus: alerta em firing (s)</th><th class="n" style="width:11%">Restauração Z / P (s)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>F1 Queda do enlace WAN</td><td><span class="mono">ip link set eth1 down</span> no r-filial</td><td>6,5: "Enlace WAN fora" (r-matriz, Alta)</td><td>44,6: SondaFilialInacessivel</td><td class="n">6,4 / 22,5</td></tr>
+    <tr><td>F2 Rota estática removida</td><td><span class="mono">ip route del 172.20.20.0/24</span> no r-matriz</td><td>18,7: "Filial inacessível com enlace WAN ativo"</td><td>55,0: SondaFilialInacessivel</td><td class="n">1,7 / 11,2</td></tr>
+    <tr><td>F3 Latência e perda na WAN</td><td><span class="mono">tc qdisc add dev eth1 root netem delay 300ms loss 5%</span> no r-filial</td><td>18,6: "Perda de pacotes no enlace WAN" (r-filial)</td><td>65,8: LatenciaWanAlta</td><td class="n">113,7 / 28,2</td></tr>
+    <tr><td>F4 Banco parado</td><td><span class="mono">docker stop clab-cafeplanalto-db</span></td><td>7,2: "PostgreSQL: Service is down" (db)</td><td>56,2: PostgresForaDoAr</td><td class="n">19,6 / 68,3</td></tr>
+    <tr><td>F5 API lenta</td><td>caos <span class="mono">latencia_ms=800</span> na API</td><td>41,8: "Loja lenta" (web)</td><td>59,2: LojaLenta</td><td class="n">18,6 / 65,1</td></tr>
+    <tr><td>F6 Erros na API</td><td>caos <span class="mono">taxa_erro=0.2</span> na API</td><td>64,0: "Loja fora: cenário web falhou" (web)</td><td>69,3: TaxaErrosAlta</td><td class="n">0,1 / 55,0</td></tr>
+    <tr><td>F7 DNS parado</td><td><span class="mono">docker stop clab-cafeplanalto-dns</span></td><td>5,9: "CP DNS: loja.cafeplanalto.lab não resolve" (api)</td><td>39,1: DnsFalhando</td><td class="n">3,0 / 22,8</td></tr>
+    <tr><td>C1 = F2 + F4</td><td>rota removida e banco parado ao mesmo tempo</td><td>8,8: PostgreSQL (db); 15,8: Filial inacessível (r-matriz)</td><td>44,0: PostgresForaDoAr e SondaFilialInacessivel</td><td class="n">17,3 / 49,7</td></tr>
+    <tr><td>C2 = F1 + F5</td><td>enlace WAN fora e API lenta ao mesmo tempo</td><td>7,4: "Enlace WAN fora" (r-matriz); 54,4: Loja lenta (web)</td><td>39,0: SondaFilialInacessivel; LojaLenta em 85,3</td><td class="n">20,1 / 22,5</td></tr>
+  </tbody>
+</table>
+<p class="nota">Recuperação do Zabbix: tempo até o último problema da falha resolver. Em F6 o cenário web voltou a passar por acaso durante a falha, então o problema resolveu antes da restauração. O Prometheus mede a recuperação pelo poll de 5 s.</p>
+
+<table>
+  <caption>Tabela 5. Onde olhar primeiro para localizar a causa</caption>
+  <thead><tr><th style="width:15%">Falha</th><th>Primeiro lugar a olhar e o que confirma a causa</th></tr></thead>
+  <tbody>
+    <tr><td>F1</td><td><b>Zabbix</b>: problema "Enlace WAN fora" e o link vermelho no mapa. <b>Grafana</b> (cp-use): a sonda da filial sem <i>up</i>.</td></tr>
+    <tr><td>F2</td><td><b>Zabbix</b>: "Filial inacessível com enlace WAN ativo", com o item <i>cp.if.oper[eth1]</i> em 1. <b>Prometheus</b>: sonda sem série. <b>Matriz</b>: <span class="mono">ip route</span> no r-matriz não mostra 172.20.20.0/24.</td></tr>
+    <tr><td>F3</td><td><b>Zabbix</b>: "Latência alta" e "Perda de pacotes" no r-filial. <b>Grafana</b> (cp-combinado): latência ICMP da WAN.</td></tr>
+    <tr><td>F4</td><td><b>Zabbix</b>: "PostgreSQL: Service is down" (causa) e depois "Loja fora" (sintoma). <b>Grafana</b> (cp-red): taxa de 5xx. <b>Loki</b>: <span class="mono">{servico="api", nivel="error"}</span> mostra a falha de conexão.</td></tr>
+    <tr><td>F5</td><td><b>Zabbix</b>: "Loja lenta" no web. <b>Grafana</b> (cp-red): p95 acima da linha de 300 ms.</td></tr>
+    <tr><td>F6</td><td><b>Grafana</b> (cp-red): erros 5xx por rota e taxa de 5xx; (cp-slo): orçamento caindo. <b>Loki</b>: linhas com <span class="mono">"status": 500</span>.</td></tr>
+    <tr><td>F7</td><td><b>Zabbix</b>: "CP DNS" no api (causa) e "Loja fora" (sintoma). <b>Prometheus</b>: <span class="mono">probe_success{job="blackbox-dns"}</span> igual a 0.</td></tr>
+  </tbody>
+</table>
+
+<h3>Por que a falha 2 não é queda de enlace</h3>
+<p>Na falha 2, o item <i>cp.if.oper[eth1]</i> do r-matriz continua em 1 durante todo o ensaio, e a trigger "Enlace WAN fora" não abre. A eth1 está no ar, e o ping do r-matriz para 10.0.0.2 responde. O que falta é a rota: <span class="mono">ip route get 172.20.20.20</span> no r-matriz responde Network unreachable. Por isso o Zabbix abre "Filial inacessível com enlace WAN ativo", que aponta para roteamento e não para o enlace. A distinção importa porque as ações são diferentes: na queda do enlace, o link vermelho no mapa indica a WAN; na falha de rota, o enlace está bem e a correção é recolocar a rota.</p>
+
+<h3>Causa e sintoma: combinação C1</h3>
+<p>Na combinação C1, duas falhas aconteceram juntas. O Zabbix lista duas causas independentes: "PostgreSQL: Service is down" e "Filial inacessível com enlace WAN ativo". Os 5xx da loja e a queda da sonda são sintomas dessas duas causas. A regra que usamos é que a causa é o componente de infraestrutura que caiu, e o resto é consequência. A captura do Zabbix mostra as duas causas separadas.</p>
+<figure>
+  <div class="recorte recorte-c1"><img src="img/C1-zabbix-problemas.png" alt="Problemas do Zabbix durante a combinação C1"></div>
+  <figcaption>Figura 3. Problemas do Zabbix na combinação C1. As duas causas aparecem separadas, e "Loja fora" não é tratada como causa.</figcaption>
+</figure>
+
+<h3>Dependências e proxy na falha 1</h3>
+<p>Quando o enlace WAN cai, o Zabbix abre apenas "Enlace WAN fora". Os problemas que dependem dela, como o SNMP do r-filial, o ICMP do r-filial, a loja vista da filial, o proxy e a perda de pacotes, ficam suprimidos. Essa é a supressão por dependência que o enunciado pede: sem ela, a queda de um enlace geraria dezenas de alertas. O proxy da filial armazena o histórico durante a queda. O histórico do host filial-local mostra 34 pontos, com intervalo máximo de 10 s, ou seja, sem buraco. No Prometheus, a sonda da filial some (<i>up</i> igual a 0), o que é o sinal esperado, mas não há buffer para preencher a lacuna.</p>
+<p>Após a volta do enlace, alguns eventos de dependentes chegaram tarde. Eles correspondem aos dados da queda que o proxy enviou só depois da reconexão. Ajustamos a trigger de SNMP para <i>nodata</i> de 120 s, e na falha repetida nenhum evento tardio apareceu nos 150 s seguintes. Como o envio do proxy depende do momento da reconexão, isso não é garantia.</p>
+
+
+<!-- ============ 7. COMPARACAO ============ -->
+<h2>7. Comparação entre Zabbix e Prometheus + Grafana</h2>
+<p>A comparação se baseia no que observamos neste laboratório. Quando um número não foi medido, isso é dito.</p>
+
+<h3>Modelo de coleta</h3>
+<p>O Zabbix combina agente passivo, SNMP, ICMP, cenário web e proxy numa só plataforma. O proxy da filial manteve o histórico sem buraco durante a queda da WAN. O Prometheus usa pull, com exporters sem buffer: a sonda da filial, raspada pela WAN, perde as amostras na queda (<i>up</i> igual a 0). É o sinal esperado, mas o histórico fica com lacunas.</p>
+
+<h3>Curva de aprendizado</h3>
+<p>O Zabbix tem templates oficiais, LLD e uma interface completa. Automatizá-lo como código, porém, foi o trabalho mais difícil do projeto: a importação por API arriscava duplicar hosts, dependências precisaram ser aplicadas por API, o link do mapa exige <span class="mono">indicator_type</span>, a espera pela LLD leva o <span class="mono">make up</span> a até 9,5 min, e bind mounts de /etc viraram falsos sistemas de arquivos. O Prometheus e o Grafana usam arquivos simples, mas os dashboards somam 6.320 linhas de JSON, contra 3.577 linhas de YAML e JSON do Zabbix. PromQL, histogramas e burn rate exigiram estudo.</p>
+
+<h3>Monitoramento de rede</h3>
+<p><b>Vantagem do Zabbix.</b> O SNMP com LLD descobre as interfaces sem configuração manual, o mapa mostra o enlace vermelho e as dependências evitam cascata. A WAN foi detectada em 6,5 s, contra 44,6 s no Prometheus. A trigger "Filial inacessível com enlace WAN ativo" separa a falha de rota da queda, porque cruza o ICMP com o estado da eth1 lido por SNMP.</p>
+
+<h3>Monitoramento de aplicação</h3>
+<p><b>Vantagem do Prometheus com Grafana.</b> As métricas da própria API (taxa, erros e p95 e p99 por histograma), as de negócio, os SLOs com orçamento, os logs com um clique e os traces mostram a causa dentro da aplicação. O Zabbix viu a loja só de fora, mas detectou banco e DNS mais rápido (7,2 s e 5,9 s, contra 56,2 s e 39,1 s). Atribuímos isso aos itens diretos do Zabbix, que consultam o serviço a cada 10 a 15 s.</p>
+
+<h3>Alertas</h3>
+<p>O Zabbix tem severidades, dependências e escalonamento de e-mail. Com o DNS interno fora, o envio falhou com "Could not resolve host", porque o padrão de 3 tentativas era curto demais. Com 11 tentativas a cada 30 s, o e-mail sai na primeira que resolver. O Alertmanager agrupa, roteia por labels e aceita silêncios; o <span class="mono">for:</span> fica nas regras do Prometheus. Esses alertas são mais lentos por desenho, mas são menos ruidosos. O burn rate avisa sobre o orçamento consumido, e não sobre o pico de um minuto.</p>
+
+<h3>Consumo de recursos</h3>
+<p>Medimos 20 amostras de <span class="mono">docker stats</span>, a cada 15 s, em 5 min, com carga ativa, em um host de 4 vCPUs e cerca de 12 GB de RAM compartilhados com outros projetos.</p>
+<table>
+  <caption>Tabela 6. Consumo por grupo de contêineres (média e p95 das 20 amostras)</caption>
+  <thead><tr><th>Grupo</th><th class="n">Contêineres</th><th class="n">CPU média (% de núcleo)</th><th class="n">CPU p95</th><th class="n">Memória média (MiB)</th><th class="n">Memória p95</th></tr></thead>
+  <tbody>
+    <tr><td>Zabbix (server, web, banco, proxy e agentes)</td><td class="n">8</td><td class="n">6,14</td><td class="n">9,24</td><td class="n">466,7</td><td class="n">467,3</td></tr>
+    <tr><td>Prometheus, Grafana, exporters, cAdvisor, sonda e node_exporter</td><td class="n">13</td><td class="n">32,12</td><td class="n">57,02</td><td class="n">1.056,4</td><td class="n">1.082,4</td></tr>
+    <tr><td>Loki, Alloy e Tempo</td><td class="n">3</td><td class="n">5,06</td><td class="n">6,22</td><td class="n">555,8</td><td class="n">635,3</td></tr>
+    <tr><td>Aplicação e rede (roteadores, DNS, loja e carga)</td><td class="n">7</td><td class="n">31,16</td><td class="n">39,45</td><td class="n">226,0</td><td class="n">226,2</td></tr>
+    <tr><td><b>Total do laboratório</b></td><td class="n"><b>31</b></td><td class="n"><b>74,48</b></td><td class="n"><b>95,59</b></td><td class="n"><b>2.304,8</b></td><td class="n"><b>2.410,5</b></td></tr>
+  </tbody>
+</table>
+<p>O cAdvisor sozinho usa em média 29,21% de um núcleo, quase cinco vezes a CPU de todo o Zabbix (6,14%). O conjunto de observabilidade usa cerca de 1,6 GB de memória, contra 0,47 GB do Zabbix. Após cerca de 3 h no ar, os dados em disco eram: Prometheus com 103 MB (40.514 séries ativas), Tempo com 104 MB, banco do Zabbix com 92 MB (524 itens ativos, 262 dependentes) e Loki com 14 MB. O número de valores por segundo do Zabbix não foi medido. A estimativa é de 6,5, sem contar os itens dependentes.</p>
+
+<h3>Resumo dos seis eixos</h3>
+<table>
+  <caption>Tabela 7. Comparação resumida</caption>
+  <thead><tr><th style="width:19%">Eixo</th><th style="width:17%">Vantagem neste laboratório</th><th>Observação</th></tr></thead>
+  <tbody>
+    <tr><td>Modelo de coleta</td><td>Zabbix</td><td>Agente, SNMP, ICMP, cenário web e proxy com buffer. Prometheus usa pull com exporters, sem buffer na sonda</td></tr>
+    <tr><td>Curva de aprendizado</td><td>Zabbix para começar; Prometheus para versionar</td><td>Zabbix tem templates e interface prontos, mas o código foi difícil. Prometheus e Grafana exigem PromQL e SLO</td></tr>
+    <tr><td>Monitoramento de rede</td><td>Zabbix</td><td>SNMP com LLD, mapa, dependências; WAN em 6,5 s, contra 44,6 s no Prometheus</td></tr>
+    <tr><td>Monitoramento de aplicação</td><td>Prometheus e Grafana</td><td>Métricas próprias, histogramas, negócio, SLOs, logs e traces. Zabbix só viu a loja de fora</td></tr>
+    <tr><td>Alertas</td><td>Empate com papéis diferentes</td><td>Zabbix: dependências e severidade. Alertmanager: agrupamento, roteamento e burn rate</td></tr>
+    <tr><td>Consumo de recursos</td><td>Zabbix</td><td>0,47 GB de memória média e 6% de CPU, contra cerca de 1,6 GB e 37% de CPU do conjunto Prometheus e Loki/Tempo</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 8. RECOMENDACAO ============ -->
+<h2>8. Recomendação à diretoria da Café Planalto</h2>
+<p>Recomendamos usar as duas ferramentas, com papéis claros. O Zabbix fica com a infraestrutura e a rede: roteadores, enlace WAN, servidores, proxy na filial e o mapa para o NOC. O Prometheus, com Grafana, Loki e Tempo, fica com a loja: SLOs, método RED, métricas de negócio e diagnóstico por logs e traces. O Grafana é o painel único, com o plugin do Zabbix e o painel combinado, e assim a equipe não precisa abrir duas telas para uma investigação.</p>
+
+<p><b>Alertas.</b> O NOC e a equipe de rede recebem os alertas do Zabbix. A equipe da loja recebe os do Prometheus. Páginas são reservadas para causas e para o consumo rápido do orçamento: enlace WAN, banco, DNS e host indisponíveis no Zabbix; sonda da filial e burn rate de 14,4x e 6x no Prometheus. Tickets cobrem o consumo lento: CPU, memória, perda de pacotes, Nginx parado e burn rate de 3x e 1x. Assim ninguém é acordado por um sintoma cuja causa já aparece em outro alerta.</p>
+
+<p><b>Se a empresa puder manter só uma ferramenta,</b> recomendamos o Zabbix. Ele detecta a queda da WAN, do banco e do DNS em 5 a 7 s, tem dependências que evitam cascata, e o cenário web já mede a loja de fora. Custa cerca de um terço do conjunto de observabilidade. A empresa perde os SLOs com orçamento de erro, as métricas de negócio, a correlação entre logs e traces e a latência por rota. Para uma loja que vive de pedidos, essa perda é séria, e o Prometheus deve ser a segunda prioridade.</p>
+
+<p><b>Próximos passos antes de produção:</b></p>
+<ul>
+  <li>Volumes persistentes para Prometheus, Loki, Tempo e o banco do Zabbix. Hoje um <span class="mono">make down</span> apaga o histórico e a janela de 30 dias dos SLOs.</li>
+  <li>Alerta por canal móvel (SMS ou aplicativo de mensagens) para as páginas, já que o e-mail depende do DNS e do SMTP.</li>
+  <li>Alta disponibilidade: segundo enlace WAN, réplica do banco e do Zabbix server.</li>
+  <li>Senhas de produção fora do repositório, com gerenciador de segredos, e usuário de leitura para o Grafana no Zabbix.</li>
+</ul>
+
+<!-- ============ 9. LIMITACOES ============ -->
+<h2>9. Limitações e lições aprendidas</h2>
+<ul>
+  <li><b>Janela curta.</b> O laboratório tem poucas horas de dados. Os orçamentos de 30 dias aparecem negativos, e os alertas de janela longa ficam ativos por horas após os ensaios.</li>
+  <li><b>Verificações parciais.</b> O /health não foi capturado nas falhas 4 e C1, porque o contêiner web não tem curl; o /health com banco parado foi verificado na etapa 2. O ping do contêiner web foi negado (sem CAP_NET_RAW). A prova de ICMP na falha 2 veio da sonda e do <span class="mono">ip route get</span> no r-matriz.</li>
+  <li><b>Trace e log.</b> A ida e volta entre trace e log foi provada pela API. Não registramos a captura do link dentro da linha do Loki nem do botão "Logs for this span".</li>
+  <li><b>E-mail.</b> O ajuste de 11 tentativas não foi testado com nova queda do DNS, e só um alerta de teste passou pelo SMTP real.</li>
+  <li><b>Lições.</b> Automatizar o Zabbix exige conhecer o modelo: a importação não é idempotente por si só, a LLD tem espera própria e bind mounts geram falsos sistemas de arquivos. Uma trigger dependente só é suprimida enquanto o pai está em problema; quando os dois nascem no mesmo ciclo, o filho não é suprimido depois. Um serviço dono do próprio netns perde o IP no <span class="mono">docker stop</span>.</li>
+</ul>
+
+</body>
+</html>
