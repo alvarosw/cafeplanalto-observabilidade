@@ -1,0 +1,15 @@
+# T09 - injecao de latencia 800 ms na API (POST /admin/caos?latencia_ms=800) e problema no Zabbix
+# horario Sao Paulo (UTC-3). Acao de notificacao do Zabbix desativada e silencio do Alertmanager ativo.
+[05:36:47] problemas ativos ANTES: []
+[05:36:47] t=0 POST latencia_ms=800 -> {"latencia_ms":800,"taxa_erro":0.0}
+[05:37:03] t=15s problemas: []
+[05:37:18] t=30s problemas: []
+[05:37:33] t=46s problemas: ['Loja lenta: tempo de resposta acima de 0,5 s']
+[05:37:33] >>> 'Loja lenta' listado no Zabbix em t=46s
+[05:37:33] aguardando 120 s com o problema ativo para captura do painel
+[05:39:33] problemas com caos ligado (antes de desligar): ['Loja lenta: tempo de resposta acima de 0,5 s']
+[05:39:33] DESLIGA: POST latencia_ms=0 -> {"latencia_ms":0,"taxa_erro":0.0}
+[05:39:49] t_off=15s problemas: ['Loja lenta: tempo de resposta acima de 0,5 s']
+[05:40:04] t_off=30s problemas: []
+[05:40:04] >>> 'Loja lenta' nao esta mais ativo em t_off=30s
+# FIM

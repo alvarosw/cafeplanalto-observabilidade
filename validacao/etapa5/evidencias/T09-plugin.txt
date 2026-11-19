@@ -1,0 +1,11 @@
+# T09 - plugin Zabbix no Grafana (estado, datasource e painel)
+$ GET /api/plugins/alexanderzobnin-zabbix-app/settings (campos relevantes)
+{'id': 'alexanderzobnin-zabbix-app', 'enabled': True, 'pinned': True, 'version': '6.10.2'}
+$ GET /api/datasources/uid/zabbix/health
+{"message":"Zabbix API version 8.0.0","status":"OK"}
+$ GET /api/datasources/uid/zabbix (tipo e URL, sem segredos)
+{'type': 'alexanderzobnin-zabbix-datasource', 'url': 'http://172.20.99.11:8080/api_jsonrpc.php', 'basicAuth': False, 'user': ''}
+$ Zabbix API: versao e acao de notificacao (status 0 = ativa)
+ "result": "8.0.0",
+$ Painel cp-combinado: paineis (ver evidencias T09-cp-combinado-antes.png e T09-cp-combinado-problema.png)
+# timestamp: 2026-11-19T05:41:06-03:00

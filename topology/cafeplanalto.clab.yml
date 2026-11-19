@@ -30,6 +30,12 @@
 #     nginx-exporter) existem porque o exec: precisa de root (ip) e as imagens oficiais rodam como nobody
 #     ou nao tem shell. Ver README, secao Prometheus e Grafana.
 #   - env-files do alertmanager e do grafana: ${CP_ENV_FILE}, escolhido pelo Makefile (padrao .env).
+#
+# Etapa 5 (logs, traces e SLOs):
+#   - loki (172.20.99.23, retencao 7 d), alloy (172.20.99.25, coleta os logs de api, web e db pelo socket
+#     do Docker, montado somente leitura) e tempo (172.20.99.24, OTLP 4317/4318). Imagens finas em images/
+#     (base alpine com o binario estatico da imagem oficial; alloy sobre a imagem oficial Ubuntu).
+#   - Configuracao em loki/, alloy/ e tempo/ (montadas por binds). Ver README, secao "Etapa 5".
 name: cafeplanalto
 
 mgmt:
@@ -526,16 +532,61 @@ topology:
         - *resolv_ns
         - *resolv_busca
 
+    # Etapa 5: logs (Loki), coletor (Alloy) e traces (Tempo). Imagens finas: ver images/loki, alloy, tempo.
     loki:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/loki:latest
       cap-add: [NET_ADMIN]
+      env:
+        CP_ESPERA_IP: "172.20.99.23"
+      binds:
+        - ../loki/loki.yml:/etc/loki/loki.yml:ro
       labels:
         papel: monitoramento
         lan: gerencia
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.23/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    tempo:
+      kind: linux
+      image: cafeplanalto/tempo:latest
+      cap-add: [NET_ADMIN]
+      env:
+        CP_ESPERA_IP: "172.20.99.24"
+      binds:
+        - ../tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.24/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # Coletor de logs: le o socket do Docker (somente leitura) para achar api, web e db
+    alloy:
+      kind: linux
+      image: cafeplanalto/alloy:latest
+      cap-add: [NET_ADMIN]
+      env:
+        CP_ESPERA_IP: "172.20.99.25"
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock:ro
+        - ../alloy/config.alloy:/etc/alloy/config.alloy:ro
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.25/24 dev eth1
         - ip route add 172.20.0.0/16 via 172.20.99.1
         - ip route add 10.0.0.0/30 via 172.20.99.1
         - *resolv_ns
@@ -646,6 +697,9 @@ topology:
     - endpoints: ["alertmanager:eth1", "sw-gerencia:e12"]
     - endpoints: ["grafana:eth1", "sw-gerencia:e13"]
     - endpoints: ["loki:eth1", "sw-gerencia:e14"]
+    # Etapa 5: Tempo (traces) e Alloy (coletor de logs)
+    - endpoints: ["tempo:eth1", "sw-gerencia:e21"]
+    - endpoints: ["alloy:eth1", "sw-gerencia:e22"]
 
     # Etapa 4: cAdvisor (gerencia) e exporters (servicos)
     - endpoints: ["cadvisor:eth1", "sw-gerencia:e18"]

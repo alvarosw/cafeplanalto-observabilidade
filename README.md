@@ -4,9 +4,9 @@ Laboratório de redes com Containerlab: duas unidades (matriz e filial) ligadas 
 enlace WAN, com roteamento estático, firewall, DNS interno e monitoramento.
 O contrato de endereços, nomes e convenções está em [docs/arquitetura.md](docs/arquitetura.md).
 
-**Status:** Etapa 4 (Prometheus com hosts, contêineres, loja e exporters; blackbox na filial; alertas e recording
-rules; Alertmanager com e-mail agrupado; Grafana com três dashboards), sobre a 3b (Zabbix), a 3a (Zabbix 8.0 LTS),
-a 2 (loja e carga) e a 1 (rede e DNS). Loki, Tempo e Alloy (logs e traces) entram na etapa 5.
+**Status:** Etapa 5 (logs centralizados com Loki e Alloy; correlação métrica→log→trace; dois SLOs com error budget
+e alertas de burn rate; traces com Tempo; plugin Zabbix no Grafana), sobre a 4 (Prometheus, Alertmanager e Grafana),
+a 3b (Zabbix), a 3a (Zabbix 8.0 LTS), a 2 (loja e carga) e a 1 (rede e DNS).
 
 ## Pré-requisitos
 
@@ -159,7 +159,7 @@ docker start clab-cafeplanalto-db   # a API se reconecta sozinha em ~8 s, sem re
 - Logs: uma linha JSON por requisição em stdout (`docker logs clab-cafeplanalto-api` e
   `docker logs clab-cafeplanalto-web`).
 - Traces: a API exporta OTLP gRPC para `tempo.cafeplanalto.lab:4317` e o nginx para
-  `172.20.99.24:4317`. Até a etapa 5 não há Tempo: as exportações falham em silêncio e a loja não é afetada.
+  `172.20.99.24:4317`. Desde a etapa 5 o Tempo recebe os dois (ver a seção Etapa 5).
 
 ### Carga contínua
 
@@ -191,7 +191,9 @@ O comportamento e o motivo estão no cabeçalho de `images/roteador/rotas-keeper
 topology/cafeplanalto.clab.yml   topologia (nós, links, exec de IPs e rotas)
 images/roteador/                 Alpine + snmpd + nftables + sshd (r-matriz e r-filial)
 images/dns/                      CoreDNS com a zona cafeplanalto.lab
-images/host/                     imagem placeholder dos hosts (ns-*, sonda e demais até as próximas etapas)
+images/host/                     imagem placeholder da etapa 1; sem nó usando desde a etapa 5 (mantida, não é construída por padrão em uso)
+images/loki/, images/tempo/, images/alloy/   imagens finas da etapa 5 (logs e traces; ver a seção Etapa 5)
+loki/loki.yml, tempo/tempo.yaml, alloy/config.alloy   configuração do Loki, do Tempo e do coletor Alloy (etapa 5)
 images/api/                      API FastAPI da loja (Python 3.12, métricas, logs, caos, OTel)
 images/db/                       PostgreSQL 16 com esquema, seed e usuário de monitoramento
 images/web/                       nginx com OpenTelemetry: página da loja e proxy /api/
@@ -225,6 +227,9 @@ Alertmanager, provisionamento e JSON dos dashboards. Não há passo manual.
 | Prometheus | http://localhost:9091 | sem login | 172.20.99.20 |
 | Alertmanager | http://localhost:9093 | sem login | 172.20.99.21 |
 | cAdvisor | 172.20.99.26:8080 (sem porta publicada) | | 172.20.99.26 |
+| Loki | 172.20.99.23:3100 (sem porta publicada) | | 172.20.99.23 |
+| Tempo | 172.20.99.24:3200 (API) e 4317/4318 (OTLP) | | 172.20.99.24 |
+| Alloy | 172.20.99.25:12345 (sem porta publicada) | | 172.20.99.25 |
 
 A porta 9090 do host está ocupada pelo `mcp-hub-proxy` (outro serviço, fora do lab). Por isso o Prometheus
 publica **9091** no host (dentro do contêiner continua 9090). Não derrubei o `mcp-hub-proxy`.
@@ -308,7 +313,9 @@ Pasta **Café Planalto**. Os JSON estão em `grafana/dashboards/` e são provisi
 | Dashboard | UID | Conteúdo |
 |---|---|---|
 | Infraestrutura — método USE | `cp-use` | CPU, memória, disco e rede por utilização, saturação e erros (node_exporter); contêineres (CPU, memória, escrita em disco, reinícios, OOM) pelo cAdvisor; sondas da filial; PostgreSQL e nginx |
-| Aplicação — método RED | `cp-red` | taxa por rota e status, taxa de 5xx, p50/p95/p99 com linha de 300 ms, nginx, pool do banco; espaço reservado para logs (etapa 5) |
+| Aplicação — método RED | `cp-red` | taxa por rota e status, taxa de 5xx, p50/p95/p99 com linha de 300 ms, nginx, pool do banco; painel de logs de erro do Loki e data links para o Explore (etapa 5) |
+| SLO da loja — disponibilidade e latência | `cp-slo` | SLI atual e objetivo (30 dias), orçamento de erro restante, consumo ao longo do tempo, burn rate e alertas SLO (etapa 5) |
+| Visão combinada — Zabbix, Prometheus e WAN | `cp-combinado` | problemas do Zabbix, métricas da loja e latência ICMP da WAN, lado a lado (etapa 5, bônus) |
 | Negócio — pedidos e faturamento | `cp-negocio` | pedidos por minuto, faturamento R$/min, faturamento acumulado e no período, ticket médio |
 
 Endereços: http://localhost:3000/d/cp-use, `/d/cp-red` e `/d/cp-negocio`.
@@ -365,6 +372,155 @@ enviar e-mail. A primeira rodada de F1, F3 e F7 não gerou e-mail: as falhas for
 
 Memória do host (`free -m`, 11,8 GB): antes da etapa 4 (lab da etapa 3 no ar), `used` 3559 MB e `available` 8294 MB.
 Depois da etapa 4 (lab completo no ar), `used` 4686 MB e `available` 7167 MB: cerca de 1,1 GB a mais em uso.
+
+## Etapa 5: logs, SLOs, traces e plugin Zabbix
+
+Tudo sobe com `make up`: topologia (`loki`, `alloy`, `tempo`), configuração (`loki/`, `alloy/`, `tempo/`), regras
+(`prometheus/rules/slo.yml`), provisionamento do Grafana (`grafana/provisioning/`) e os JSON dos dashboards.
+
+### Endereços e imagens
+
+| Serviço | IP (gerência) | Porta | Imagem | Função |
+|---|---|---|---|---|
+| Loki | 172.20.99.23 | 3100 | `images/loki` (binário da `grafana/loki:3.7.9`, base Alpine 3.23.7) | logs, retenção 7 dias |
+| Alloy | 172.20.99.25 | 12345 | `images/alloy` (binário da `grafana/alloy:v1.21.3`, base Debian trixie 20261020) | coleta dos logs de api, web e db pelo socket do Docker |
+| Tempo | 172.20.99.24 | 4317/4318 (OTLP), 3200 (API) | `images/tempo` (binário da `grafana/tempo:2.10.10`, base Alpine 3.23.7) | traces, retenção 7 dias |
+
+Versões escolhidas com pelo menos 2 semanas de publicação em 19/11/2026: Loki 3.7.9 (20/10), Tempo 2.10.10 (21/10),
+Alloy v1.21.3 (28/10), plugin Zabbix 6.10.2 (02/11; a 6.11.0 saiu em 17/11 e ficou de fora).
+As imagens oficiais de Loki e Tempo não têm shell, então o binário estático é copiado para uma base Alpine. A Alloy
+usa base Debian: o `apt` do Ubuntu não respondeu neste host, e o binário da Alloy só precisa de glibc.
+
+### Logs (Loki e Alloy)
+
+- O Alloy monta `/var/run/docker.sock` somente leitura e filtra os contêineres `clab-cafeplanalto-(api|web|db)`
+  (`discovery.docker` + `loki.source.docker`). Roda como uid 473, com o grupo do socket (`setpriv`).
+- Labels: `servico`, `container`, `stream` e `nivel` (`info`, `warning`, `error`, `fatal`). Loki também cria
+  `service_name` e `detected_level` sozinho. Sem `status`, `rota`, `duracao_ms` nem `trace_id` como label.
+- `trace_id` vai como **structured metadata** (verificado: não aparece em `/loki/api/v1/labels`). Linhas
+  do PostgreSQL (texto, sem JSON) ganham só `nivel`, extraído da linha.
+- Contagem nos últimos 5 min (medida com `make up` recém-feito): api 2981, web 3082, db 2
+  (`validacao/etapa5/desenvolvimento/loki-contagem-e-5xx.txt`).
+- Consulta de erro durante o caos: `{servico=~"api|web"} | json | status >= 500` (mesma requisição aparece na API
+  e no nginx com o mesmo `trace_id`).
+
+### Correlação: métrica → log → trace (um clique)
+
+1. **Métrica → log:** no dashboard RED (`cp-red`), os painéis "Erros 5xx", "Taxa de 5xx por rota", "Respostas
+   5xx por segundo" têm o data link **"Ver logs 5xx no Loki (mesmo intervalo)"**. Os painéis de latência
+   ("Latência total", "Latência p95", "Latência p50/p95/p99 do total") têm **"Ver logs lentos (> 300 ms)"**. Os links
+   abrem o Explore do Loki no mesmo intervalo de tempo. Exemplo resolvido e consulta decodificada em
+   `validacao/etapa5/desenvolvimento/data-link-resolvida.txt`; captura do Explore aberto a partir do link em
+   `validacao/etapa5/desenvolvimento/explore-data-link.png`.
+2. **Painel de logs:** no fim do `cp-red`, "Logs da loja: erros e falhas (api, web e db)" usa
+   `{servico=~"api|web|db"} |~ "(?i)error|fatal"`.
+3. **Log → trace:** cada linha JSON com `trace_id` tem o link "Abrir trace no Tempo" (derived field do datasource Loki).
+4. **Trace → logs:** no Tempo, "Logs for this span" abre o Loki filtrando pelo `trace_id` (`tracesToLogsV2`).
+
+Ponto ainda não verificado: o link 3 e o botão 4 estão configurados e o datasource do Tempo responde, mas não
+capturei a tela do link dentro da linha de log nem do botão "Logs for this span" (ver Limitações).
+
+### Traces (Tempo)
+
+- Trace de ponta a ponta medido na API do Tempo (`/api/search`, `/api/traces/<id>`): 1 span `SERVER` de
+  `web` (`/api/`), 1 span `SERVER` de `api` (`GET /produtos`), spans `CLIENT` de `api` com `db.system=postgresql`
+  (`loja`, `SELECT ... FROM produtos`). Ou seja, web → api → banco, com o contexto W3C propagado pelo nginx.
+- O banco aparece como spans de cliente do psycopg dentro do serviço `api`, não como serviço próprio (o PostgreSQL
+  não exporta OTel). Ver a captura `docs/img/grafana-trace.png`.
+
+### SLOs e error budget
+
+Dois SLOs sobre a API (recording rules `slo:*` em `prometheus/rules/slo.yml`, janelas 5m, 30m, 1h, 2h, 6h, 1d, 3d, 30d):
+
+| SLO | Objetivo | Orçamento | Medição |
+|---|---|---|---|
+| Disponibilidade | 99,5% das requisições sem 5xx em 30 dias | 0,5% (3 h 36 min de falha total por mês) | `1 - ruins_ratio` com 5xx |
+| Latência | 95% das requisições abaixo de 300 ms em 30 dias | 5% | `1 - ruins_ratio` com `le="0.3"` |
+
+**Por que 99,5%:** 99,9% deixaria 43 min por mês, pouco para uma loja cuja base é um único banco e um enlace WAN sem
+redundância. 99% (7 h 12 min) é frouxo para uma loja em que cada erro é um pedido perdido. 99,5% fica no meio e cabe
+no tamanho do lab. **Por que 300 ms e 95%:** é o mesmo limiar de referência dos painéis RED e do alerta `LojaLenta`, então
+o SLO e o alerta medem a mesma coisa. O SLO conta requisições (fração abaixo de 300 ms), não o p95 em si: o p95 não
+dá um orçamento que se consome.
+
+Janela de 30 dias: a retenção do Prometheus passou de 7 para 30 dias (`images/prometheus/Dockerfile`). O lab tem
+poucas horas de dados, então os valores de 30 dias são parciais (ver Limitações). Dashboard `cp-slo`
+(`http://localhost:3000/d/cp-slo`): SLI atual, objetivo, orçamento restante, consumo ao longo do tempo, burn rate por
+janela e tabela dos alertas SLO ativos. Captura: `docs/img/grafana-slo.png`.
+
+Valores no momento da medição (`validacao/etapa5/desenvolvimento/slo-recording-rules.txt`): SLI de disponibilidade em
+30 dias 93,6%, de latência 99,4%, orçamento restante de disponibilidade negativo (−1176%) por causa dos 5xx do teste
+e dos reinícios do `make up` dentro da janela curta de dados.
+
+### Alertas de burn rate (multiwindow multi-burn-rate)
+
+Tabela do Google SRE Workbook (capítulo 5), aplicada aos dois SLOs (grupo `loja-slo-alertas`):
+
+| Alerta | Janelas (longa/curta) | Limiar | `for:` | severity |
+|---|---|---|---|---|
+| `SLO*QueimaRapida` | 1h / 5m | 14,4x | 2m | critical (página) |
+| `SLO*QueimaModerada` | 6h / 30m | 6x | 5m | critical (página) |
+| `SLO*Ticket3x` | 1d / 2h | 3x | 15m | warning (ticket) |
+| `SLO*Ticket1x` | 3d / 6h | 1x | 1h | warning (ticket) |
+
+Roteados pelo Alertmanager existente (mesmo receptor e agrupamento `alertname`+`severity`). Os de ticket
+(`tipo="ticket"`) têm `repeat_interval` de 24 h: como as janelas vão de 2 h a 3 dias, eles continuam ativos por
+horas depois que a causa some, e um lembrete por dia basta.
+
+**Teste com erro de 20%** (`POST /admin/caos?taxa_erro=0.2` mantido por 15 min, depois desligado). Duas medições:
+
+| Evento | Desenvolvimento (`validacao/etapa5/desenvolvimento/burn-rate-medicao.txt`) | Validação independente (`validacao/etapa5/evidencias/`) |
+|---|---|---|
+| `TaxaErrosAlta` (alerta comum, 5% por 1 min) em firing | — | 60 s |
+| `SLODisponibilidadeQueimaModerada` (6x) em firing | 420 s | 541 s |
+| `SLODisponibilidadeQueimaRapida` (14,4x) em firing | 480 s (janela de 1 h já tinha 5xx de reinícios) | não disparou em 15 min |
+| Resolução depois de desligar o caos | QueimaRapida em 240 s | `TaxaErrosAlta` em 60 s; QueimaModerada continua por cerca de 25 min (janela de 30 min) |
+
+Por que a página de 14,4x demora: com SLO de 99,5% o orçamento é 0,5%, e 20% de erro queima a 40x. A regra
+exige média acima de 14,4 × 0,5% = 7,2% de erro na janela de 1 h, o que com 20% de erro leva
+(0,072 / 0,2) × 60 = 21,6 min, mais o `for:` de 2 min. É o comportamento esperado do método: o burn rate avisa
+quando o orçamento está em risco, e o alerta comum `TaxaErrosAlta` cobre a detecção rápida (1 min). Os alertas
+de ticket (1d/2h e 3d/6h) ficam ativos por horas depois de um ensaio de falha, porque o laboratório tem pouco
+histórico e um erro curto ainda pesa nas janelas longas.
+
+Durante o teste, o e-mail ficou suspenso: silêncio do Alertmanager para todos os alertas (criado com a API e
+removido ao fim) e a ação de notificação "Notificar problemas Café Planalto" do Zabbix desativada e depois
+reativada. O receptor carregado é o de e-mail real (`.env`), e o contador `alertmanager_notifications_total{integration="email"}`
+ficou em 0 durante o teste. Nenhum e-mail foi enviado por nenhuma das duas fontes.
+
+### Plugin Zabbix no Grafana (bônus)
+
+- `alexanderzobnin-zabbix-app` 6.10.2, instalado na imagem `images/grafana` com `grafana cli` (versão fixa, sem
+  download no início do contêiner). App habilitado por `grafana/provisioning/plugins/zabbix.yml`.
+- Datasource `zabbix` (uid fixo) em `http://172.20.99.11:8080/api_jsonrpc.php`, usuário `Admin`. Usuário de laboratório
+  da UI do Zabbix, com a senha `zabbix` em `secureJsonData`. Não criei usuário só de leitura (ficou fora do escopo).
+  Health check: "Zabbix API version 8.0.0".
+- Dashboard `cp-combinado` (`http://localhost:3000/d/cp-combinado`): painel "Zabbix Problems", latência p95 da loja,
+  latência ICMP da WAN (item `ICMP: tempo de resposta` do host `r-filial`, interface 10.0.0.2) e taxa de 5xx.
+  Ver Limitações sobre os dois painéis Zabbix.
+
+### Como verificar (roteiro)
+
+```sh
+docker exec clab-cafeplanalto-cliente-carga curl -s -G http://172.20.99.23:3100/loki/api/v1/labels
+docker exec clab-cafeplanalto-cliente-carga curl -s -G http://172.20.99.24:3200/api/search --data-urlencode 'q={}'
+curl -s http://localhost:9091/api/v1/query --data-urlencode 'query=slo:disponibilidade:sli_30d'
+docker exec clab-cafeplanalto-cliente-carga curl -s -X POST 'http://172.20.10.21:8000/admin/caos?taxa_erro=0.2'   # teste; desligue com taxa_erro=0
+```
+
+### Limitações e pendências (etapa 5)
+
+- **Janela de 30 dias parcial:** o lab tem horas de dados. Os orçamentos mostram valores fora da escala (negativos)
+  até a janela encher. A retenção de 30 dias do Prometheus precisa desse tempo.
+- **Trace↔log:** a ida e volta foi provada pelas APIs na validação (trace_id de linhas do Loki encontrados no
+  Tempo, e o trace devolvendo as linhas do Loki com o mesmo id). O link "Abrir trace no Tempo" usa a regex
+  `"trace_id":\s*"(...)"`, que casa com os dois formatos de JSON (API com espaço após `:`, nginx sem).
+- **`images/host` sem uso:** o contêiner `loki` antes usava essa imagem placeholder. Ela continua sendo construída
+  por `make build` porque o Makefile constrói tudo em `images/*`.
+- **Retenção e dados:** Loki, Tempo e Prometheus não têm volume. Um `make down` apaga os logs, os traces e o histórico
+  dos SLOs (como nas etapas anteriores).
+- **Memória:** `free -m` antes do `make up` da etapa 5: used 4980 MB; depois: 5236 MB (+256 MB, com Loki, Tempo, Alloy
+  e o plugin Zabbix). Arquivos em `validacao/etapa5/desenvolvimento/memoria-*.txt`.
 
 ## Zabbix
 

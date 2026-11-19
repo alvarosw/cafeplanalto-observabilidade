@@ -1,7 +1,7 @@
 # Prometheus do Cafe Planalto (matriz, 172.20.99.20). Contrato: docs/arquitetura.md; README, secao Prometheus.
 # Coleta somente pela rede de dados (172.20.x e 10.0.0.x). A sonda da filial (172.20.20.30) e
 # raspada pela WAN: o Prometheus da matriz consulta o blackbox da filial com o relabel padrao de multi-target.
-# Retencao 7 dias e --web.enable-lifecycle definidos na imagem (images/prometheus/Dockerfile).
+# Retencao 30 dias (janela de 30d dos SLOs, etapa 5) e --web.enable-lifecycle definidos na imagem.
 
 global:
   scrape_interval: 15s
@@ -71,6 +71,22 @@ scrape_configs:
     static_configs:
       - targets: ['172.20.99.21:9093']
         labels: {instance: alertmanager, site: matriz}
+
+  # Etapa 5: pipeline de logs e traces (Loki, Alloy e Tempo), na gerencia
+  - job_name: loki
+    static_configs:
+      - targets: ['172.20.99.23:3100']
+        labels: {instance: loki, site: matriz}
+
+  - job_name: alloy
+    static_configs:
+      - targets: ['172.20.99.25:12345']
+        labels: {instance: alloy, site: matriz}
+
+  - job_name: tempo
+    static_configs:
+      - targets: ['172.20.99.24:3200']
+        labels: {instance: tempo, site: matriz}
 
   # Sondas da filial: o alvo real vai para o parametro target; o scrape vai ao blackbox da sonda (WAN).
   - job_name: blackbox-http

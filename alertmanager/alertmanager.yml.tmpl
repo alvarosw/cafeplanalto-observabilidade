@@ -9,6 +9,12 @@ route:
   group_wait: 30s
   group_interval: 2m
   repeat_interval: 2h
+  routes:
+    # Alertas de SLO do tipo ticket (consumo lento do orcamento) ficam ativos por horas, porque
+    # as janelas sao de 1 a 3 dias. Um lembrete por dia basta; o e-mail de resolucao continua.
+    - matchers: ["tipo=ticket"]
+      receiver: email-gerencia
+      repeat_interval: 24h
 
 receivers:
   - name: email-gerencia

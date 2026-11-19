@@ -1,4 +1,5 @@
-# Fontes de dados do Grafana (provisionadas como codigo; nada e clicado na interface).
+# Fontes de dados do Grafana: Prometheus (metricas). Loki, Tempo e Zabbix estao em arquivos proprios.
+# Provisionadas como codigo; nada e clicado na interface.
 apiVersion: 1
 
 datasources:
@@ -12,17 +13,3 @@ datasources:
     jsonData:
       httpMethod: POST
       timeInterval: 15s
-
-  # Etapa 5 (logs e traces): descomentar e ajustar quando Loki (172.20.99.23) e Tempo (172.20.99.24) existirem.
-  # - name: Loki
-  #   uid: loki
-  #   type: loki
-  #   access: proxy
-  #   url: http://172.20.99.23:3100
-  #   editable: false
-  # - name: Tempo
-  #   uid: tempo
-  #   type: tempo
-  #   access: proxy
-  #   url: http://172.20.99.24:3200
-  #   editable: false

@@ -1,0 +1,33 @@
+# Tempo do Cafe Planalto (172.20.99.24, etapa 5). Instancia unica (monolitica), armazenamento local em
+# /var/tempo, retencao de 7 dias. Recebe OTLP: gRPC 4317 (API e nginx) e HTTP 4318. API HTTP em 3200.
+server:
+  http_listen_port: 3200
+  grpc_listen_port: 9095
+  log_level: warn
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+ingester:
+  max_block_duration: 5m
+
+compactor:
+  compaction:
+    block_retention: 168h
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+usage_report:
+  reporting_enabled: false

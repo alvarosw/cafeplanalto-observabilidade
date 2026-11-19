@@ -1,0 +1,11 @@
+# valores das recording rules SLO (2026-11-19T04:30:42-03:00)
+slo:disponibilidade:sli_30d 0.9361971643695258
+slo:latencia:sli_30d 0.9942729460515247
+slo:disponibilidade:orcamento_restante_ratio -11.760567126094815
+slo:latencia:orcamento_restante_ratio 0.8854589210304945
+slo:disponibilidade:ruins_ratio_5m 0
+slo:disponibilidade:ruins_ratio_1h 0.06380283563047413
+slo:disponibilidade:burn_rate_5m 0
+slo:disponibilidade:burn_rate_1h 12.760567126094815
+slo:latencia:ruins_ratio_1h 0.00572705394847528
+slo:latencia:burn_rate_1h 0.11454107896950551

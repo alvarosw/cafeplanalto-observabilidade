@@ -1,0 +1,34 @@
+# T08 - correlacao trace <-> log, provada por consulta
+## (a) configuracao (datasources Grafana)
+$ GET /api/datasources/uid/tempo -> jsonData.tracesToLogsV2
+{"customQuery": true, "datasourceUid": "loki", "filterBySpanID": false, "filterByTraceID": true, "query": "{servico=~\"api|web|db\"} |= \"${__trace.traceId}\"", "spanEndTimeShift": "1m", "spanStartTimeShift": "-1m"}
+$ GET /api/datasources/uid/loki -> jsonData.derivedFields
+[{"datasourceUid": "tempo", "matcherRegex": "\"trace_id\":\"([0-9a-f]{32})\"", "matcherType": "regex", "name": "trace_id", "url": "${__value.raw}", "urlDisplayLabel": "Abrir trace no Tempo"}]
+
+## (b) log -> trace: pega trace_id de linhas reais do Loki
+servico=api linha=trace_id(json)=95a861c82456bdff739f43556525c4d6 | derivedField(regex configurado) casa? False
+servico=api linha=trace_id(json)=150ec0fd223371d1161e012080d3ccec | derivedField(regex configurado) casa? False
+servico=api linha=trace_id(json)=e92874fd00d9ffc0a288d36376c138ea | derivedField(regex configurado) casa? False
+servico=web linha=trace_id(json)=150ec0fd223371d1161e012080d3ccec | derivedField(regex configurado) casa? True
+servico=web linha=trace_id(json)=e92874fd00d9ffc0a288d36376c138ea | derivedField(regex configurado) casa? True
+servico=web linha=trace_id(json)=95a861c82456bdff739f43556525c4d6 | derivedField(regex configurado) casa? True
+{"timestamp": "2026-11-19T08:04:25.306Z", "nivel": "info", "rota": "/pedidos", "metodo": "POST", "status": 201, "duracao_ms": 14.56, "trace_id": "95a861c82456bdff739f43556525c4d6", "mensagem": "POST /pedidos -> 201"}
+
+## (b1) log -> Tempo: GET /api/traces/<trace_id da linha> (3 ids de api e web)
+log servico=api trace_id=95a861c82456bdff739f43556525c4d6 -> Tempo: ENCONTRADO spans=8
+log servico=api trace_id=150ec0fd223371d1161e012080d3ccec -> Tempo: ENCONTRADO spans=6
+log servico=api trace_id=e92874fd00d9ffc0a288d36376c138ea -> Tempo: ENCONTRADO spans=6
+log servico=web trace_id=150ec0fd223371d1161e012080d3ccec -> Tempo: ENCONTRADO spans=6
+log servico=web trace_id=e92874fd00d9ffc0a288d36376c138ea -> Tempo: ENCONTRADO spans=6
+
+## (b2) Tempo -> Loki: trace do Tempo (pesquisa tags service.name=web, root /api/) e busca no Loki por esse trace_id
+16dd7c24d8fcb682e4aa10ebfe2459e web /api/
+52def796d33147e1a75660560fddbe8 web /api/
+9524e92553731528c5f50cc8ff935f4 web /api/
+tid_tempo=16dd7c24d8fcb682e4aa10ebfe2459e  padded32=016dd7c24d8fcb682e4aa10ebfe2459e
+$ Tempo GET /api/traces/<tid sem zero a esquerda> -> spans 6
+$ Tempo GET /api/traces/<padded32> -> spans 6
+$ Loki {servico=~"api|web|db"} |= "<padded32>" (direcao: trace do Tempo -> linhas no Loki)
+  servico=api linha={"timestamp": "2026-11-19T08:03:18.897Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 7.01, "trace_id": "016dd7c24d8fcb6
+  servico=web linha={"timestamp":"2026-11-19T08:03:18+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":8,"upstream_ms":9,"trace_id":"016dd7c24d8fcb
+  linhas_encontradas_no_Loki= 2

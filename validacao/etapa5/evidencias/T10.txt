@@ -1,0 +1,61 @@
+# T10 - reprodutibilidade e seguranca (estatico)
+$ grep topologia: loki/alloy/tempo
+536:    loki:
+538-      image: cafeplanalto/loki:latest
+540-      env:
+542-      binds:
+555:    tempo:
+557-      image: cafeplanalto/tempo:latest
+559-      env:
+561-      binds:
+575:    alloy:
+577-      image: cafeplanalto/alloy:latest
+579-      env:
+581-      binds:
+582-        - /var/run/docker.sock:/var/run/docker.sock:ro
+583-        - ../alloy/config.alloy:/etc/alloy/config.alloy:ro
+
+$ Makefile: IMAGENS (wildcard images/*) -> build
+7:IMAGENS  := $(notdir $(wildcard images/*))
+18:IMAGENS_BASE := prom/blackbox-exporter:v0.29.1 prom/node-exporter:v1.12.1
+31:	@for img in $(IMAGENS); do \
+38:	@for img in $(IMAGENS_BASE); do \
+images/alloy
+images/loki
+images/tempo
+
+$ Makefile up: build pull bridges + deploy + zabbix-provision
+51:up: build pull bridges
+52-	sudo CP_ENV_FILE=$(CP_ENV_FILE) containerlab deploy -t $(TOPO) --reconfigure
+53-	$(MAKE) zabbix-provision
+54-
+
+$ .env ignorado e nao versionado (apenas nomes/estado, conteudo nao lido)
+.gitignore:5:.env	.env
+error: pathspec '.env' did not match any file(s) known to git
+tracked_env_files=0
+
+$ grep por senha SMTP literal (exclui .env, .git, evidencias)
+README.md:327:  `ZBX_SMTP_SERVER`, `ZBX_SMTP_PORT`, `ZBX_SMTP_SECURITY`, `ZBX_SMTP_USER`, `ZBX_SMTP_PASSWORD`, `ZBX_SMTP_FROM` e
+README.md:710:| `ZBX_SMTP_USER`, `ZBX_SMTP_PASSWORD` | autenticação (vazios = sem autenticação) |
+images/alertmanager/entrypoint.sh:14:SENHA=/etc/alertmanager/smtp_password
+images/alertmanager/entrypoint.sh:34:            unset ZBX_SMTP_PASSWORD
+images/alertmanager/entrypoint.sh:69:unset ZBX_SMTP_PASSWORD
+images/roteador/Dockerfile:13:RUN echo 'root:CafePlanalto2026' | chpasswd \
+zabbix/provisionar.py:427:             "passwd": senha, "status": "0", "message_format": "0",
+(linhas acima = candidatas; revisar)
+
+$ grep de atribuicao literal de senha SMTP (valor nao vazio, sem referencia a variavel)
+images/alertmanager/entrypoint.sh:46:        printf '%s' "${ZBX_SMTP_PASSWORD:-}" > "$SENHA"
+(vazio = nenhuma atribuicao literal encontrada)
+
+$ historico git: atribuicao literal de ZBX_SMTP_PASSWORD (commits, sem exibir valor)
+      2 +ZBX_SMTP_PASSWORD=<valor-omitido>
+(vazio = nenhuma)
+
+$ enderecos de e-mail em arquivos versionados (reportados como <destinatario-do-.env> se for o caso)
+images/alertmanager/entrypoint.sh:42:    REMETENTE="${ZBX_SMTP_FROM:-${ZBX_SMTP_USER:<email-omitido>}}"
+images/roteador/snmpd.conf:8:sysContact "Equipe de Redes - Cafe Planalto <<email-omitido>>"
+zabbix/provisionar.py:420:    de = env.get("ZBX_SMTP_FROM", "").strip() or usuario or "<email-omitido>"
+(revisar: se houver, nao e de .env)
+# timestamp: 2026-11-19T05:12:04-03:00

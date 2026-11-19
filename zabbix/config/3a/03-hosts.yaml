@@ -16,6 +16,10 @@ zabbix_export:
           port: '10050'
       templates:
         - name: Linux by Zabbix agent
+      macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: '^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)'
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: web
       name: web
       description: Nginx da loja. Agente em sidecar com o netns do web (172.20.10.20).
@@ -30,6 +34,9 @@ zabbix_export:
         - name: Linux by Zabbix agent
         - name: Nginx by Zabbix agent
       macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: '^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)'
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
         - macro: '{$NGINX.STUB_STATUS.HOST}'
           value: localhost
         - macro: '{$NGINX.STUB_STATUS.PORT}'
@@ -49,6 +56,10 @@ zabbix_export:
       templates:
         - name: Linux by Zabbix agent
         - name: CP Loja
+      macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: '^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)'
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: db
       name: db
       description: PostgreSQL da loja. Agente no contêiner ns-db (dono do netns; sobrevive ao stop do db).
@@ -63,6 +74,9 @@ zabbix_export:
         - name: Linux by Zabbix agent
         - name: CP PostgreSQL by Zabbix agent 2
       macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: '^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)'
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
         - macro: '{$PG.CONNSTRING.AGENT2}'
           value: 'tcp://localhost:5432'
         - macro: '{$PG.USER}'

@@ -225,10 +225,11 @@ class Zabbix:
     def desativar_host(self, nome):
         hosts = self.chamar("host.get", {"output": ["hostid", "status"],
                                          "filter": {"host": [nome]}})
+        # Remove o host padrao em vez de so desativar: desativado, ele deixava aberto o problema
+        # "Zabbix agent is not available" gerado antes da desativacao.
         for h in hosts:
-            if h["status"] != "1":
-                self.chamar("host.update", {"hostid": h["hostid"], "status": 1})
-                print(f"   host {nome}: desativado")
+            self.chamar("host.delete", [h["hostid"]])
+            print(f"   host {nome}: removido")
 
     def proxy_garantir(self, nome, modo_ativo=True):
         existentes = self.chamar("proxy.get", {"output": ["proxyid", "name"],

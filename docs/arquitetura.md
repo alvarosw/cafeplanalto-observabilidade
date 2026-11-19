@@ -39,9 +39,9 @@ Documento de referência de todas as etapas. Qualquer mudança aqui deve ser ref
 | prometheus | 172.20.99.20 | Gerência | métricas e regras; host 9091 (9090 é do mcp-hub-proxy), retenção 7 d (etapa 4) |
 | alertmanager | 172.20.99.21 | Gerência | alertas por e-mail; host 9093 (etapa 4) |
 | grafana | 172.20.99.22 | Gerência | dashboards provisionados; host 3000 (etapa 4) |
-| loki | 172.20.99.23 | Gerência | |
-| tempo | 172.20.99.24 | Gerência | bônus traces (etapa 5) |
-| alloy | 172.20.99.25 | Gerência | coletor de logs (etapa 5) |
+| loki | 172.20.99.23 | Gerência | logs, porta 3100, retenção 7 d (etapa 5) |
+| tempo | 172.20.99.24 | Gerência | traces: OTLP gRPC 4317 e HTTP 4318, API 3200 (etapa 5) |
+| alloy | 172.20.99.25 | Gerência | coletor de logs de api, web e db pelo socket do Docker, porta 12345 (etapa 5) |
 | cadvisor | 172.20.99.26 | Gerência | métricas por contêiner, porta 8080 (etapa 4) |
 | cliente-carga | 172.20.20.20 | Filial | k6 |
 | sonda | 172.20.20.30 | Filial | blackbox exporter da filial: sondas HTTP, DNS e ICMP (etapa 4) |
@@ -66,6 +66,8 @@ expõem a porta 9100 nele. Em contêiner, o node_exporter lê o kernel compartil
 rede é do netns do serviço. O detalhe por contêiner vem do cAdvisor. Não têm `exec:`: o netns já é configurado pelo dono.
 
 **Agentes sidecar (etapa 3a):** `zbx-agent-web` e `zbx-agent-api` usam `network-mode: container:web` e `container:api`. Compartilham o IP 172.20.10.20/.21 e alcançam o nginx e a API por `localhost`. Os agentes têm `ZBX_SERVER_HOST=172.20.99.10` e `ZBX_ENABLEPERSISTENTBUFFER=1` (exigido pela imagem oficial 8.0).
+
+**Imagens finas de logs e traces (etapa 5):** `images/loki` e `images/tempo` usam como base Alpine fixada e copiam o binário estático da imagem oficial (que não tem shell). `images/alloy` usa base Debian fixada e copia o binário glibc da imagem oficial (o Ubuntu oficial não é usado como base porque o mirror de apt dele não responde neste host). Todos seguem o mesmo entrypoint: esperam o IP de `CP_ESPERA_IP` em eth1 e trocam de usuário (`su-exec` para Loki e Tempo; `setpriv` para o Alloy, que mantém o grupo do socket do Docker).
 
 **Imagens finas (etapa 4):** o `exec:` roda como o usuário da imagem, e `ip addr`/`ip route` exigem root. As imagens
 oficiais de Prometheus, Alertmanager, postgres-exporter e Grafana rodam como `nobody`/472 e o nginx-exporter oficial não tem
@@ -103,7 +105,7 @@ A rota padrão dos hosts continua pela eth0 (gerência fora de banda) apenas par
 - Alertmanager e Grafana leem o `.env` por `env-files:` da topologia, com `${CP_ENV_FILE:-../.env.example}`. O Makefile
   passa `CP_ENV_FILE` ao `containerlab` na linha de comando do `sudo` (o `sudo` não repassa variáveis de ambiente por padrão).
 
-**Zabbix (etapa 3b):** o host `zabbix-server` (172.20.99.10, sem template) existe só para os itens internos do Zabbix, como `zabbix[proxy,proxy-filial,lastaccess]`, porque o server processa item interno só em host ativo. O host "Zabbix server" padrão continua desativado. A configuração da etapa está em `zabbix/config/3b/` (cenário web, triggers, dependências, mapa, notificação e dashboard).
+**Zabbix (etapa 3b):** o host `zabbix-server` (172.20.99.10, sem template) existe só para os itens internos do Zabbix, como `zabbix[proxy,proxy-filial,lastaccess]`, porque o server processa item interno só em host ativo. O host "Zabbix server" padrão é removido pelo provisionamento (desativado, ele mantinha aberto um problema de agente indisponível). A configuração da etapa está em `zabbix/config/3b/` (cenário web, triggers, dependências, mapa, notificação e dashboard).
 
 ## Monitoramento (etapa 4)
 
@@ -119,3 +121,11 @@ Contrato do Prometheus, Alertmanager e Grafana. Detalhes, alertas e dashboards e
 - **Grafana:** datasource `prometheus` (uid fixo) e três dashboards em `grafana/dashboards/` (uids `cp-use`, `cp-red`,
   `cp-negocio`), na pasta "Café Planalto". Provisionados como código; a interface não grava de volta.
 
+## Logs, SLOs e traces (etapa 5)
+
+Contrato de Loki (172.20.99.23), Alloy (172.20.99.25), Tempo (172.20.99.24) e dos SLOs. Detalhes no README (seção "Etapa 5").
+
+- **Logs:** o Alloy lê o socket do Docker (montado somente leitura) e coleta só os contêineres `clab-cafeplanalto-api`, `-web` e `-db`. Labels: `servico`, `container`, `stream` e `nivel` (baixa cardinalidade). O `trace_id` é **structured metadata**, nunca label.
+- **Traces:** a API exporta OTLP gRPC para `tempo.cafeplanalto.lab:4317` e o nginx para `172.20.99.24:4317`. O contexto W3C vai do nginx para a API (`traceparent`), e o psycopg gera os spans de banco.
+- **SLOs:** regras em `prometheus/rules/slo.yml`. Janela de 30 dias, portanto retenção do Prometheus de 30 dias (`images/prometheus/Dockerfile`).
+- **Plugin Zabbix:** `alexanderzobnin-zabbix-app` 6.10.2, instalado na imagem do Grafana. O datasource usa a API do zabbix-web (172.20.99.11:8080) com o usuário de laboratório `Admin`.

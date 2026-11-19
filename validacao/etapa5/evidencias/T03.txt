@@ -1,0 +1,22 @@
+# T03 - Alloy com config versionada e alvos loki/alloy/tempo up no Prometheus
+$ diff alloy/config.alloy <config montada no contêiner clab-cafeplanalto-alloy>
+arquivo montado: /etc/alloy/config.alloy
+IDENTICO: alloy/config.alloy == config do contêiner
+
+$ GET http://172.20.99.25:12345/api/v0/web/components (componentes do Alloy)
+loki.write.lab | healthy
+loki.process.lab | healthy
+discovery.docker.lab | healthy
+discovery.relabel.lab | healthy
+loki.source.docker.lab | healthy
+
+$ Prometheus: /api/v1/targets (jobs loki, alloy, tempo)
+alloy http://172.20.99.25:12345/metrics up lastScrape= 2026-11-19T08:01:12.481295754Z
+loki http://172.20.99.23:3100/metrics up lastScrape= 2026-11-19T08:01:24.148430647Z
+tempo http://172.20.99.24:3200/metrics up lastScrape= 2026-11-19T08:01:14.956580769Z
+
+$ Prometheus query up{job=~loki|alloy|tempo}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"loki","job":"loki","site":"matriz"},"value":[1795075284.291,"1"]},{"metric":{"__name__":"up","instance":"alloy","job":"alloy","site":"matriz"},"value":[1795075284.291,"1"]},{"metric":{"__name__":"up","instance":"tempo","job":"tempo","site":"matriz"},"value":[1795075284.291,"1"]}]}}
+$ Alloy loki_source_docker entries
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"loki_source_docker_target_entries_total"},"value":[1795075284.301,"16345"]},{"metric":{"__name__":"loki_source_docker_target_parsing_errors_total"},"value":[1795075284.301,"0"]},{"metric":{"__name__":"loki_write_sent_entries_total"},"value":[1795075284.301,"16327"]}]}}
+# timestamp: 2026-11-19T05:01:24-03:00

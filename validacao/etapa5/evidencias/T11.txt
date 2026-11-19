@@ -1,0 +1,26 @@
+# T11 - estado final (medido em 2026-11-19T06:16:13-03:00)
+$ GET localhost:9091/api/v1/alerts (firing)
+[('SLODisponibilidadeTicket3x', 'firing', '2026-11-19T08:13:47.47130687Z'), ('SLODisponibilidadeTicket1x', 'firing', '2026-11-19T08:12:17.47130687Z')]
+$ GET 172.20.10.21:8000/admin/caos (via web)
+{"latencia_ms":0,"taxa_erro":0.0}
+$ alvos Prometheus
+total 24 {'up': 24}
+$ make test-rede
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+Todos os testes passaram.
+$ silencios Alertmanager
+4c0a3298-dfc4-447b-8e8d-85d7ab5983ff active validacao-etapa5 2026-11-19T09:21:01.000Z
+0ae6a4d1-e6ed-44d3-962e-1012be854813 active validacao-etapa5 2026-11-19T09:46:57.000Z
+991dd3a0-738a-4b84-9072-2573666157c4 expired validacao-etapa5 2026-11-19T08:51:06.000Z
+$ acao Zabbix 'Notificar problemas Café Planalto' (status 1 = desativada)
+   "status": "1"
+$ problemas Zabbix ativos (problem.get)
+(vazio = nenhum problema)
+$ e-mails enviados (Alertmanager)
+alertmanager_notifications_total{integration="email"} 0

@@ -1,0 +1,12 @@
+# Etapa 5 (bonus): app do plugin Zabbix habilitado. O plugin e instalado na imagem (images/grafana).
+apiVersion: 1
+
+apps:
+  - type: alexanderzobnin-zabbix-app
+    org_id: 1
+    disabled: false
+    jsonData:
+      trends: true
+      trendsFrom: '7d'
+      trendsRange: '4d'
+      cacheTTL: '1m'

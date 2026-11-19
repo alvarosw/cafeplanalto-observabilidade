@@ -1,0 +1,91 @@
+// Grafana Alloy do Cafe Planalto (172.20.99.25, etapa 5).
+// Coleta os logs dos contêineres api, web e db pelo socket do Docker (somente leitura) e envia ao Loki.
+// Labels de baixa cardinalidade: servico, container, stream e nivel. O trace_id vai como structured
+// metadata (nao e label). Ver README, secao "Etapa 5".
+
+discovery.docker "lab" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "30s"
+
+  filter {
+    name   = "name"
+    values = ["clab-cafeplanalto-"]
+  }
+}
+
+// Mantem so api, web e db. A label servico vem do nome do contêiner.
+discovery.relabel "lab" {
+  targets = discovery.docker.lab.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/clab-cafeplanalto-(api|web|db)"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/clab-cafeplanalto-(api|web|db)"
+    target_label  = "servico"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+    replacement   = "$1"
+  }
+}
+
+loki.source.docker "lab" {
+  host             = "unix:///var/run/docker.sock"
+  targets          = discovery.relabel.lab.output
+  forward_to       = [loki.process.lab.receiver]
+  refresh_interval = "30s"
+}
+
+loki.process "lab" {
+  forward_to = [loki.write.lab.receiver]
+
+  // api e web: uma linha JSON por requisicao (telemetria.py e nginx.conf)
+  stage.match {
+    selector = "{servico=~\"api|web\"}"
+
+    stage.json {
+      expressions = { nivel = "nivel", trace_id = "trace_id" }
+    }
+
+    stage.labels {
+      values = { nivel = "" }
+    }
+
+    stage.structured_metadata {
+      values = { trace_id = "" }
+    }
+  }
+
+  // db: texto do PostgreSQL, por exemplo "2026-11-19 ... UTC [1] LOG:  ..."
+  stage.match {
+    selector = "{servico=\"db\"}"
+
+    stage.regex {
+      expression = `\] (?P<nivel>[A-Z]+):`
+    }
+
+    stage.template {
+      source   = "nivel"
+      template = `{{ if eq .Value "LOG" }}info{{ else }}{{ ToLower .Value }}{{ end }}`
+    }
+
+    stage.labels {
+      values = { nivel = "" }
+    }
+  }
+}
+
+loki.write "lab" {
+  endpoint {
+    url = "http://172.20.99.23:3100/loki/api/v1/push"
+  }
+}

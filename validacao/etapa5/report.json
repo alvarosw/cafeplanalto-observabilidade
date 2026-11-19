@@ -1,0 +1,123 @@
+[
+ {
+  "id": "T01",
+  "requisito": "O1",
+  "descricao": "Loki recebe logs de api, web e db; labels de baixa cardinalidade (trace_id nao e label)",
+  "entrada": "docker exec clab-cafeplanalto-prometheus wget -qO- 'http://172.20.99.23:3100/loki/api/v1/query?query=sum by (servico) (count_over_time({servico=~\".+\"}[5m]))'; ... /loki/api/v1/labels",
+  "esperado": "contagem >0 para api, web e db; labels sem trace_id",
+  "obtido": "5 min: api=3010, web=3102, db=2 linhas. Labels indexados: container, nivel, service_name, servico (sem trace_id, status, rota ou duracao_ms). trace_id e structured metadata.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T01.txt",
+  "timestamp": "2026-11-19T05:01:00-03:00"
+ },
+ {
+  "id": "T02",
+  "requisito": "O1",
+  "descricao": "Logs de api e web sao JSON parseavel com campos de negocio",
+  "entrada": "GET /loki/api/v1/query_range?query={servico=\"api\"} | json&limit=3 (e servico=\"web\")",
+  "esperado": "campos nivel, status, trace_id, rota, duracao_ms em cada linha",
+  "obtido": "api: 3 linhas com chaves duracao_ms, mensagem, metodo, nivel, rota, status, timestamp, trace_id. web: 2 linhas com as mesmas chaves + upstream_ms.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T02.txt",
+  "timestamp": "2026-11-19T05:01:10-03:00"
+ },
+ {
+  "id": "T03",
+  "requisito": "O1",
+  "descricao": "Alloy coleta por config versionada; Prometheus raspa loki, alloy e tempo",
+  "entrada": "diff alloy/config.alloy <arquivo montado em /etc/alloy/config.alloy>; GET 172.20.99.25:12345/api/v0/web/components; GET localhost:9091/api/v1/targets",
+  "esperado": "config identica; componentes healthy; alvos loki/alloy/tempo up",
+  "obtido": "config do contêiner identica ao repositorio; 5 componentes healthy (discovery.docker, discovery.relabel, loki.source.docker, loki.process, loki.write); alvos loki, alloy, tempo up=1; loki_source_docker_target_parsing_errors_total=0.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T03.txt",
+  "timestamp": "2026-11-19T05:01:24-03:00"
+ },
+ {
+  "id": "T04",
+  "requisito": "O2",
+  "descricao": "Correlacao metrica -> log em 1 clique no cp-red e painel de logs com linhas",
+  "entrada": "GET /api/dashboards/uid/cp-red; resolver URL do data link; docker run ... screenshot.js http://localhost:3000 <caminho-explore>",
+  "esperado": "data links nos paineis de erro e latencia; Explore abre com linhas; painel de logs com linhas",
+  "obtido": "cp-red: 3 paineis com link 'Ver logs 5xx no Loki' e 3 com 'Ver logs lentos (> 300 ms)'. Link 5xx resolvido abre Explore com 148 linhas (Loki 1h = 148). Painel de logs do cp-red mostra linhas de ERROR 503. Link de latencia nao capturado em tela.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T04.txt",
+  "timestamp": "2026-11-19T05:02:00-03:00"
+ },
+ {
+  "id": "T05",
+  "requisito": "O3",
+  "descricao": "SLOs 99,5% disponibilidade e 300 ms/95% latencia com recording rules, error budget e justificativa",
+  "entrada": "grep record/alert prometheus/rules/slo.yml; PromQL slo:disponibilidade:sli_30d, orcamento_restante_ratio, slo:latencia:sli_30d, ...; screenshot cp-slo",
+  "esperado": "regras presentes; valores calculados; README justifica objetivos; cp-slo com dados",
+  "obtido": "Regras: 16 ruins_ratio, 8+8 burn_rate, sli_30d e orcamento_restante_ratio por SLO. Disponibilidade SLI 30d=99,47% (orcamento -5,2%, janela parcial de ~1h de dados). Latencia SLI 30d=98,99% (orcamento 79,7%). README tem 'Por que 99,5%' e 'Por que 300 ms e 95%'. cp-slo mostra SLI, orcamento, burn rate e alertas.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T05.txt",
+  "timestamp": "2026-11-19T05:03:15-03:00"
+ },
+ {
+  "id": "T06",
+  "requisito": "Bonus O3 (burn rate)",
+  "descricao": "Alertas multiwindow multi-burn-rate: tempo ate o primeiro firing com caos 20% de erro e tempo de resolucao",
+  "entrada": "POST /admin/caos?taxa_erro=0.2 (docker exec clab-cafeplanalto-web curl ...); GET localhost:9091/api/v1/alerts a cada 15 s; POST /admin/caos?taxa_erro=0 ; silencio Alertmanager ativo",
+  "esperado": "primeiro burn rate firing em ate 15 min; resolucao registrada (max 15 min) ou explicada",
+  "obtido": "TaxaErrosAlta firing em 60 s. Primeiro burn rate firing: SLODisponibilidadeQueimaModerada (6x, 6h/30m) em 541 s (~9 min); burn 5m chegou a 41. SLODisponibilidadeQueimaRapida (14,4x) NAO disparou em 15 min. Caos desligado: TaxaErrosAlta resolveu em 60 s. QueimaModerada nao resolveu em 900 s: 30m burn travado em 12,3 (janela de 30 min ainda contem os 9 min de erro), volta a <=6 em ~25 min. Ticket3x tambem firing ao fim.",
+  "resultado": "PARCIAL",
+  "evidencia": "evidencias/T06.txt",
+  "timestamp": "2026-11-19T05:11:47-03:00"
+ },
+ {
+  "id": "T07",
+  "requisito": "Bonus O2 (traces)",
+  "descricao": "Trace completo no Tempo com spans de web, api e banco",
+  "entrada": "GET /api/search?tags=db.system%3Dpostgresql&limit=5; GET /api/traces/<traceID>; Explore tempo (TraceQL trace:id)",
+  "esperado": "trace com spans web, api e db/postgresql (>=3 spans)",
+  "obtido": "trace 016dd7c24d8fcb682e4aa10ebfe2459e: 6 spans. web: SERVER /api/ (http.route=/api/). api: SERVER GET /produtos, 3 CLIENT com db.system=postgresql (db.name=loja, SELECT FROM produtos), INTERNAL. Banco aparece como spans postgresql do service api, nao como service.name=db. Screenshot Explore com trace e spans.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T07.txt",
+  "timestamp": "2026-11-19T05:05:00-03:00"
+ },
+ {
+  "id": "T08",
+  "requisito": "Bonus O2 (trace-log)",
+  "descricao": "Correlacao trace<->log: configuracao dos datasources e prova funcional nos dois sentidos",
+  "entrada": "GET /api/datasources/uid/tempo e /uid/loki; GET /loki/api/v1/query_range?query={servico=\"api\"}|json; GET /api/traces/<trace_id>; Loki {servico=~\"api|web|db\"} |= \"<trace_id>\"",
+  "esperado": "tracesToLogsV2 -> loki; derivedField trace_id -> tempo funcionando para api e web; ida e volta encontrando o trace",
+  "obtido": "log->Tempo: 5 de 5 trace_ids (api e web) encontrados no Tempo (6 a 8 spans). Tempo->Loki: trace 016dd... retorna 2 linhas (api e web). DERIVED FIELD DEFEITUOSO: regex '\"trace_id\":\"([0-9a-f]{32})\"' casa com as linhas do web (sem espaco) e NAO casa com as linhas do api (JSON com espaco apos ':'): 0 de 3 linhas api casam, 3 de 3 web casam. Link 'Abrir trace no Tempo' nao aparece para api.",
+  "resultado": "PARCIAL",
+  "evidencia": "evidencias/T08.txt",
+  "timestamp": "2026-11-19T05:08:00-03:00"
+ },
+ {
+  "id": "T09",
+  "requisito": "Bonus (plugin Zabbix)",
+  "descricao": "Plugin Zabbix habilitado, datasource OK, painel Zabbix Problems, latencia ICMP e problema real com latencia 800 ms",
+  "entrada": "GET /api/plugins/alexanderzobnin-zabbix-app/settings; GET /api/datasources/uid/zabbix/health; POST /admin/caos?latencia_ms=800 e latencia_ms=0; python3 -I validacao/etapa3/zapi.py problem.get; screenshots cp-combinado",
+  "esperado": "plugin enabled; health OK; painel sem erro; 'Loja lenta' listado com caos 800 ms e resolvido apos desligar",
+  "obtido": "plugin 6.10.2 enabled; health 'Zabbix API version 8.0.0' OK. Painel Zabbix Problems sem erro (No problems antes). Latencia ICMP WAN com dados (ate 160 us). Com latencia 800 ms, 'Loja lenta: tempo de resposta acima de 0,5 s' apareceu em 46 s; screenshot mostra web/Average. Desligado: problema resolvido em 30 s.",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T09.txt",
+  "timestamp": "2026-11-19T05:36:47-03:00"
+ },
+ {
+  "id": "T10",
+  "requisito": "Reprodutibilidade e seguranca",
+  "descricao": "Componentes na topologia e no build; README com onde clicar; sem senha SMTP literal no repositorio",
+  "entrada": "grep loki/alloy/tempo topology/cafeplanalto.clab.yml; grep IMAGENS Makefile; git ls-files; grep -rIn SMTP password (excluindo .env, .git, evidencias); git log -p | grep ZBX_SMTP_PASSWORD=",
+  "esperado": "loki, alloy, tempo na topologia; build cobre images/*; secao Etapa 5 no README; nenhum valor SMTP literal",
+  "obtido": "loki, alloy, tempo na topologia; Makefile constroi images/* (inclui loki, tempo, alloy); .env nao versionado (0 arquivos .env rastreados). Nenhuma atribuicao literal de senha SMTP; no historico so ha placeholders ('<valor>' e '<modelo>'). Nao executei make up do zero (lab nao foi reiniciado): reprodutibilidade verificada estaticamente. Observacao: senha de root do roteador 'CafePlanalto2026' literal em images/roteador/Dockerfile (nao e SMTP; senha de laboratorio documentada).",
+  "resultado": "PASSOU",
+  "evidencia": "evidencias/T10.txt",
+  "timestamp": "2026-11-19T05:12:00-03:00"
+ },
+ {
+  "id": "T11",
+  "requisito": "Estado final",
+  "descricao": "Estado final: alertas, caos, alvos, make test-rede, silencio e acao Zabbix",
+  "entrada": "GET localhost:9091/api/v1/alerts; GET 172.20.10.21:8000/admin/caos; GET localhost:9091/api/v1/targets; make test-rede; GET localhost:9093/api/v2/silences; zapi.py action.get status",
+  "esperado": "0 firing; caos 0; alvos up; make test-rede 7/7; silencio removido; acao Zabbix status 0; problemas Zabbix listados",
+  "obtido": "0 firing NAO atingido: SLODisponibilidadeTicket3x e SLODisponibilidadeTicket1x firing (ativos desde 05:13 e 05:12 local; burn 2h do Ticket3x caiu de 7,3 para 4,4 em ~36 min; Ticket1x usa janela 3d/6h e so zera em horas). Caos 0 (latencia_ms 0, taxa_erro 0). 24/24 alvos up. make test-rede 7/7 OK. Silencio validacao-etapa5 original expirou (08:51Z); dois silencios renovados automaticamente por um guard de fundo (4c0a3298 ate 09:21Z e 0ae6a4d1 ate 09:46Z), ativos. Acao Zabbix 'Notificar problemas' status 1 (desativada). Nenhum problema Zabbix ativo agora ('Loja lenta' resolveu 30 s apos desligar o caos). Alertmanager email=0 envios.",
+  "resultado": "PARCIAL",
+  "evidencia": "evidencias/T11.txt",
+  "timestamp": "2026-11-19T06:16:13-03:00"
+ }
+]

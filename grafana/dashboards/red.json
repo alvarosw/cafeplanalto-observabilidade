@@ -1,7 +1,7 @@
 {
   "uid": "cp-red",
   "title": "Aplicação — método RED",
-  "description": "Taxa, erros e duração por rota da loja, usando as recording rules loja:* do Prometheus, com sinais de nginx e do banco.",
+  "description": "Taxa, erros e duração por rota da loja, usando as recording rules loja:* do Prometheus, com sinais de nginx e do banco. Data links nos painéis de erro e latência abrem os logs do Loki no mesmo intervalo; a seção final mostra os logs de erro (Loki).",
   "tags": [
     "cafe-planalto",
     "red",
@@ -156,7 +156,14 @@
                 "value": 0.05
               }
             ]
-          }
+          },
+          "links": [
+            {
+              "title": "Ver logs 5xx no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20status%20%3E%3D%20500%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -224,7 +231,14 @@
                 "value": 0.3
               }
             ]
-          }
+          },
+          "links": [
+            {
+              "title": "Ver logs lentos (> 300 ms) no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20duracao_ms%20%3E%20300%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -585,7 +599,14 @@
             ]
           },
           "min": 0,
-          "max": 1
+          "max": 1,
+          "links": [
+            {
+              "title": "Ver logs 5xx no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20status%20%3E%3D%20500%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -668,7 +689,14 @@
               }
             ]
           },
-          "min": 0
+          "min": 0,
+          "links": [
+            {
+              "title": "Ver logs 5xx no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20status%20%3E%3D%20500%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -800,7 +828,14 @@
               }
             ]
           },
-          "min": 0
+          "min": 0,
+          "links": [
+            {
+              "title": "Ver logs lentos (> 300 ms) no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20duracao_ms%20%3E%20300%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -895,7 +930,14 @@
               }
             ]
           },
-          "min": 0
+          "min": 0,
+          "links": [
+            {
+              "title": "Ver logs lentos (> 300 ms) no Loki (mesmo intervalo)",
+              "url": "/explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20duracao_ms%20%3E%20300%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -1192,7 +1234,7 @@
     {
       "id": 19,
       "type": "row",
-      "title": "Logs (etapa 5: Loki)",
+      "title": "Logs (Loki): erros da loja",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -1204,17 +1246,46 @@
     },
     {
       "id": 20,
-      "type": "text",
-      "title": "Logs da loja",
+      "type": "logs",
+      "title": "Logs da loja: erros e falhas (api, web e db)",
+      "description": "Linhas com erro ou falha de api, web e db (Loki). Cada linha JSON com trace_id tem o link 'Abrir trace no Tempo'.",
       "gridPos": {
         "x": 0,
         "y": 43,
         "w": 24,
-        "h": 4
+        "h": 12
       },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{servico=~\"api|web|db\"} |~ \"(?i)error|fatal\"",
+          "queryType": "range",
+          "editorMode": "code"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "Painel reservado para a etapa 5 (Loki e Alloy). Vão aqui os logs JSON da API e do nginx, com o trace_id para ligar aos traces do Tempo."
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending",
+        "enableInfiniteScrolling": false,
+        "showControls": false
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
       }
     }
   ]

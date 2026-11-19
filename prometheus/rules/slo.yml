@@ -1,0 +1,201 @@
+# SLOs da loja Cafe Planalto (etapa 5). Contrato e justificativa: README, secao "Etapa 5".
+#
+# Dois SLOs sobre a API (metricas http_requests_total e http_request_duration_seconds):
+#   - disponibilidade: 99,5% das requisicoes sem 5xx em 30 dias  -> orcamento de erro de 0,5%
+#   - latencia:        95% das requisicoes abaixo de 300 ms em 30 dias -> orcamento de 5%
+#
+# slo:<sli>:ruins_ratio_<janela> e a fracao de requisicoes ruins na janela (5xx, ou acima de 300 ms).
+# slo:<sli>:burn_rate_<janela> divide pelo orcamento: 1 = consome o orcamento no ritmo exato do SLO.
+# orcamento_restante_ratio = 1 - consumo nos 30 dias (1 = intacto, 0 = esgotado, negativo = estourou).
+#
+# Janela de 30 dias: depende de 30 dias de retencao no Prometheus (--storage.tsdb.retention.time=30d,
+# ver images/prometheus/Dockerfile). Enquanto o lab tiver menos dias de dados, os valores de 30d cobrem
+# so o historico disponivel.
+#
+# Alertas multiwindow multi-burn-rate: Google SRE Workbook, capitulo 5 (tabela para 30 dias).
+# Pagina (critical): 14,4x em 1h e 5m; 6x em 6h e 30m. Ticket (warning): 3x em 1d e 2h; 1x em 3d e 6h.
+
+groups:
+  - name: loja-slo-registro
+    interval: 30s
+    rules:
+      # disponibilidade: ruins = respostas 5xx (orcamento 0,5%)
+      - record: slo:disponibilidade:ruins_ratio_5m
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) or vector(0)) / sum(rate(http_requests_total[5m]))
+      - record: slo:disponibilidade:ruins_ratio_30m
+        expr: (sum(rate(http_requests_total{status=~"5.."}[30m])) or vector(0)) / sum(rate(http_requests_total[30m]))
+      - record: slo:disponibilidade:ruins_ratio_1h
+        expr: (sum(rate(http_requests_total{status=~"5.."}[1h])) or vector(0)) / sum(rate(http_requests_total[1h]))
+      - record: slo:disponibilidade:ruins_ratio_2h
+        expr: (sum(rate(http_requests_total{status=~"5.."}[2h])) or vector(0)) / sum(rate(http_requests_total[2h]))
+      - record: slo:disponibilidade:ruins_ratio_6h
+        expr: (sum(rate(http_requests_total{status=~"5.."}[6h])) or vector(0)) / sum(rate(http_requests_total[6h]))
+      - record: slo:disponibilidade:ruins_ratio_1d
+        expr: (sum(rate(http_requests_total{status=~"5.."}[1d])) or vector(0)) / sum(rate(http_requests_total[1d]))
+      - record: slo:disponibilidade:ruins_ratio_3d
+        expr: (sum(rate(http_requests_total{status=~"5.."}[3d])) or vector(0)) / sum(rate(http_requests_total[3d]))
+      - record: slo:disponibilidade:ruins_ratio_30d
+        expr: (sum(rate(http_requests_total{status=~"5.."}[30d])) or vector(0)) / sum(rate(http_requests_total[30d]))
+
+      # latencia: ruins = requisicoes acima de 300 ms (orcamento 5%); le="0.3" e bucket exato
+      - record: slo:latencia:ruins_ratio_5m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[5m])) / sum(rate(http_request_duration_seconds_count[5m])))
+      - record: slo:latencia:ruins_ratio_30m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[30m])) / sum(rate(http_request_duration_seconds_count[30m])))
+      - record: slo:latencia:ruins_ratio_1h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[1h])) / sum(rate(http_request_duration_seconds_count[1h])))
+      - record: slo:latencia:ruins_ratio_2h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[2h])) / sum(rate(http_request_duration_seconds_count[2h])))
+      - record: slo:latencia:ruins_ratio_6h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[6h])) / sum(rate(http_request_duration_seconds_count[6h])))
+      - record: slo:latencia:ruins_ratio_1d
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[1d])) / sum(rate(http_request_duration_seconds_count[1d])))
+      - record: slo:latencia:ruins_ratio_3d
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[3d])) / sum(rate(http_request_duration_seconds_count[3d])))
+      - record: slo:latencia:ruins_ratio_30d
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[30d])) / sum(rate(http_request_duration_seconds_count[30d])))
+
+      # taxa de consumo do orcamento (burn rate), por janela
+      - record: slo:disponibilidade:burn_rate_5m
+        expr: slo:disponibilidade:ruins_ratio_5m / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_30m
+        expr: slo:disponibilidade:ruins_ratio_30m / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_1h
+        expr: slo:disponibilidade:ruins_ratio_1h / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_2h
+        expr: slo:disponibilidade:ruins_ratio_2h / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_6h
+        expr: slo:disponibilidade:ruins_ratio_6h / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_1d
+        expr: slo:disponibilidade:ruins_ratio_1d / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_3d
+        expr: slo:disponibilidade:ruins_ratio_3d / (1 - 0.995)
+      - record: slo:disponibilidade:burn_rate_30d
+        expr: slo:disponibilidade:ruins_ratio_30d / (1 - 0.995)
+
+      - record: slo:latencia:burn_rate_5m
+        expr: slo:latencia:ruins_ratio_5m / (1 - 0.95)
+      - record: slo:latencia:burn_rate_30m
+        expr: slo:latencia:ruins_ratio_30m / (1 - 0.95)
+      - record: slo:latencia:burn_rate_1h
+        expr: slo:latencia:ruins_ratio_1h / (1 - 0.95)
+      - record: slo:latencia:burn_rate_2h
+        expr: slo:latencia:ruins_ratio_2h / (1 - 0.95)
+      - record: slo:latencia:burn_rate_6h
+        expr: slo:latencia:ruins_ratio_6h / (1 - 0.95)
+      - record: slo:latencia:burn_rate_1d
+        expr: slo:latencia:ruins_ratio_1d / (1 - 0.95)
+      - record: slo:latencia:burn_rate_3d
+        expr: slo:latencia:ruins_ratio_3d / (1 - 0.95)
+      - record: slo:latencia:burn_rate_30d
+        expr: slo:latencia:ruins_ratio_30d / (1 - 0.95)
+
+      # SLI atual nos 30 dias e orcamento restante
+      - record: slo:disponibilidade:sli_30d
+        expr: 1 - slo:disponibilidade:ruins_ratio_30d
+      - record: slo:disponibilidade:orcamento_restante_ratio
+        expr: 1 - slo:disponibilidade:burn_rate_30d
+      - record: slo:latencia:sli_30d
+        expr: 1 - slo:latencia:ruins_ratio_30d
+      - record: slo:latencia:orcamento_restante_ratio
+        expr: 1 - slo:latencia:burn_rate_30d
+
+  - name: loja-slo-alertas
+    interval: 30s
+    rules:
+      - alert: SLODisponibilidadeQueimaRapida
+        expr: slo:disponibilidade:burn_rate_1h > 14.4 and slo:disponibilidade:burn_rate_5m > 14.4
+        for: 2m
+        labels:
+          severity: critical
+          slo: disponibilidade
+          tipo: pagina
+          janela: "1h/5m"
+          limiar: "14.4x"
+        annotations:
+          summary: "SLO de disponibilidade (99,5% sem 5xx): orcamento de 30 dias consumido 14,4x mais rapido que o SLO permite"
+          description: "Burn rate acima de 14,4 nas janelas de 1h e 5m: em 1 hora seriam consumidos 2% do orcamento de 30 dias. Ver cp-slo."
+      - alert: SLODisponibilidadeQueimaModerada
+        expr: slo:disponibilidade:burn_rate_6h > 6 and slo:disponibilidade:burn_rate_30m > 6
+        for: 5m
+        labels:
+          severity: critical
+          slo: disponibilidade
+          tipo: pagina
+          janela: "6h/30m"
+          limiar: "6x"
+        annotations:
+          summary: "SLO de disponibilidade (99,5% sem 5xx): orcamento de 30 dias consumido 6x mais rapido que o SLO permite"
+          description: "Burn rate acima de 6 nas janelas de 6h e 30m: em 6 horas seriam consumidos 5% do orcamento de 30 dias. Ver cp-slo."
+      - alert: SLODisponibilidadeTicket3x
+        expr: slo:disponibilidade:burn_rate_1d > 3 and slo:disponibilidade:burn_rate_2h > 3
+        for: 15m
+        labels:
+          severity: warning
+          slo: disponibilidade
+          tipo: ticket
+          janela: "1d/2h"
+          limiar: "3x"
+        annotations:
+          summary: "SLO de disponibilidade (99,5% sem 5xx): consumo 3x acima do SLO por 1 dia (abrir ticket)"
+          description: "Burn rate acima de 3 nas janelas de 1d e 2h. Abrir ticket para investigar a causa antes que o orcamento acabe."
+      - alert: SLODisponibilidadeTicket1x
+        expr: slo:disponibilidade:burn_rate_3d > 1 and slo:disponibilidade:burn_rate_6h > 1
+        for: 1h
+        labels:
+          severity: warning
+          slo: disponibilidade
+          tipo: ticket
+          janela: "3d/6h"
+          limiar: "1x"
+        annotations:
+          summary: "SLO de disponibilidade (99,5% sem 5xx): consumo acima do ritmo do SLO por 3 dias (abrir ticket)"
+          description: "Burn rate acima de 1 nas janelas de 3d e 6h: o orcamento de 30 dias esta sendo consumido mais rapido que o permitido. Abrir ticket."
+      - alert: SLOLatenciaQueimaRapida
+        expr: slo:latencia:burn_rate_1h > 14.4 and slo:latencia:burn_rate_5m > 14.4
+        for: 2m
+        labels:
+          severity: critical
+          slo: latencia
+          tipo: pagina
+          janela: "1h/5m"
+          limiar: "14.4x"
+        annotations:
+          summary: "SLO de latencia (95% abaixo de 300 ms): orcamento de 30 dias consumido 14,4x mais rapido que o SLO permite"
+          description: "Burn rate acima de 14,4 nas janelas de 1h e 5m: em 1 hora seriam consumidos 2% do orcamento de 30 dias. Ver cp-slo."
+      - alert: SLOLatenciaQueimaModerada
+        expr: slo:latencia:burn_rate_6h > 6 and slo:latencia:burn_rate_30m > 6
+        for: 5m
+        labels:
+          severity: critical
+          slo: latencia
+          tipo: pagina
+          janela: "6h/30m"
+          limiar: "6x"
+        annotations:
+          summary: "SLO de latencia (95% abaixo de 300 ms): orcamento de 30 dias consumido 6x mais rapido que o SLO permite"
+          description: "Burn rate acima de 6 nas janelas de 6h e 30m: em 6 horas seriam consumidos 5% do orcamento de 30 dias. Ver cp-slo."
+      - alert: SLOLatenciaTicket3x
+        expr: slo:latencia:burn_rate_1d > 3 and slo:latencia:burn_rate_2h > 3
+        for: 15m
+        labels:
+          severity: warning
+          slo: latencia
+          tipo: ticket
+          janela: "1d/2h"
+          limiar: "3x"
+        annotations:
+          summary: "SLO de latencia (95% abaixo de 300 ms): consumo 3x acima do SLO por 1 dia (abrir ticket)"
+          description: "Burn rate acima de 3 nas janelas de 1d e 2h. Abrir ticket para investigar a causa antes que o orcamento acabe."
+      - alert: SLOLatenciaTicket1x
+        expr: slo:latencia:burn_rate_3d > 1 and slo:latencia:burn_rate_6h > 1
+        for: 1h
+        labels:
+          severity: warning
+          slo: latencia
+          tipo: ticket
+          janela: "3d/6h"
+          limiar: "1x"
+        annotations:
+          summary: "SLO de latencia (95% abaixo de 300 ms): consumo acima do ritmo do SLO por 3 dias (abrir ticket)"
+          description: "Burn rate acima de 1 nas janelas de 3d e 6h: o orcamento de 30 dias esta sendo consumido mais rapido que o permitido. Abrir ticket."

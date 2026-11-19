@@ -1,0 +1,21 @@
+# T04 - correlacao metrica -> log em 1 clique (cp-red)
+$ GET /api/dashboards/uid/cp-red (data links dos paineis de erro e latencia)
+# links de dados distintos em cp-red (URL bruta, ${__from}/${__to} = placeholders)
+
+Paineis: ['Erros 5xx (taxa)', 'Taxa de 5xx por rota (%)', 'Respostas 5xx por segundo, por rota'] | titulo: Ver logs 5xx no Loki (mesmo intervalo)
+RAW: /explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20status%20%3E%3D%20500%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}
+RESOLVED-URL (intervalo now-1h..now): /explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20status%20%3E%3D%20500%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%221795071703470%22%2C%22to%22%3A%221795075303470%22}}}
+EXPR decodificada: {servico=~"api|web"} | json | status >= 500
+RANGE: {'from': '1795071703470', 'to': '1795075303470'}
+
+Paineis: ['Latência p95 (total)', 'Latência total (s)', 'Latência p95 por rota (s)'] | titulo: Ver logs lentos (> 300 ms) no Loki (mesmo intervalo)
+RAW: /explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20duracao_ms%20%3E%20300%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22}}}
+RESOLVED-URL (intervalo now-1h..now): /explore?schemaVersion=1&orgId=1&panes={%22loja%22%3A{%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B{%22refId%22%3A%22A%22%2C%22datasource%22%3A{%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22}%2C%22expr%22%3A%22{servico%3D~%5C%22api%7Cweb%5C%22}%20%7C%20json%20%7C%20duracao_ms%20%3E%20300%22%2C%22queryType%22%3A%22range%22%2C%22editorMode%22%3A%22code%22}%5D%2C%22range%22%3A{%22from%22%3A%221795071703470%22%2C%22to%22%3A%221795075303470%22}}}
+EXPR decodificada: {servico=~"api|web"} | json | duracao_ms > 300
+RANGE: {'from': '1795071703470', 'to': '1795075303470'}
+
+## Verificacao no navegador
+- T04-explore-link-5xx.png: Explore aberto pelo link resolvido (5xx), intervalo now-1h, 148 linhas exibidas (contagem Loki 1h = 148).
+- T04-cp-red-logs.png: painel 'Logs da loja: erros e falhas (api, web e db)' com linhas de erro (ERROR, status 503).
+- Contagens Loki 1h: 5xx=148; duracao_ms>300 em api|web = 250; erro/fatal em api|web|db = 227.
+# timestamp: 2026-11-19T05:41:31-03:00

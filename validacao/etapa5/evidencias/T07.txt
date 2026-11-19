@@ -1,0 +1,9 @@
+# T07 - trace completo na API do Tempo (web -> api -> db)
+# comandos: GET /api/search?tags=db.system%3Dpostgresql&limit=5 ; GET /api/traces/a39959f44ed020b410d1a40cc236874
+traceID: a39959f44ed020b410d1a40cc236874 | spans: 6 | services: ['api', 'web']
+- service.name=web | span=/api/ | kind=SPAN_KIND_SERVER | dur_ms=7.00 | parent=- | http.target=/api/produtos, http.route=/api/, http.method=GET, http.status_code=200
+- service.name=api | span=loja | kind=SPAN_KIND_CLIENT | dur_ms=0.37 | parent=hLQvC2Uw | db.system=postgresql, db.name=loja, db.statement=, net.peer.name=db.cafeplanalto.lab
+- service.name=api | span=SELECT | kind=SPAN_KIND_CLIENT | dur_ms=1.24 | parent=hLQvC2Uw | db.system=postgresql, db.name=loja, db.statement=SELECT id, nome, descricao, preco_reais FROM produtos ORDER , net.peer.name=db.cafeplanalto.lab
+- service.name=api | span=GET /produtos http send | kind=SPAN_KIND_INTERNAL | dur_ms=0.06 | parent=hLQvC2Uw | http.status_code=200
+- service.name=api | span=GET /produtos http send | kind=SPAN_KIND_INTERNAL | dur_ms=0.02 | parent=hLQvC2Uw | 
+- service.name=api | span=GET /produtos | kind=SPAN_KIND_SERVER | dur_ms=5.64 | parent=Q93ZvXWh | http.target=/produtos, http.route=/produtos, http.method=GET, http.status_code=200

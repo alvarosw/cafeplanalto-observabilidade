@@ -1,0 +1,47 @@
+04:14:34 silencio criado 9d0defbb-3821-4d31-8157-8f7b0e46a80e
+04:14:34 acao Zabbix 7 desativada (temporaria)
+04:14:34 caos taxa_erro=0.2 -> {"latencia_ms":0,"taxa_erro":0.2}
+04:14:34 t=   0s burn5m/1h={'burn_rate_5m': 0.0, 'burn_rate_1h': 0.0} estados={}
+04:14:54 t=  20s burn5m/1h={'burn_rate_5m': 0.0, 'burn_rate_1h': 0.0} estados={}
+04:15:14 t=  40s burn5m/1h={'burn_rate_5m': 5.66, 'burn_rate_1h': 2.88} estados={}
+04:15:34 t=  60s burn5m/1h={'burn_rate_5m': 5.66, 'burn_rate_1h': 2.88} estados={'SLODisponibilidadeTicket1x': 'pending'}
+04:15:54 t=  80s burn5m/1h={'burn_rate_5m': 9.56, 'burn_rate_1h': 4.63} estados={'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:16:14 t= 100s burn5m/1h={'burn_rate_5m': 13.11, 'burn_rate_1h': 6.05} estados={'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:16:34 t= 120s burn5m/1h={'burn_rate_5m': 13.11, 'burn_rate_1h': 6.05} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:16:54 t= 140s burn5m/1h={'burn_rate_5m': 17.37, 'burn_rate_1h': 7.66} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:17:14 t= 160s burn5m/1h={'burn_rate_5m': 21.09, 'burn_rate_1h': 8.89} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:17:34 t= 180s burn5m/1h={'burn_rate_5m': 21.09, 'burn_rate_1h': 8.89} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:17:54 t= 200s burn5m/1h={'burn_rate_5m': 24.53, 'burn_rate_1h': 9.92} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:18:14 t= 220s burn5m/1h={'burn_rate_5m': 28.69, 'burn_rate_1h': 11.15} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:18:34 t= 240s burn5m/1h={'burn_rate_5m': 28.69, 'burn_rate_1h': 11.15} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:18:54 t= 260s burn5m/1h={'burn_rate_5m': 32.33, 'burn_rate_1h': 12.1} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:19:14 t= 280s burn5m/1h={'burn_rate_5m': 36.07, 'burn_rate_1h': 12.99} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:19:34 t= 300s burn5m/1h={'burn_rate_5m': 36.07, 'burn_rate_1h': 12.99} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:19:54 t= 320s burn5m/1h={'burn_rate_5m': 39.77, 'burn_rate_1h': 14.31} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:20:14 t= 340s burn5m/1h={'burn_rate_5m': 40.25, 'burn_rate_1h': 15.39} estados={'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:20:34 t= 360s burn5m/1h={'burn_rate_5m': 40.25, 'burn_rate_1h': 15.39} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:20:54 t= 380s burn5m/1h={'burn_rate_5m': 39.79, 'burn_rate_1h': 16.07} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:21:14 t= 400s burn5m/1h={'burn_rate_5m': 39.69, 'burn_rate_1h': 16.81} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'pending', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:21:34 t= 420s burn5m/1h={'burn_rate_5m': 39.69, 'burn_rate_1h': 16.81} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:21:54 t= 440s burn5m/1h={'burn_rate_5m': 40.25, 'burn_rate_1h': 17.59} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:22:14 t= 460s burn5m/1h={'burn_rate_5m': 40.34, 'burn_rate_1h': 18.14} estados={'SLODisponibilidadeQueimaRapida': 'pending', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:22:34 t= 480s burn5m/1h={'burn_rate_5m': 40.34, 'burn_rate_1h': 18.14} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:22:34 RESULTADO disparo SLODisponibilidadeQueimaRapida (firing): 480 s
+04:22:34 caos taxa_erro=0 -> {"latencia_ms":0,"taxa_erro":0.0}
+04:22:34 pos-caos t=   0s burn5m/1h={'burn_rate_5m': 40.34, 'burn_rate_1h': 18.14} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:22:54 pos-caos t=  20s burn5m/1h={'burn_rate_5m': 40.77, 'burn_rate_1h': 18.76} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:23:14 pos-caos t=  40s burn5m/1h={'burn_rate_5m': 36.35, 'burn_rate_1h': 18.23} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:23:34 pos-caos t=  60s burn5m/1h={'burn_rate_5m': 36.35, 'burn_rate_1h': 18.23} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:23:54 pos-caos t=  80s burn5m/1h={'burn_rate_5m': 32.37, 'burn_rate_1h': 17.72} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:24:14 pos-caos t= 100s burn5m/1h={'burn_rate_5m': 27.72, 'burn_rate_1h': 17.24} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:24:34 pos-caos t= 120s burn5m/1h={'burn_rate_5m': 27.72, 'burn_rate_1h': 17.24} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:24:54 pos-caos t= 140s burn5m/1h={'burn_rate_5m': 22.57, 'burn_rate_1h': 16.79} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:25:14 pos-caos t= 160s burn5m/1h={'burn_rate_5m': 18.89, 'burn_rate_1h': 16.36} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:25:34 pos-caos t= 180s burn5m/1h={'burn_rate_5m': 18.89, 'burn_rate_1h': 16.36} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:25:54 pos-caos t= 200s burn5m/1h={'burn_rate_5m': 14.81, 'burn_rate_1h': 15.95} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:26:14 pos-caos t= 220s burn5m/1h={'burn_rate_5m': 10.52, 'burn_rate_1h': 15.56} estados={'SLODisponibilidadeQueimaRapida': 'firing', 'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:26:35 pos-caos t= 240s burn5m/1h={'burn_rate_5m': 10.52, 'burn_rate_1h': 15.56} estados={'SLODisponibilidadeQueimaModerada': 'firing', 'SLODisponibilidadeTicket3x': 'pending', 'SLODisponibilidadeTicket1x': 'pending'}
+04:26:35 RESULTADO resolucao SLODisponibilidadeQueimaRapida: 240 s apos desligar o caos
+04:26:35 acao Zabbix 7 reativada
+04:26:35 silencio removido
+04:26:35 FIM

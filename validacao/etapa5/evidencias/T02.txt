@@ -1,0 +1,21 @@
+# T02 - logs JSON parseaveis: {servico="api"} | json  (limit 3) e {servico="web"} | json (limit 2)
+# comando: GET /loki/api/v1/query_range?query={servico="api"}|json&limit=3&direction=backward
+
+## api: streams=3
+labels: {"container": "clab-cafeplanalto-api", "detected_level": "info", "duracao_ms": "11.02", "mensagem": "GET /produtos -> 200", "metodo": "GET", "nivel": "info", "nivel_extracted": "info", "rota": "/produtos", "service_name": "clab-cafeplanalto-api", "servico": "api", "status": "200", "timestamp": "2026-11-19T08:01:12.605Z", "trace_id": "42454b05394d68b75989fe761afa8a4b", "trace_id_extracted": "42454b05394d68b75989fe761afa8a4b"}
+line: {"timestamp": "2026-11-19T08:01:12.605Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 11.02, "trace_id": "42454b05394d68b75989fe761afa8a4b", "mensagem": "GET /produtos -> 200"}
+  parsed-keys: ['duracao_ms', 'mensagem', 'metodo', 'nivel', 'rota', 'status', 'timestamp', 'trace_id']
+labels: {"container": "clab-cafeplanalto-api", "detected_level": "info", "duracao_ms": "11.35", "mensagem": "GET /produtos -> 200", "metodo": "GET", "nivel": "info", "nivel_extracted": "info", "rota": "/produtos", "service_name": "clab-cafeplanalto-api", "servico": "api", "status": "200", "timestamp": "2026-11-19T08:01:12.507Z", "trace_id": "aba3aba23d63bf86508c62ed46cb4898", "trace_id_extracted": "aba3aba23d63bf86508c62ed46cb4898"}
+line: {"timestamp": "2026-11-19T08:01:12.507Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 11.35, "trace_id": "aba3aba23d63bf86508c62ed46cb4898", "mensagem": "GET /produtos -> 200"}
+  parsed-keys: ['duracao_ms', 'mensagem', 'metodo', 'nivel', 'rota', 'status', 'timestamp', 'trace_id']
+labels: {"container": "clab-cafeplanalto-api", "detected_level": "info", "duracao_ms": "11.51", "mensagem": "GET /produtos -> 200", "metodo": "GET", "nivel": "info", "nivel_extracted": "info", "rota": "/produtos", "service_name": "clab-cafeplanalto-api", "servico": "api", "status": "200", "timestamp": "2026-11-19T08:01:12.402Z", "trace_id": "bc1e41222f13650303a738dd132aeaa9", "trace_id_extracted": "bc1e41222f13650303a738dd132aeaa9"}
+line: {"timestamp": "2026-11-19T08:01:12.402Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 11.51, "trace_id": "bc1e41222f13650303a738dd132aeaa9", "mensagem": "GET /produtos -> 200"}
+  parsed-keys: ['duracao_ms', 'mensagem', 'metodo', 'nivel', 'rota', 'status', 'timestamp', 'trace_id']
+
+## web: streams=2
+labels: {"container": "clab-cafeplanalto-web", "detected_level": "info", "duracao_ms": "15", "mensagem": "GET /produtos 200", "metodo": "GET", "nivel": "info", "nivel_extracted": "info", "rota": "/produtos", "service_name": "clab-cafeplanalto-web", "servico": "web", "status": "200", "timestamp": "2026-11-19T08:01:12+00:00", "trace_id": "42454b05394d68b75989fe761afa8a4b", "trace_id_extracted": "42454b05394d68b75989fe761afa8a4b", "upstream_ms": "15"}
+line: {"timestamp":"2026-11-19T08:01:12+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":15,"upstream_ms":15,"trace_id":"42454b05394d68b75989fe761afa8a4b","mensagem":"GET /produtos 200"}
+  parsed-keys: ['duracao_ms', 'mensagem', 'metodo', 'nivel', 'rota', 'status', 'timestamp', 'trace_id', 'upstream_ms']
+labels: {"container": "clab-cafeplanalto-web", "detected_level": "info", "duracao_ms": "15", "mensagem": "GET /produtos 200", "metodo": "GET", "nivel": "info", "nivel_extracted": "info", "rota": "/produtos", "service_name": "clab-cafeplanalto-web", "servico": "web", "status": "200", "timestamp": "2026-11-19T08:01:12+00:00", "trace_id": "aba3aba23d63bf86508c62ed46cb4898", "trace_id_extracted": "aba3aba23d63bf86508c62ed46cb4898", "upstream_ms": "15"}
+line: {"timestamp":"2026-11-19T08:01:12+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":15,"upstream_ms":15,"trace_id":"aba3aba23d63bf86508c62ed46cb4898","mensagem":"GET /produtos 200"}
+  parsed-keys: ['duracao_ms', 'mensagem', 'metodo', 'nivel', 'rota', 'status', 'timestamp', 'trace_id', 'upstream_ms']

@@ -1,0 +1,21 @@
+# Etapa 5 (bonus): datasource do plugin Zabbix (alexanderzobnin-zabbix-app 6.10.2, instalado na imagem).
+# API do zabbix-web na gerencia (172.20.99.11:8080). Usuario de laboratorio Admin (mesma senha da UI do
+# Zabbix, documentada no README). A senha vai em secureJsonData (nao aparece na interface).
+apiVersion: 1
+
+datasources:
+  - name: Zabbix
+    uid: zabbix
+    type: alexanderzobnin-zabbix-datasource
+    access: proxy
+    url: http://172.20.99.11:8080/api_jsonrpc.php
+    editable: false
+    jsonData:
+      username: Admin
+      trends: true
+      trendsFrom: '7d'
+      trendsRange: '4d'
+      cacheTTL: '1m'
+      dbConnectionEnable: false
+    secureJsonData:
+      password: zabbix

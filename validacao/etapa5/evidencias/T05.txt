@@ -1,0 +1,90 @@
+# T05 - SLOs: definicao (prometheus/rules/slo.yml) e valores atuais (Prometheus :9091)
+# README: secao 'Etapa 5' > 'SLOs e error budget' (justificativa 99,5% e 300 ms/95%)
+$ grep -n 'record:|alert:|0.995|0.95|le="0.3"' prometheus/rules/slo.yml | head -n 60
+23:      - record: slo:disponibilidade:ruins_ratio_5m
+25:      - record: slo:disponibilidade:ruins_ratio_30m
+27:      - record: slo:disponibilidade:ruins_ratio_1h
+29:      - record: slo:disponibilidade:ruins_ratio_2h
+31:      - record: slo:disponibilidade:ruins_ratio_6h
+33:      - record: slo:disponibilidade:ruins_ratio_1d
+35:      - record: slo:disponibilidade:ruins_ratio_3d
+37:      - record: slo:disponibilidade:ruins_ratio_30d
+40:      # latencia: ruins = requisicoes acima de 300 ms (orcamento 5%); le="0.3" e bucket exato
+41:      - record: slo:latencia:ruins_ratio_5m
+42:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[5m])) / sum(rate(http_request_duration_seconds_count[5m])))
+43:      - record: slo:latencia:ruins_ratio_30m
+44:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[30m])) / sum(rate(http_request_duration_seconds_count[30m])))
+45:      - record: slo:latencia:ruins_ratio_1h
+46:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[1h])) / sum(rate(http_request_duration_seconds_count[1h])))
+47:      - record: slo:latencia:ruins_ratio_2h
+48:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[2h])) / sum(rate(http_request_duration_seconds_count[2h])))
+49:      - record: slo:latencia:ruins_ratio_6h
+50:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[6h])) / sum(rate(http_request_duration_seconds_count[6h])))
+51:      - record: slo:latencia:ruins_ratio_1d
+52:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[1d])) / sum(rate(http_request_duration_seconds_count[1d])))
+53:      - record: slo:latencia:ruins_ratio_3d
+54:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[3d])) / sum(rate(http_request_duration_seconds_count[3d])))
+55:      - record: slo:latencia:ruins_ratio_30d
+56:        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[30d])) / sum(rate(http_request_duration_seconds_count[30d])))
+59:      - record: slo:disponibilidade:burn_rate_5m
+60:        expr: slo:disponibilidade:ruins_ratio_5m / (1 - 0.995)
+61:      - record: slo:disponibilidade:burn_rate_30m
+62:        expr: slo:disponibilidade:ruins_ratio_30m / (1 - 0.995)
+63:      - record: slo:disponibilidade:burn_rate_1h
+64:        expr: slo:disponibilidade:ruins_ratio_1h / (1 - 0.995)
+65:      - record: slo:disponibilidade:burn_rate_2h
+66:        expr: slo:disponibilidade:ruins_ratio_2h / (1 - 0.995)
+67:      - record: slo:disponibilidade:burn_rate_6h
+68:        expr: slo:disponibilidade:ruins_ratio_6h / (1 - 0.995)
+69:      - record: slo:disponibilidade:burn_rate_1d
+70:        expr: slo:disponibilidade:ruins_ratio_1d / (1 - 0.995)
+71:      - record: slo:disponibilidade:burn_rate_3d
+72:        expr: slo:disponibilidade:ruins_ratio_3d / (1 - 0.995)
+73:      - record: slo:disponibilidade:burn_rate_30d
+74:        expr: slo:disponibilidade:ruins_ratio_30d / (1 - 0.995)
+76:      - record: slo:latencia:burn_rate_5m
+77:        expr: slo:latencia:ruins_ratio_5m / (1 - 0.95)
+78:      - record: slo:latencia:burn_rate_30m
+79:        expr: slo:latencia:ruins_ratio_30m / (1 - 0.95)
+80:      - record: slo:latencia:burn_rate_1h
+81:        expr: slo:latencia:ruins_ratio_1h / (1 - 0.95)
+82:      - record: slo:latencia:burn_rate_2h
+83:        expr: slo:latencia:ruins_ratio_2h / (1 - 0.95)
+84:      - record: slo:latencia:burn_rate_6h
+85:        expr: slo:latencia:ruins_ratio_6h / (1 - 0.95)
+86:      - record: slo:latencia:burn_rate_1d
+87:        expr: slo:latencia:ruins_ratio_1d / (1 - 0.95)
+88:      - record: slo:latencia:burn_rate_3d
+89:        expr: slo:latencia:ruins_ratio_3d / (1 - 0.95)
+90:      - record: slo:latencia:burn_rate_30d
+91:        expr: slo:latencia:ruins_ratio_30d / (1 - 0.95)
+94:      - record: slo:disponibilidade:sli_30d
+96:      - record: slo:disponibilidade:orcamento_restante_ratio
+98:      - record: slo:latencia:sli_30d
+
+$ Justificativa no README:
+440:**Por que 99,5%:** 99,9% deixaria 43 min por mês, pouco para uma loja cuja base é um único banco e um enlace WAN sem
+442:no tamanho do lab. **Por que 300 ms e 95%:** é o mesmo limiar de referência dos painéis RED e do alerta `LojaLenta`, então
+
+# valores PromQL (saida bruta da consulta)
+$ PromQL: slo:disponibilidade:sli_30d
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:disponibilidade:sli_30d"},"value":[1795075395.332,"0.9947410039468685"]}]}}
+$ PromQL: slo:disponibilidade:orcamento_restante_ratio
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:disponibilidade:orcamento_restante_ratio"},"value":[1795075395.348,"-0.051799210626311876"]}]}}
+$ PromQL: slo:latencia:sli_30d
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:latencia:sli_30d"},"value":[1795075395.359,"0.9898535453476186"]}]}}
+$ PromQL: slo:latencia:orcamento_restante_ratio
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:latencia:orcamento_restante_ratio"},"value":[1795075395.369,"0.7970709069523723"]}]}}
+$ PromQL: slo:disponibilidade:burn_rate_5m
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:disponibilidade:burn_rate_5m"},"value":[1795075395.378,"0"]}]}}
+$ PromQL: slo:disponibilidade:burn_rate_1h
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:disponibilidade:burn_rate_1h"},"value":[1795075395.389,"1.0517992106263119"]}]}}
+$ PromQL: slo:latencia:burn_rate_1h
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:latencia:burn_rate_1h"},"value":[1795075395.400,"0.20292909304762335"]}]}}
+$ PromQL: slo:latencia:ruins_ratio_1h
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:latencia:ruins_ratio_1h"},"value":[1795075395.410,"0.010146454652381176"]}]}}
+$ PromQL: slo:disponibilidade:ruins_ratio_1h
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"slo:disponibilidade:ruins_ratio_1h"},"value":[1795075395.420,"0.0052589960531315635"]}]}}
+$ PromQL: count_over_time(slo:disponibilidade:sli_30d[1d:1m])
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795075395.429,"15"]}]}}
+# timestamp: 2026-11-19T05:03:15-03:00
