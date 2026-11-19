@@ -1,0 +1,46 @@
+# Teste T10 - Falha 2: rota para a filial removida no r-matriz (enlace WAN continua ativo)
+# Inicio (date -Is): 2026-11-19T01:31:06-03:00
+
+$ docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24  (antes)
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+[exit=0]
+
+$ INJECAO: docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24
+# T0 = 2026-11-19T01:31:06-03:00
+[exit=0]
+
+$ poll janela 90 s (padrao 'Filial inacessível com enlace WAN ativo')
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): []
+[t=0.3s] problemas NOVOS ativos: 0
+[t=17.0s] problemas NOVOS ativos: 1
+      eventid=14 suppressed=0 :: Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+[t=17.0s] DETECTADO (primeiro problema nao suprimido que casa com o padrao): Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+[t=90.6s] LIMITE de 90s atingido
+RESUMO modo=janela detectado_s=17.0 novos_nao_suprimidos=1 novos_suprimidos=0 novos_total=1 fim_t=90.6s
+[exit=0]
+
+$ event.get desde T0 (todos os eventos, suppressed)
+14 1795062678 value=1 suppressed=0 Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+[exit=0]
+
+$ item.get SNMP eth1 do r-matriz (oper, durante a falha)
+   "name": "Interface eth1: estado operacional (1 = up)",
+   "lastclock": "1795062755",
+   "lastvalue": "1"
+[exit=0]
+
+$ RESTAURACAO: docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2
+[exit=0]
+# T1 = 2026-11-19T01:32:37-03:00
+
+$ poll resolver 150 s
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['14']
+[t=0.4s] problemas NOVOS ativos: 0
+[t=4.5s] RESOLVIDO: nenhum problema com o padrao segue ativo
+RESUMO modo=resolver detectado_s=None novos_nao_suprimidos=0 novos_suprimidos=0 novos_total=0 fim_t=4.6s
+[exit=0]
+
+$ docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24 (depois)
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:32:41-03:00

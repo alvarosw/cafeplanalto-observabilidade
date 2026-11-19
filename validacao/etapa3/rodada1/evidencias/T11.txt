@@ -1,0 +1,61 @@
+# Teste T11 - Falha 3 - netem 300 ms e 5% de perda na eth1 do r-filial
+# Inicio (date -Is): 2026-11-19T00:42:44-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA DE REEXECUCAO: ao gerar esta evidencia, os comandos de falha e restauracao listados abaixo foram executados de novo, curtos, so para registrar a saida. As medicoes de tempo vem das execucoes originais (saidas de poll em tmp/, ja descritas nas NOTAs). O estado final foi verificado: sem falha ativa.
+$ docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%
+(sem saida)
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t11-history.txt
+itens r-filial: {'icmpping': '73089', 'icmppingloss': '73090', 'icmppingsec': '73091'}
+icmpping amostras: 24
+   00:24:45 1
+   00:24:55 1
+   00:25:05 1
+   00:25:15 1
+   00:25:25 1
+   00:25:35 1
+   00:25:45 1
+   00:25:55 1
+   00:26:05 1
+   00:26:15 1
+   00:26:25 1
+   00:26:35 1
+icmppingloss amostras: 24
+   00:24:45 0
+   00:24:55 0
+   00:25:05 0
+   00:25:15 0
+   00:25:25 0
+   00:25:35 0
+   00:25:45 0
+   00:25:55 33.333333333333336
+   00:26:05 0
+   00:26:15 33.333333333333336
+   00:26:25 0
+   00:26:35 0
+icmppingsec amostras: 24
+   00:24:45 0.0001
+   00:24:55 0.0001
+   00:25:05 0.3
+   00:25:15 0.30033333333333334
+   00:25:25 0.3
+   00:25:35 0.3
+   00:25:45 0.3
+   00:25:55 0.3
+   00:26:05 0.30033333333333334
+   00:26:15 0.3
+   00:26:25 0.3
+   00:26:35 0.3
+[exit=0]
+
+$ docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root netem
+(sem saida)
+[exit=0]
+
+$ docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1
+qdisc noqueue 0: root refcnt 2 
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:44-03:00

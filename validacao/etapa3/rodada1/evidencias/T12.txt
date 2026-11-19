@@ -1,0 +1,58 @@
+# Teste T12 - Falha 4 - docker stop db: PostgreSQL e Loja fora, agente do db disponivel
+# Inicio (date -Is): 2026-11-19T00:42:44-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Deteccao: PostgreSQL 'Service is down' em 00:26:51 (4 s); 'Loja fora' em 00:27:03 (16 s).
+
+# NOTA: Agente do db disponivel durante a queda (zabbix[host,agent,available]=1 nos dois hosts db).
+
+$ cat validacao/etapa3/tmp/t12-poll.txt
++  0.1s NOVO evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] evento_clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
++  5.3s NOVO evento=105 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++  5.3s NOVO evento=106 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++  5.3s NOVO evento=107 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++  5.3s NOVO evento=108 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++  5.3s NOVO evento=109 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++  5.3s NOVO evento=110 sev=ALTA suprimido=False hosts=['db'] evento_clock=00:26:51 | PostgreSQL: Service is down
++ 21.0s NOVO evento=111 sev=DESASTRE suprimido=False hosts=['web'] evento_clock=00:27:03 | Loja fora: cenario web falhou
++ 47.0s NOVO evento=112 sev=MEDIA suprimido=False hosts=['web'] evento_clock=00:27:33 | Loja lenta: tempo de resposta acima de 0,5 s
+FINAL problemas (suprimidos incluidos): 9
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=105 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=106 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=107 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=108 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=109 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=110 sev=ALTA suprimido=False hosts=['db'] clock=00:26:51 | PostgreSQL: Service is down
+  evento=111 sev=DESASTRE suprimido=False hosts=['web'] clock=00:27:03 | Loja fora: cenario web falhou
+  evento=112 sev=MEDIA suprimido=False hosts=['web'] clock=00:27:33 | Loja lenta: tempo de resposta acima de 0,5 s
+[exit=0]
+
+$ docker ps --filter name=clab-cafeplanalto-db --format '{{.Names}} {{.Status}}'
+clab-cafeplanalto-db Up 14 minutes
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t12-poll-resolucao.txt | tail -n 12
++ 10.5s NOVO evento=115 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++ 10.5s NOVO evento=116 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++ 10.5s NOVO evento=117 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++ 10.5s NOVO evento=118 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+FINAL problemas (suprimidos incluidos): 7
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=113 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=114 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=115 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=116 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=117 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=118 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py problem.get '{"output":["eventid","name","clock","r_clock"],"eventids":["105","111","112"],"recent":true}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:44-03:00

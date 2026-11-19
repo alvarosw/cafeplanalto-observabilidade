@@ -1,0 +1,33 @@
+# Teste T14 - Falha 7: DNS parado (docker stop dns)
+# Inicio (date -Is): 2026-11-19T01:39:39-03:00
+
+$ INJECAO: docker stop clab-cafeplanalto-dns
+# T0 = 2026-11-19T01:39:39-03:00
+clab-cafeplanalto-dns
+[exit=0]
+
+$ poll janela 90 s (padrao 'CP DNS')
+[t=0.4s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['21']
+[t=0.4s] problemas NOVOS ativos: 0
+[t=13.1s] problemas NOVOS ativos: 1
+      eventid=27 suppressed=0 :: CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+[t=13.1s] DETECTADO (primeiro problema nao suprimido que casa com o padrao): CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+[t=23.8s] problemas NOVOS ativos: 2
+      eventid=27 suppressed=0 :: CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+      eventid=28 suppressed=0 :: Loja fora: cenario web falhou
+[t=90.1s] LIMITE de 90s atingido
+RESUMO modo=janela detectado_s=13.1 novos_nao_suprimidos=2 novos_suprimidos=0 novos_total=2 fim_t=90.1s
+[exit=0]
+
+$ RESTAURACAO: docker start clab-cafeplanalto-dns
+clab-cafeplanalto-dns
+[exit=0]
+# T1 = 2026-11-19T01:41:09-03:00
+
+$ poll resolver 150 s ('CP DNS')
+[t=0.6s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['21', '27', '28']
+[t=0.6s] problemas NOVOS ativos: 0
+[t=13.3s] RESOLVIDO: nenhum problema com o padrao segue ativo
+RESUMO modo=resolver detectado_s=None novos_nao_suprimidos=0 novos_suprimidos=0 novos_total=0 fim_t=13.4s
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:41:22-03:00

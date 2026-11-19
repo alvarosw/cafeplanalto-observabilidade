@@ -1,0 +1,30 @@
+# Teste T20 - Regressao: make test-rede 7/7; loja 200 pela filial; free -m
+# Inicio (date -Is): 2026-11-19T01:43:47-03:00
+
+$ make test-rede
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+[exit=0] duracao_s=1
+
+$ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://loja.cafeplanalto.lab/api/produtos  (loja a partir da filial)
+HTTP 200
+[exit=0]
+
+$ docker exec clab-cafeplanalto-cliente-carga curl -s --max-time 10 http://loja.cafeplanalto.lab/api/produtos | head -c 200
+[{"id":1,"nome":"Arabica do Planalto Torra Media","descricao":"Graos das serras do Planalto da Conquista. Notas de caramelo e castanha.","preco_reais":34.9},{"id":2,"nome":"Catuai Vermelho Safra Serra
+[exit=0]
+
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           11854        3625        1470         157        7232        8229
+Swap:          11809           0       11809
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:43:48-03:00

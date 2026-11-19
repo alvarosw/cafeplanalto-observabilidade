@@ -1,0 +1,33 @@
+# Teste T02 - Z1: versao Zabbix 8.0.x e IPs 172.20.99.10/11/12
+# Inicio (date -Is): 2026-11-19T01:24:30-03:00
+
+$ docker exec clab-cafeplanalto-zabbix-server ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if3513      UP             172.30.0.13/24 
+eth1@if3520      UP             172.20.99.10/24 fe80::a8c1:abff:fe47:1a69/64 
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-web ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if3511      UP             172.30.0.200/24 
+eth1@if3516      UP             172.20.99.11/24 fe80::a8c1:abff:fe26:f4bc/64 
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-db ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if3539      UP             172.30.0.10/24 
+eth1@if3546      UP             172.20.99.12/24 fe80::a8c1:abff:fe15:ce0c/64 
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py apiinfo.version '{}'
+{
+ "jsonrpc": "2.0",
+ "result": "8.0.0",
+ "id": 1
+}
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-server zabbix_server -V (primeira linha)
+zabbix_server (Zabbix) 8.0.0
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:24:30-03:00

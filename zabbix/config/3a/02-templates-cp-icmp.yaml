@@ -1,0 +1,53 @@
+# Template proprio "CP ICMP Ping": substitui o "ICMP Ping" oficial, que coleta a cada 1 min
+# e dispara com #3 (3 min). Aqui: coleta a cada 10 s; "inacessivel" com max(#3)=0 (~30 s).
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - name: CP Templates
+      uuid: 1a0fe26a50ff4eb0936111765926dc5d
+  templates:
+    - uuid: 823ff9ac760148e4b0c7d97dc04caeb3
+      template: CP ICMP Ping
+      name: CP ICMP Ping
+      description: Ping ICMP (resposta, perda e latencia) a cada 10 s, usado nos roteadores e nos hosts da filial.
+      groups:
+        - name: CP Templates
+      items:
+        - uuid: f97dc1c52ee64d4d912dbdaffe5fbcb4
+          name: 'ICMP: resposta (1 = ok, 0 = sem resposta)'
+          type: SIMPLE
+          key: icmpping
+          delay: 10s
+          value_type: UNSIGNED
+          triggers:
+            - uuid: 6759bdcf14154cfba77634cb4728cd12
+              expression: 'max(/CP ICMP Ping/icmpping,#3)=0'
+              name: 'CP ICMP: host inacessivel por ICMP'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 4f96f0983dc3445eac3e8bb9ca7e4fd1
+          name: 'ICMP: perda de pacotes'
+          type: SIMPLE
+          key: icmppingloss
+          delay: 10s
+          value_type: FLOAT
+          units: '%'
+          triggers:
+            - uuid: 7ed873ca2fb74062a3afcb3397a29c88
+              expression: 'min(/CP ICMP Ping/icmppingloss,1m)>20 and min(/CP ICMP Ping/icmppingloss,1m)<100'
+              name: 'CP ICMP: perda de pacotes acima de 20%'
+              priority: WARNING
+        - uuid: f7ffa984ed1947d392be45be5560b9ec
+          name: 'ICMP: tempo de resposta'
+          type: SIMPLE
+          key: icmppingsec
+          delay: 10s
+          value_type: FLOAT
+          units: s
+          triggers:
+            - uuid: 3f19c0c5cd0d4f7fb87a95164cc792f6
+              expression: 'min(/CP ICMP Ping/icmppingsec,3m)>0.2'
+              name: 'CP ICMP: latencia acima de 200 ms'
+              priority: WARNING

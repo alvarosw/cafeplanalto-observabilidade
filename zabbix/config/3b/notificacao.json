@@ -1,0 +1,23 @@
+{
+  "_comentario": "Notificacao por e-mail (etapa 3b). Credenciais NUNCA aqui: vem do .env (ZBX_SMTP_*, ALERTA_EMAIL_PARA). Sem essas variaveis o provisionador pula so esta parte. Macros do Zabbix nas mensagens.",
+  "midia": "Email Café Planalto",
+  "_tentativas_comentario": "maxattempts (1-100, inclui a 1a tentativa) x attempt_interval (0-1h): 11 x 30 s cobre ~5 min de DNS interno fora. Ver README (queda do DNS).",
+  "maxattempts": 11,
+  "attempt_interval": "30s",
+  "acao": "Notificar problemas Café Planalto",
+  "gravidade_minima": "AVERAGE",
+  "esc_period": "5m",
+  "usuario": "Admin",
+  "problema": {
+    "assunto": "[{TRIGGER.SEVERITY}] {HOST.NAME}: {TRIGGER.NAME}",
+    "corpo": "Problema detectado no laboratório Café Planalto.\n\nHorário: {EVENT.DATE} {EVENT.TIME}\nHost: {HOST.NAME}\nIP: {HOST.IP}\nProblema: {TRIGGER.NAME}\nSeveridade: {TRIGGER.SEVERITY}\nValor: {ITEM.NAME1} = {ITEM.VALUE1}\nEvento: {URL_PUBLICA}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}\n"
+  },
+  "escalonamento": {
+    "assunto": "[ESCALONAMENTO] {HOST.NAME}: {TRIGGER.NAME} (sem reconhecimento)",
+    "corpo": "Problema ainda ativo após {EVENT.AGE}, sem reconhecimento.\n\nHost: {HOST.NAME}\nIP: {HOST.IP}\nProblema: {TRIGGER.NAME}\nSeveridade: {TRIGGER.SEVERITY}\nDesde: {EVENT.DATE} {EVENT.TIME}\nEvento: {URL_PUBLICA}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}\n"
+  },
+  "recuperacao": {
+    "assunto": "[RESOLVIDO] {HOST.NAME}: {TRIGGER.NAME}",
+    "corpo": "Problema resolvido no laboratório Café Planalto.\n\nHorário da recuperação: {EVENT.RECOVERY.DATE} {EVENT.RECOVERY.TIME}\nHost: {HOST.NAME}\nIP: {HOST.IP}\nProblema: {TRIGGER.NAME}\nDuração: {EVENT.DURATION}\nEvento: {URL_PUBLICA}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}\n"
+  }
+}

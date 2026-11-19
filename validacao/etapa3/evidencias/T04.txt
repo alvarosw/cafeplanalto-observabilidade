@@ -1,0 +1,317 @@
+# Teste T04 - Z3: SNMP disponivel nos roteadores, LLD eth1..eth3, sem eth0
+# Inicio (date -Is): 2026-11-19T01:24:53-03:00
+
+$ host.get r-matriz,r-filial interfaces SNMP
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "hostid": "10826",
+   "host": "r-matriz",
+   "interfaces": [
+    {
+     "interfaceid": "85",
+     "type": "2",
+     "ip": "172.20.99.1",
+     "available": "1",
+     "error": "",
+     "details": {
+      "version": "3",
+      "bulk": "1",
+      "securityname": "{$SNMPV3_USER}",
+      "securitylevel": "2",
+      "authpassphrase": "{$SNMPV3_AUTH_PASS}",
+      "privpassphrase": "{$SNMPV3_PRIV_PASS}",
+      "authprotocol": "1",
+      "privprotocol": "1",
+      "contextname": "",
+      "max_repetitions": "10",
+      "retries": "5"
+     }
+    }
+   ]
+  },
+  {
+   "hostid": "10827",
+   "host": "r-filial",
+   "interfaces": [
+    {
+     "interfaceid": "86",
+     "type": "2",
+     "ip": "10.0.0.2",
+     "available": "1",
+     "error": "",
+     "details": {
+      "version": "3",
+      "bulk": "1",
+      "securityname": "{$SNMPV3_USER}",
+      "securitylevel": "2",
+      "authpassphrase": "{$SNMPV3_AUTH_PASS}",
+      "privpassphrase": "{$SNMPV3_PRIV_PASS}",
+      "authprotocol": "1",
+      "privprotocol": "1",
+      "contextname": "",
+      "max_repetitions": "10",
+      "retries": "5"
+     }
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ item.get itens cp.if.* (chaves e estado) r-matriz e r-filial
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "72919",
+   "name": "Interface eth1: estado operacional (1 = up)",
+   "key_": "cp.if.oper[eth1]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062285",
+   "lastvalue": "1"
+  },
+  {
+   "itemid": "72920",
+   "name": "Interface eth2: estado operacional (1 = up)",
+   "key_": "cp.if.oper[eth2]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062285",
+   "lastvalue": "1"
+  },
+  {
+   "itemid": "72921",
+   "name": "Interface eth3: estado operacional (1 = up)",
+   "key_": "cp.if.oper[eth3]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062285",
+   "lastvalue": "1"
+  },
+  {
+   "itemid": "72922",
+   "name": "Interface eth1: bits recebidos",
+   "key_": "cp.if.in[eth1]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "62960"
+  },
+  {
+   "itemid": "72923",
+   "name": "Interface eth2: bits recebidos",
+   "key_": "cp.if.in[eth2]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "165832"
+  },
+  {
+   "itemid": "72924",
+   "name": "Interface eth3: bits recebidos",
+   "key_": "cp.if.in[eth3]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "22488"
+  },
+  {
+   "itemid": "72925",
+   "name": "Interface eth1: bits enviados",
+   "key_": "cp.if.out[eth1]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "154504"
+  },
+  {
+   "itemid": "72926",
+   "name": "Interface eth2: bits enviados",
+   "key_": "cp.if.out[eth2]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "72560"
+  },
+  {
+   "itemid": "72927",
+   "name": "Interface eth3: bits enviados",
+   "key_": "cp.if.out[eth3]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "25024"
+  },
+  {
+   "itemid": "72928",
+   "name": "Interface eth1: erros de entrada",
+   "key_": "cp.if.err.in[eth1]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "72929",
+   "name": "Interface eth2: erros de entrada",
+   "key_": "cp.if.err.in[eth2]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "72930",
+   "name": "Interface eth3: erros de entrada",
+   "key_": "cp.if.err.in[eth3]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "72931",
+   "name": "Interface eth1: erros de saida",
+   "key_": "cp.if.err.out[eth1]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "72932",
+   "name": "Interface eth2: erros de saida",
+   "key_": "cp.if.err.out[eth2]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "72933",
+   "name": "Interface eth3: erros de saida",
+   "key_": "cp.if.err.out[eth3]",
+   "status": "0",
+   "flags": "4",
+   "state": "0",
+   "lastclock": "1795062280",
+   "lastvalue": "0"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:24:54-03:00
+
+$ item.get cp.if.* r-filial
+   "key_": "cp.if.oper[eth1]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "1"
+   "key_": "cp.if.oper[eth2]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "1"
+   "key_": "cp.if.in[eth1]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "170272"
+   "key_": "cp.if.in[eth2]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "61912"
+   "key_": "cp.if.out[eth1]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "62232"
+   "key_": "cp.if.out[eth2]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "170008"
+   "key_": "cp.if.err.in[eth1]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+   "key_": "cp.if.err.in[eth2]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+   "key_": "cp.if.err.out[eth1]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+   "key_": "cp.if.err.out[eth2]",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+[exit=0]
+
+$ item.get chaves com eth0 em r-matriz e r-filial (esperado vazio)
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+r-matriz eth0 itens: 0
+r-filial eth0 itens: 0
+[exit=0]
+
+$ item.get itens SNMP oper/if (name, lastvalue) r-matriz eth1
+   "name": "Interface eth1: estado operacional (1 = up)",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "1"
+   "name": "Interface eth1: bits recebidos",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "61768"
+   "name": "Interface eth1: bits enviados",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "167680"
+   "name": "Interface eth1: erros de entrada",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+   "name": "Interface eth1: erros de saida",
+   "status": "0",
+   "state": "0",
+   "lastvalue": "0"
+
+$ item.get oper eth1..eth3 r-filial (nome e lastvalue)
+   "key_": "cp.if.oper[eth1]",
+   "state": "0",
+   "lastvalue": "1"
+   "key_": "cp.if.oper[eth2]",
+   "state": "0",
+   "lastvalue": "1"
+[exit=0]
+
+$ screenshot Latest data r-matriz (hostid 10826)
+screenshot_ok /work/evidencias/T04-lld.png url=http://172.30.0.200:8080/zabbix.php?name=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&state=-1&filter_name=&filter_show_counter=0&filter_custom_time=0&action=latest.view
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:25:12-03:00
+
+$ screenshot final (Latest data, host r-matriz, filtro Name=Interface), refeito apos tentativas sem filtro efetivo acima
+$ docker run ... screenshot.js http://172.30.0.200:8080 /work/evidencias/T04-lld.png 'zabbix.php?action=latest.view&hostids%5B%5D=10826&name=Interface&filter_set=1' 6000
+# NOTA: r-filial tem apenas eth1 e eth2 na topologia (sem eth3); a LLD do r-filial lista exatamente esses dois.
+[exit=0] Fim (date -Is): 2026-11-19T01:26:03-03:00

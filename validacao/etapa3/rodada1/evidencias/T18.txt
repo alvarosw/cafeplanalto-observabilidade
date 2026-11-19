@@ -1,0 +1,37 @@
+# Teste T18 - Regra de coleta - SNMP e agentes saem pela rede de dados
+# Inicio (date -Is): 2026-11-19T00:42:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: ns-db e ns-dns nao tem tcpdump; a captura do agente foi feita no r-matriz (eth2), que e o caminho 172.20.99.10 -> 172.20.10.x.
+
+$ head -n 8 validacao/etapa3/tmp/t18-snmp.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+03:40:25.824926 IP 172.20.99.10.37240 > 10.0.0.2.161:  F=r U="" E= C="" GetRequest(14) 
+03:40:25.825133 IP 10.0.0.2.161 > 172.20.99.10.37240:  F= U="" E=_80_00_1f_88_80_6e_a1_55_31_3b_68_fe_6a_00_00_00_00 C="" Report(32)  .1.3.6.1.6.3.15.1.1.4.0=404
+03:40:25.825404 IP 172.20.99.10.37240 > 10.0.0.2.161:  F=apr U="zabbix" [!scoped PDU]7c_67_2f_8d_7a_0a_92_8c_9f_11_ee_ba_11_8b_bc_d3_ed_cc_ec_1d_e8_2c_87_b4_5d_37_df_8a_c1_40_98_fb_8c_3c_e7_e2_9a_9d_7f_ad_31_a3_09_da_a8_c4_19_1a_5e_13_99_30_52_e3_01_f0_67_fa_a9_32_7c_c1_f7_e4_6c_bb_3c_5b_4b_bd_c0_b2_66
+03:40:25.825700 IP 10.0.0.2.161 > 172.20.99.10.37240:  F=ap U="zabbix" [!scoped PDU]f7_b1_a5_6f_70_d3_bb_2b_77_09_9c_45_51_03_03_22_df_b6_cb_39_cd_6a_37_84_ff_19_03_b6_28_fd_11_c2_09_5f_47_20_88_5c_40_11_87_2f_8e_98_e6_18_7d_eb_3c_49_f5_59_3c_bb_fa_73_f1_e0_0b_ea_5c_9c_7b_db_c3_c7_9f_01_ce_6c_d8_ef_38_80_57
+03:40:26.838790 IP 172.20.99.10.58325 > 10.0.0.2.161:  F=r U="" E= C="" GetRequest(14) 
+03:40:26.839162 IP 10.0.0.2.161 > 172.20.99.10.58325:  F= U="" E=_80_00_1f_88_80_6e_a1_55_31_3b_68_fe_6a_00_00_00_00 C="" Report(32)  .1.3.6.1.6.3.15.1.1.4.0=405
+[exit=0]
+
+$ head -n 12 validacao/etapa3/tmp/t18-agente.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth2, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+03:41:13.829963 IP 172.20.99.10.46032 > 172.20.10.22.10050: Flags [S], seq 1601445916, win 56760, options [mss 9460,sackOK,TS val 3346314351 ecr 0,nop,wscale 7], length 0
+03:41:13.830033 IP 172.20.10.22.10050 > 172.20.99.10.46032: Flags [S.], seq 3851510779, ack 1601445917, win 56688, options [mss 9460,sackOK,TS val 465130639 ecr 3346314351,nop,wscale 7], length 0
+03:41:13.830102 IP 172.20.99.10.46032 > 172.20.10.22.10050: Flags [.], ack 1, win 444, options [nop,nop,TS val 3346314351 ecr 465130639], length 0
+03:41:13.830374 IP 172.20.99.10.55638 > 172.20.10.10.10050: Flags [S], seq 4122976751, win 56760, options [mss 9460,sackOK,TS val 3265262 ecr 0,nop,wscale 7], length 0
+03:41:13.830450 IP 172.20.10.10.10050 > 172.20.99.10.55638: Flags [S.], seq 2789257529, ack 4122976752, win 56688, options [mss 9460,sackOK,TS val 1142743295 ecr 3265262,nop,wscale 7], length 0
+03:41:13.830518 IP 172.20.99.10.55638 > 172.20.10.10.10050: Flags [.], ack 1, win 444, options [nop,nop,TS val 3265262 ecr 1142743295], length 0
+03:41:13.830830 IP 172.20.99.10.38828 > 172.20.10.20.10050: Flags [S], seq 1208194932, win 56760, options [mss 9460,sackOK,TS val 2970443313 ecr 0,nop,wscale 7], length 0
+03:41:13.830899 IP 172.20.10.20.10050 > 172.20.99.10.38828: Flags [S.], seq 2350096724, ack 1208194933, win 56688, options [mss 9460,sackOK,TS val 382522613 ecr 2970443313,nop,wscale 7], length 0
+8 packets captured
+60 packets received by filter
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-server ip -br addr show eth0
+eth0@if3267      UP             172.30.0.5/24 
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:47-03:00

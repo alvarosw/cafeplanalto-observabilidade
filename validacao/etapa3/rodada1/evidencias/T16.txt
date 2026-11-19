@@ -1,0 +1,80 @@
+# Teste T16 - Z8 - dashboard 'Cafe Planalto - Infraestrutura' com widgets
+# Inicio (date -Is): 2026-11-19T00:42:45-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ python3 -I validacao/etapa3/zapi.py dashboard.get '{"output":["dashboardid","name"],"selectPages":"extend"}' | head -60
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "dashboardid": "1",
+   "name": "Global view",
+   "pages": [
+    {
+     "dashboard_pageid": "14231",
+     "name": "",
+     "display_period": "0",
+     "widgets": [
+      {
+       "widgetid": "49683",
+       "type": "tophosts",
+       "name": "Top hosts by CPU utilization",
+       "x": "0",
+       "y": "0",
+       "width": "25",
+       "height": "4",
+       "view_mode": "0",
+       "fields": [
+        {
+         "type": "1",
+         "name": "columns.0.name",
+         "value": "Host name"
+        },
+        {
+         "type": "0",
+         "name": "columns.0.data",
+         "value": "2"
+        },
+        {
+         "type": "1",
+         "name": "columns.0.item",
+         "value": "System name"
+        },
+        {
+         "type": "1",
+         "name": "columns.1.name",
+         "value": "Utilization"
+        },
+        {
+         "type": "0",
+         "name": "columns.1.data",
+         "value": "1"
+        },
+        {
+         "type": "1",
+         "name": "columns.1.item",
+         "value": "CPU utilization"
+        },
+        {
+         "type": "1",
+         "name": "columns.1.base_color",
+         "value": "4CAF50"
+        },
+        {
+         "type": "0",
+         "name": "columns.1.display",
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py dashboard.get '{"output":["dashboardid","name"],"search":{"name":["Caf"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T16-dashboards-lista.png
+-rw-r--r-- 1 albus albus 65862 Nov 19 00:39 validacao/etapa3/evidencias/T16-dashboards-lista.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:46-03:00

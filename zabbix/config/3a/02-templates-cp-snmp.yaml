@@ -1,0 +1,97 @@
+# Template proprio "CP Interfaces SNMP" (SNMP generico com LLD de interfaces).
+# Escolha: o "Network Generic Device by SNMP" oficial coleta a 1 min e nao permite
+# ajustar intervalos sem clonar. Este template tem so o necessario: descoberta das
+# interfaces, estado operacional (10 s), trafego e erros (15 s) e trigger de link down.
+# Filtro de descoberta: macro {$CP.IF.NAME.NOT_MATCHES} exclui eth0 (gerencia) e lo.
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - name: CP Templates
+      uuid: 1a0fe26a50ff4eb0936111765926dc5d
+  templates:
+    - uuid: df278d9bb4d04610a33b1ac47d717691
+      template: CP Interfaces SNMP
+      name: CP Interfaces SNMP
+      description: Interfaces via SNMP (v2c ou v3) com descoberta automatica (LLD).
+      groups:
+        - name: CP Templates
+      macros:
+        - macro: '{$CP.IF.NAME.NOT_MATCHES}'
+          value: '^(lo|eth0)$'
+          description: Interfaces ignoradas na descoberta (lo e eth0 da gerencia fora de banda).
+        - macro: '{$CP.IF.ALERTA_LINK}'
+          value: '1'
+          description: 'Alerta de link down por interface (1 = alerta). Contexto = nome da interface, ex.: {$CP.IF.ALERTA_LINK:"eth1"}=0 no host desliga o alerta so dessa interface (a WAN e coberta por "Enlace WAN fora").'
+      discovery_rules:
+        - uuid: feb43513a5be4901b500cf7ea3eb2ecb
+          name: 'Descoberta de interfaces'
+          type: SNMP_AGENT
+          key: cp.if.discovery
+          delay: 1m
+          snmp_oid: 'discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18]'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#IFNAME}'
+                operator: NOT_MATCHES_REGEX
+                value: '{$CP.IF.NAME.NOT_MATCHES}'
+          item_prototypes:
+            - uuid: deb6920067144ee8a89d883642bebb31
+              name: 'Interface {#IFNAME}: estado operacional (1 = up)'
+              type: SNMP_AGENT
+              key: 'cp.if.oper[{#IFNAME}]'
+              delay: 10s
+              value_type: UNSIGNED
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+            - uuid: 52ae28a762d74b25963fcc421fd91d38
+              name: 'Interface {#IFNAME}: bits recebidos'
+              type: SNMP_AGENT
+              key: 'cp.if.in[{#IFNAME}]'
+              delay: 15s
+              value_type: UNSIGNED
+              units: bps
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+            - uuid: 67ab0b9b7efb4a59b398a37800b2df49
+              name: 'Interface {#IFNAME}: bits enviados'
+              type: SNMP_AGENT
+              key: 'cp.if.out[{#IFNAME}]'
+              delay: 15s
+              value_type: UNSIGNED
+              units: bps
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+            - uuid: 38cdb090d7c7467093e18f7985ddf770
+              name: 'Interface {#IFNAME}: erros de entrada'
+              type: SNMP_AGENT
+              key: 'cp.if.err.in[{#IFNAME}]'
+              delay: 15s
+              value_type: UNSIGNED
+              snmp_oid: '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+            - uuid: 572ec2976600485297f5b7bc83a16811
+              name: 'Interface {#IFNAME}: erros de saida'
+              type: SNMP_AGENT
+              key: 'cp.if.err.out[{#IFNAME}]'
+              delay: 15s
+              value_type: UNSIGNED
+              snmp_oid: '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+          trigger_prototypes:
+            - uuid: e28ae62b26bf4a6ea301403da6636ae4
+              name: 'Interface {#IFNAME}: link down'
+              expression: 'last(/CP Interfaces SNMP/cp.if.oper[{#IFNAME}])<>1 and {$CP.IF.ALERTA_LINK:"{#IFNAME}"}=1'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability

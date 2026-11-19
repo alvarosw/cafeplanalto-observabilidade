@@ -1,0 +1,249 @@
+{
+  "_comentario": "Dependencias entre triggers (suprimem problemas filhos quando a raiz esta ativa), feitas pela API. configuration.import nao define dependencia em trigger herdada de template nem em trigger de host de outro host. Triggers geradas por LLD nao aceitam dependencia; por isso o link down da eth1 WAN nao gera trigger LLD (macro {$CP.IF.ALERTA_LINK:\"eth1\"}=0 nos dois roteadores) e a WAN e coberta por 'Enlace WAN fora'.",
+  "dependencias": [
+    {
+      "filho": [
+        "r-filial",
+        "CP ICMP: host inacessivel por ICMP"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "r-filial",
+        "SNMP do roteador da filial sem resposta"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "r-filial",
+        "Latência alta no enlace WAN"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "r-filial",
+        "Perda de pacotes no enlace WAN"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "filial-local",
+        "CP filial: loja inacessivel a partir da filial"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "zabbix-server",
+        "Proxy da filial sem comunicação"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "cliente-carga",
+        "CP ICMP: host inacessivel por ICMP"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "sonda",
+        "CP ICMP: host inacessivel por ICMP"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "dns",
+        "Linux: Zabbix agent is not available"
+      ],
+      "pais": [
+        [
+          "dns",
+          "Host indisponível: agente Zabbix sem resposta"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "web",
+        "Linux: Zabbix agent is not available"
+      ],
+      "pais": [
+        [
+          "web",
+          "Host indisponível: agente Zabbix sem resposta"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "api",
+        "Linux: Zabbix agent is not available"
+      ],
+      "pais": [
+        [
+          "api",
+          "Host indisponível: agente Zabbix sem resposta"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "db",
+        "Linux: Zabbix agent is not available"
+      ],
+      "pais": [
+        [
+          "db",
+          "Host indisponível: agente Zabbix sem resposta"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "r-filial",
+        "CP ICMP: perda de pacotes acima de 20%"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "r-filial",
+        "CP ICMP: latencia acima de 200 ms"
+      ],
+      "pais": [
+        [
+          "r-matriz",
+          "Enlace WAN fora"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "cliente-carga",
+        "CP ICMP: perda de pacotes acima de 20%"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "cliente-carga",
+        "CP ICMP: latencia acima de 200 ms"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "sonda",
+        "CP ICMP: perda de pacotes acima de 20%"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    },
+    {
+      "filho": [
+        "sonda",
+        "CP ICMP: latencia acima de 200 ms"
+      ],
+      "pais": [
+        [
+          "r-filial",
+          "CP ICMP: host inacessivel por ICMP"
+        ],
+        [
+          "r-matriz",
+          "Filial inacessível com enlace WAN ativo (provável problema de roteamento)"
+        ]
+      ]
+    }
+  ]
+}

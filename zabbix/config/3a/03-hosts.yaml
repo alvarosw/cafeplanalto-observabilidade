@@ -1,0 +1,186 @@
+# Hosts da etapa 3a. Coleta direta pelo zabbix-server (172.20.99.10), exceto filial-local (proxy).
+# O vinculo do filial-local ao proxy-filial e feito pela API (vincular-proxy.json), nao pelo import.
+# Interfaces: 172.20.10.x (dados) ou 10.0.0.x/172.20.x (SNMP). Nunca a gerencia 172.30.x.
+zabbix_export:
+  version: '8.0'
+  hosts:
+    - host: dns
+      name: dns
+      description: DNS interno (CoreDNS). Agente no contêiner ns-dns (dono do netns; sobrevive ao stop do dns).
+      groups:
+        - name: CP Servidores
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.10.10
+          port: '10050'
+      templates:
+        - name: Linux by Zabbix agent
+    - host: web
+      name: web
+      description: Nginx da loja. Agente em sidecar com o netns do web (172.20.10.20).
+      groups:
+        - name: CP Servidores
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.10.20
+          port: '10050'
+      templates:
+        - name: Linux by Zabbix agent
+        - name: Nginx by Zabbix agent
+      macros:
+        - macro: '{$NGINX.STUB_STATUS.HOST}'
+          value: localhost
+        - macro: '{$NGINX.STUB_STATUS.PORT}'
+          value: '80'
+        - macro: '{$NGINX.STUB_STATUS.PATH}'
+          value: /nginx_status
+    - host: api
+      name: api
+      description: API FastAPI da loja. Agente em sidecar com o netns da api (172.20.10.21).
+      groups:
+        - name: CP Servidores
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.10.21
+          port: '10050'
+      templates:
+        - name: Linux by Zabbix agent
+        - name: CP Loja
+    - host: db
+      name: db
+      description: PostgreSQL da loja. Agente no contêiner ns-db (dono do netns; sobrevive ao stop do db).
+      groups:
+        - name: CP Servidores
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.10.22
+          port: '10050'
+      templates:
+        - name: Linux by Zabbix agent
+        - name: CP PostgreSQL by Zabbix agent 2
+      macros:
+        - macro: '{$PG.CONNSTRING.AGENT2}'
+          value: 'tcp://localhost:5432'
+        - macro: '{$PG.USER}'
+          value: zbx_monitor
+        - macro: '{$PG.PASSWORD}'
+          value: ZbxMonitor2026
+        - macro: '{$PG.DATABASE}'
+          value: loja
+    - host: r-matriz
+      name: r-matriz
+      description: Roteador da matriz. SNMPv3 (authPriv) na gerencia 172.20.99.1; ICMP.
+      groups:
+        - name: CP Roteadores
+      interfaces:
+        - type: SNMP
+          interface_ref: if1
+          ip: 172.20.99.1
+          port: '161'
+          details:
+            version: SNMPV3
+            securityname: '{$SNMPV3_USER}'
+            securitylevel: AUTHPRIV
+            authprotocol: SHA1
+            authpassphrase: '{$SNMPV3_AUTH_PASS}'
+            privprotocol: AES128
+            privpassphrase: '{$SNMPV3_PRIV_PASS}'
+      templates:
+        - name: CP ICMP Ping
+        - name: CP Interfaces SNMP
+      macros: &snmpv3_macros
+        - macro: '{$SNMPV3_USER}'
+          value: zabbix
+        - macro: '{$SNMPV3_AUTH_PASS}'
+          value: CafePlanaltoAuth2026
+        - macro: '{$SNMPV3_PRIV_PASS}'
+          value: CafePlanaltoPriv2026
+        # eth1 = WAN: o link down dela e coberto pela trigger "Enlace WAN fora" (r-matriz), sem
+        # duplicar o alerta LLD "Interface eth1: link down" nos dois roteadores.
+        - macro: '{$CP.IF.ALERTA_LINK:"eth1"}'
+          value: '0'
+    - host: r-filial
+      name: r-filial
+      description: Roteador da filial. SNMPv3 em 10.0.0.2 (pela WAN); ICMP.
+      groups:
+        - name: CP Roteadores
+      interfaces:
+        - type: SNMP
+          interface_ref: if1
+          ip: 10.0.0.2
+          port: '161'
+          details:
+            version: SNMPV3
+            securityname: '{$SNMPV3_USER}'
+            securitylevel: AUTHPRIV
+            authprotocol: SHA1
+            authpassphrase: '{$SNMPV3_AUTH_PASS}'
+            privprotocol: AES128
+            privpassphrase: '{$SNMPV3_PRIV_PASS}'
+      templates:
+        - name: CP ICMP Ping
+        - name: CP Interfaces SNMP
+      macros: *snmpv3_macros
+    - host: cliente-carga
+      name: cliente-carga
+      description: Cliente de carga da filial (so ICMP).
+      groups:
+        - name: CP Filial
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.20.20
+          port: '10050'
+      templates:
+        - name: CP ICMP Ping
+    - host: sonda
+      name: sonda
+      description: Sonda da filial (so ICMP).
+      groups:
+        - name: CP Filial
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.20.30
+          port: '10050'
+      templates:
+        - name: CP ICMP Ping
+    - host: filial-local
+      name: filial-local
+      description: Monitorado PELO PROXY da filial (bonus). Continua coletando durante queda da WAN.
+      groups:
+        - name: CP Filial
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.20.40
+          port: '10050'
+      items:
+        - name: 'ICMP: gateway da filial (172.20.20.1)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.1]'
+          delay: 10s
+          value_type: UNSIGNED
+        - name: 'ICMP: cliente-carga (172.20.20.20)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.20]'
+          delay: 10s
+          value_type: UNSIGNED
+        - name: 'ICMP: sonda (172.20.20.30)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.30]'
+          delay: 10s
+          value_type: UNSIGNED
+        - name: 'HTTP: loja vista da filial (172.20.10.20:80)'
+          type: SIMPLE
+          key: 'net.tcp.service[http,172.20.10.20,80]'
+          delay: 10s
+          value_type: UNSIGNED
+          triggers:
+            - name: 'CP filial: loja inacessivel a partir da filial'
+              expression: 'max(/filial-local/net.tcp.service[http,172.20.10.20,80],#3)=0'
+              priority: HIGH

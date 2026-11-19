@@ -1,0 +1,101 @@
+# Teste T03 - Z2: agente e templates de dns, web, api, db
+# Inicio (date -Is): 2026-11-19T01:24:37-03:00
+
+$ python3 -I validacao/etapa3/zapi.py host.get '{"output":["host","status"],"filter":{"host":["dns","web","api","db"]},"selectInterfaces":["type","ip","available","error","port"],"selectParentTemplates":["name"]}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "hostid": "10822",
+   "host": "dns",
+   "status": "0",
+   "parentTemplates": [
+    {
+     "name": "Linux by Zabbix agent"
+    }
+   ],
+   "interfaces": [
+    {
+     "type": "1",
+     "ip": "172.20.10.10",
+     "available": "1",
+     "error": "",
+     "port": "10050"
+    }
+   ]
+  },
+  {
+   "hostid": "10823",
+   "host": "web",
+   "status": "0",
+   "parentTemplates": [
+    {
+     "name": "Linux by Zabbix agent"
+    },
+    {
+     "name": "Nginx by Zabbix agent"
+    }
+   ],
+   "interfaces": [
+    {
+     "type": "1",
+     "ip": "172.20.10.20",
+     "available": "1",
+     "error": "",
+     "port": "10050"
+    }
+   ]
+  },
+  {
+   "hostid": "10824",
+   "host": "api",
+   "status": "0",
+   "parentTemplates": [
+    {
+     "name": "Linux by Zabbix agent"
+    },
+    {
+     "name": "CP Loja"
+    }
+   ],
+   "interfaces": [
+    {
+     "type": "1",
+     "ip": "172.20.10.21",
+     "available": "1",
+     "error": "",
+     "port": "10050"
+    }
+   ]
+  },
+  {
+   "hostid": "10825",
+   "host": "db",
+   "status": "0",
+   "parentTemplates": [
+    {
+     "name": "Linux by Zabbix agent"
+    },
+    {
+     "name": "CP PostgreSQL by Zabbix agent 2"
+    }
+   ],
+   "interfaces": [
+    {
+     "type": "1",
+     "ip": "172.20.10.22",
+     "available": "1",
+     "error": "",
+     "port": "10050"
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ screenshot hosts (zabbix.php?action=host.view)
+screenshot_ok /work/evidencias/T03-hosts.png url=http://172.30.0.200:8080/zabbix.php?name=&ip=&dns=&port=&status=-1&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&maintenance_status=1&filter_name=&filter_show_counter=0&filter_custom_time=0&action=host.view
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:24:44-03:00

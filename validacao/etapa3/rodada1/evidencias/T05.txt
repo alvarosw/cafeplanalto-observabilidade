@@ -1,0 +1,43 @@
+# Teste T05 - Bonus SNMPv3 - interface SNMP com version=3 e securitylevel authPriv
+# Inicio (date -Is): 2026-11-19T00:42:40-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: securitylevel 2 = authPriv; authprotocol 1 = SHA1; privprotocol 1 = AES128 (codigos da API).
+
+$ python3 -I validacao/etapa3/tmp/q1.py | grep -E 'HOST .* (r-matriz|r-filial) '
+HOST 10835 r-matriz st 0 proxy 0 ifs [('2', '172.20.99.1', '1', {'version': '3', 'bulk': '1', 'securityname': '{$SNMPV3_USER}', 'securitylevel': '2', 'authpassphrase': '{$SNMPV3_AUTH_PASS}', 'privpassphrase': '{$SNMPV3_PRIV_PASS}', 'authprotocol': '1', 'privprotocol': '1', 'contextname': '', 'max_repetitions': '10', 'retries': '5'})] tpl ['CP ICMP Ping', 'CP Interfaces SNMP']
+HOST 10836 r-filial st 0 proxy 0 ifs [('2', '10.0.0.2', '1', {'version': '3', 'bulk': '1', 'securityname': '{$SNMPV3_USER}', 'securitylevel': '2', 'authpassphrase': '{$SNMPV3_AUTH_PASS}', 'privpassphrase': '{$SNMPV3_PRIV_PASS}', 'authprotocol': '1', 'privprotocol': '1', 'contextname': '', 'max_repetitions': '10', 'retries': '5'})] tpl ['CP ICMP Ping', 'CP Interfaces SNMP']
+HOST 10826 r-matriz st 0 proxy 0 ifs [('2', '172.20.99.1', '1', {'version': '3', 'bulk': '1', 'securityname': '{$SNMPV3_USER}', 'securitylevel': '2', 'authpassphrase': '{$SNMPV3_AUTH_PASS}', 'privpassphrase': '{$SNMPV3_PRIV_PASS}', 'authprotocol': '1', 'privprotocol': '1', 'contextname': '', 'max_repetitions': '10', 'retries': '5'})] tpl ['CP ICMP Ping', 'CP Interfaces SNMP']
+HOST 10827 r-filial st 0 proxy 0 ifs [('2', '10.0.0.2', '1', {'version': '3', 'bulk': '1', 'securityname': '{$SNMPV3_USER}', 'securitylevel': '2', 'authpassphrase': '{$SNMPV3_AUTH_PASS}', 'privpassphrase': '{$SNMPV3_PRIV_PASS}', 'authprotocol': '1', 'privprotocol': '1', 'contextname': '', 'max_repetitions': '10', 'retries': '5'})] tpl ['CP ICMP Ping', 'CP Interfaces SNMP']
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py hostinterface.get '{"output":["interfaceid","type","ip"],"selectDetails":"extend","filter":{"type":"2"}}' | head -60
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "interfaceid": "94",
+   "type": "2",
+   "ip": "172.20.99.1"
+  },
+  {
+   "interfaceid": "85",
+   "type": "2",
+   "ip": "172.20.99.1"
+  },
+  {
+   "interfaceid": "86",
+   "type": "2",
+   "ip": "10.0.0.2"
+  },
+  {
+   "interfaceid": "95",
+   "type": "2",
+   "ip": "10.0.0.2"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:41-03:00

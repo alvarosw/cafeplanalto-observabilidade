@@ -1,0 +1,162 @@
+# Teste T01 - Idempotencia do provisionamento (contagens antes e depois de make zabbix-provision)
+# Inicio (date -Is): 2026-11-19T00:42:39-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: tmp/contagens.py consulta host, template, trigger, httptest, map, dashboard, action, mediatype via API.
+
+$ cat validacao/etapa3/tmp/t01-antes.json
+{
+ "hosts_total": 20,
+ "hosts_ativos": 19,
+ "hosts_duplicados_por_nome": {
+  "dns": [
+   "10831",
+   "10822"
+  ],
+  "web": [
+   "10832",
+   "10823"
+  ],
+  "api": [
+   "10833",
+   "10824"
+  ],
+  "db": [
+   "10834",
+   "10825"
+  ],
+  "r-matriz": [
+   "10835",
+   "10826"
+  ],
+  "r-filial": [
+   "10836",
+   "10827"
+  ],
+  "cliente-carga": [
+   "10837",
+   "10828"
+  ],
+  "sonda": [
+   "10838",
+   "10829"
+  ],
+  "filial-local": [
+   "10839",
+   "10830"
+  ]
+ },
+ "templates": 394,
+ "triggers": 4006,
+ "httptests": 1,
+ "maps": 1,
+ "dashboards": 3,
+ "actions": 5,
+ "mediatypes_ativos": 0,
+ "mediatypes_total": 40
+}
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t01-depois.json
+{
+ "hosts_total": 20,
+ "hosts_ativos": 19,
+ "hosts_duplicados_por_nome": {
+  "dns": [
+   "10831",
+   "10822"
+  ],
+  "web": [
+   "10832",
+   "10823"
+  ],
+  "api": [
+   "10833",
+   "10824"
+  ],
+  "db": [
+   "10834",
+   "10825"
+  ],
+  "r-matriz": [
+   "10835",
+   "10826"
+  ],
+  "r-filial": [
+   "10836",
+   "10827"
+  ],
+  "cliente-carga": [
+   "10837",
+   "10828"
+  ],
+  "sonda": [
+   "10838",
+   "10829"
+  ],
+  "filial-local": [
+   "10839",
+   "10830"
+  ]
+ },
+ "templates": 394,
+ "triggers": 4044,
+ "httptests": 1,
+ "maps": 1,
+ "dashboards": 3,
+ "actions": 5,
+ "mediatypes_ativos": 0,
+ "mediatypes_total": 40
+}
+[exit=0]
+
+$ diff validacao/etapa3/tmp/t01-antes.json validacao/etapa3/tmp/t01-depois.json; true
+43c43
+<  "triggers": 4006,
+---
+>  "triggers": 4044,
+[exit=0]
+
+$ tail -n 6 validacao/etapa3/tmp/t01-provision-2.log
+   importado config/3a/01-grupos.yaml
+   importado config/3a/02-templates-cp-icmp.yaml
+   importado config/3a/02-templates-cp-loja.yaml
+   importado config/3a/02-templates-cp-postgresql-agent2.yaml
+   importado config/3a/02-templates-cp-snmp.yaml
+make: *** [Makefile:57: zabbix-provision] Error 1
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py host.get '{"output":["hostid","host"],"filter":{"host":["dns","r-matriz","filial-local"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "hostid": "10831",
+   "host": "dns"
+  },
+  {
+   "hostid": "10835",
+   "host": "r-matriz"
+  },
+  {
+   "hostid": "10839",
+   "host": "filial-local"
+  },
+  {
+   "hostid": "10830",
+   "host": "filial-local"
+  },
+  {
+   "hostid": "10822",
+   "host": "dns"
+  },
+  {
+   "hostid": "10826",
+   "host": "r-matriz"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:39-03:00

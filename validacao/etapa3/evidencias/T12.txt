@@ -1,0 +1,49 @@
+# Teste T12 - Falha 4: PostgreSQL parado (docker stop db)
+# Inicio (date -Is): 2026-11-19T01:34:56-03:00
+
+$ host.get db (agente antes)
+     "available": "1",
+     "error": ""
+[exit=0]
+
+$ INJECAO: docker stop clab-cafeplanalto-db
+# T0 = 2026-11-19T01:34:57-03:00
+clab-cafeplanalto-db
+[exit=0]
+
+$ poll janela 90 s (padroes 'PostgreSQL: Service is down' e 'Loja fora')
+[t=0.5s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): []
+[t=0.5s] problemas NOVOS ativos: 0
+[t=4.8s] problemas NOVOS ativos: 1
+      eventid=18 suppressed=0 :: PostgreSQL: Service is down
+[t=4.8s] DETECTADO (primeiro problema nao suprimido que casa com o padrao): PostgreSQL: Service is down
+[t=6.9s] problemas NOVOS ativos: 2
+      eventid=18 suppressed=0 :: PostgreSQL: Service is down
+      eventid=19 suppressed=0 :: Loja fora: cenario web falhou
+[t=36.5s] problemas NOVOS ativos: 3
+      eventid=18 suppressed=0 :: PostgreSQL: Service is down
+      eventid=19 suppressed=0 :: Loja fora: cenario web falhou
+      eventid=20 suppressed=0 :: Loja lenta: tempo de resposta acima de 0,5 s
+[t=91.5s] LIMITE de 90s atingido
+RESUMO modo=janela detectado_s=4.8 novos_nao_suprimidos=3 novos_suprimidos=0 novos_total=3 fim_t=91.6s
+[exit=0]
+
+$ host.get db (agente durante a falha)
+     "available": "1",
+     "error": ""
+[exit=0]
+
+$ RESTAURACAO: docker start clab-cafeplanalto-db
+clab-cafeplanalto-db
+[exit=0]
+# T1 = 2026-11-19T01:36:29-03:00
+
+$ poll resolver 150 s
+[t=0.6s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['18', '19', '20']
+[t=0.6s] problemas NOVOS ativos: 0
+[t=2.7s] problemas NOVOS ativos: 1
+      eventid=21 suppressed=0 :: PostgreSQL: Service has been restarted (uptime < 10m)
+[t=34.1s] RESOLVIDO: nenhum problema com o padrao segue ativo
+RESUMO modo=resolver detectado_s=None novos_nao_suprimidos=1 novos_suprimidos=0 novos_total=1 fim_t=34.2s
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:37:03-03:00

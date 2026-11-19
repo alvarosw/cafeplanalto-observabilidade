@@ -7,3 +7,7 @@ clab-cafeplanalto/
 # Lixo de edicao e validacao
 *.bak
 validacao/**/tmp
+
+# Arquivos de ambiente locais (testes, credenciais). Só o modelo vai para o Git.
+.env.*
+!.env.example

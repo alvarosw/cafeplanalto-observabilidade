@@ -1,0 +1,125 @@
+# Teste T00 - Reprodutibilidade: make down e make up do zero, cronometrados, sem passos manuais
+# Inicio (date -Is): 2026-11-19T00:42:38-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: make up completo (saida integral em tmp/t00-make-up.log, 777 linhas, apagado na limpeza; trechos acima).
+
+# NOTA: make up falhou em zabbix-provision (passo 5, dependencias): 'trigger inexistente: r-matriz: Interface eth1: link down'. A trigger LLD ainda nao existia quando o passo rodou.
+
+# NOTA: make zabbix-provision (unica tentativa de continuidade): 'Host with the same name filial-local already exists'. Hosts duplicados na API (ver T01).
+
+# NOTA: esperado no enunciado: 17 nos; o lab tem 20 contêineres (topologia atual).
+
+$ cat validacao/etapa3/tmp/t00-tempos.txt
+INICIO_DOWN 2026-11-19T00:08:21-03:00 epoch=1795057701
+DOWN_RC=0 2026-11-19T00:08:24-03:00 epoch=1795057704
+INICIO_UP 2026-11-19T00:08:24-03:00 epoch=1795057704
+UP_RC=2 2026-11-19T00:16:38-03:00 epoch=1795058198
+FIM
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t00-prov-tempos.txt
+INICIO_PROV 2026-11-19T00:16:48-03:00 epoch=1795058208
+PROV_RC=2 2026-11-19T00:16:51-03:00
+FIM
+[exit=0]
+
+$ docker ps --filter name=clab-cafeplanalto- --format '{{.Names}} {{.Status}}' | sort
+clab-cafeplanalto-alertmanager Up 33 minutes
+clab-cafeplanalto-api Up 33 minutes
+clab-cafeplanalto-cliente-carga Up 33 minutes
+clab-cafeplanalto-db Up 14 minutes
+clab-cafeplanalto-dns Up 6 minutes
+clab-cafeplanalto-grafana Up 33 minutes
+clab-cafeplanalto-loki Up 33 minutes
+clab-cafeplanalto-ns-db Up 33 minutes
+clab-cafeplanalto-ns-dns Up 33 minutes
+clab-cafeplanalto-prometheus Up 33 minutes
+clab-cafeplanalto-r-filial Up 33 minutes
+clab-cafeplanalto-r-matriz Up 33 minutes
+clab-cafeplanalto-sonda Up 33 minutes
+clab-cafeplanalto-web Up 33 minutes
+clab-cafeplanalto-zabbix-db Up 33 minutes
+clab-cafeplanalto-zabbix-proxy Up 33 minutes
+clab-cafeplanalto-zabbix-server Up 33 minutes
+clab-cafeplanalto-zabbix-web Up 33 minutes (healthy)
+clab-cafeplanalto-zbx-agent-api Up 33 minutes
+clab-cafeplanalto-zbx-agent-web Up 33 minutes
+[exit=0]
+
+$ grep -n -E '^== |importado|ok\]|erro\]|tentativa|Error' validacao/etapa3/tmp/t00-make-up.log
+740:[erro] trigger inexistente: r-matriz: Interface eth1: link down
+741:[ok] API pronta; login como Admin
+742:== etapa 3a
+744:   importado config/3a/01-grupos.yaml
+745:   importado config/3a/02-templates-cp-icmp.yaml
+746:   importado config/3a/02-templates-cp-loja.yaml
+747:   importado config/3a/02-templates-cp-postgresql-agent2.yaml
+748:   importado config/3a/02-templates-cp-snmp.yaml
+749:   (tentativa 1 falhou por tempo esgotado; repetindo)
+750:   importado config/3a/03-hosts.yaml
+754:== etapa 3b
+755:   importado config/3b/01-hosts.yaml
+775:make[1]: *** [Makefile:57: zabbix-provision] Error 1
+777:make: *** [Makefile:37: up] Error 2
+[exit=0]
+
+$ tail -n 40 validacao/etapa3/tmp/t00-make-up.log
+docker run --rm --network clab-mgmt --env-file /home/albus/development/ifba/redes/.env -v /home/albus/development/ifba/redes/zabbix:/zabbix:ro python:3.12-alpine \
+  python3 -I /zabbix/provisionar.py --url http://172.30.0.200:8080 --modo provisionar --timeout 300
+[erro] trigger inexistente: r-matriz: Interface eth1: link down
+[ok] API pronta; login como Admin
+== etapa 3a
+   proxy proxy-filial: criado
+   importado config/3a/01-grupos.yaml
+   importado config/3a/02-templates-cp-icmp.yaml
+   importado config/3a/02-templates-cp-loja.yaml
+   importado config/3a/02-templates-cp-postgresql-agent2.yaml
+   importado config/3a/02-templates-cp-snmp.yaml
+   (tentativa 1 falhou por tempo esgotado; repetindo)
+   importado config/3a/03-hosts.yaml
+   host filial-local: monitorado pelo proxy proxy-filial
+   host filial-local: monitorado pelo proxy proxy-filial
+   host Zabbix server: desativado
+== etapa 3b
+   importado config/3b/01-hosts.yaml
+   -- cenario web, itens e triggers
+   cenario Loja (web): criado
+   item zabbix-server: zabbix[proxy,proxy-filial,lastaccess] (criado)
+   item api: net.tcp.service[http,,8000] (criado)
+   aguardando descoberta LLD: r-matriz cp.if.oper[eth1]
+   aguardando descoberta LLD: r-matriz cp.if.oper[eth1]
+   trigger r-matriz: Enlace WAN fora (criada)
+   trigger r-matriz: Filial inacessível com enlace WAN ativo (provável problema de roteamento) (criada)
+   trigger r-filial: SNMP do roteador da filial sem resposta (criada)
+   trigger zabbix-server: Proxy da filial sem comunicação (criada)
+   trigger web: Loja fora: cenario web falhou (criada)
+   trigger web: Loja lenta: tempo de resposta acima de 0,5 s (criada)
+   trigger web: Nginx: serviço parado (criada)
+   trigger api: API fora do ar: porta 8000 sem resposta (criada)
+   trigger dns: Host indisponível: agente Zabbix sem resposta (criada)
+   trigger web: Host indisponível: agente Zabbix sem resposta (criada)
+   trigger api: Host indisponível: agente Zabbix sem resposta (criada)
+   trigger db: Host indisponível: agente Zabbix sem resposta (criada)
+   -- dependencias
+make[1]: *** [Makefile:57: zabbix-provision] Error 1
+make[1]: Leaving directory '/home/albus/development/ifba/redes'
+make: *** [Makefile:37: up] Error 2
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t00-zabbix-provision.log
+docker run --rm --network clab-mgmt --env-file /home/albus/development/ifba/redes/.env -v /home/albus/development/ifba/redes/zabbix:/zabbix:ro python:3.12-alpine \
+  python3 -I /zabbix/provisionar.py --url http://172.30.0.200:8080 --modo provisionar --timeout 300
+[erro] configuration.import: Invalid params. Host with the same name "filial-local" already exists.
+[ok] API pronta; login como Admin
+== etapa 3a
+   proxy proxy-filial: existente
+   importado config/3a/01-grupos.yaml
+   importado config/3a/02-templates-cp-icmp.yaml
+   importado config/3a/02-templates-cp-loja.yaml
+   importado config/3a/02-templates-cp-postgresql-agent2.yaml
+   importado config/3a/02-templates-cp-snmp.yaml
+make: *** [Makefile:57: zabbix-provision] Error 1
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:39-03:00

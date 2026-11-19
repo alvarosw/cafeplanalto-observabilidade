@@ -1,0 +1,35 @@
+# Teste T15 - Z7: map.get (elementos, links com rotulos de trafego e linktriggers)
+# Inicio (date -Is): 2026-11-19T01:41:55-03:00
+
+$ python3 -I validacao/etapa3/zapi.py map.get '{"output":["sysmapid","name"],"sysmapids":["2"],"selectSelements":"extend","selectLinks":"extend","selectLinkTriggers":"extend"}'  (resumo)
+mapa Café Planalto - Topologia (sysmapid 2)
+elementos: 0 (selements nao pedidos nesta chamada; ver T15 abaixo)
+elementos por tipo: {'host': 10, 'imagem': 6} total 16
+links: 15 | links com rotulo de trafego (In/Out): 5
+linktriggers em todos os links: 0
+[exit=0]
+
+$ python3 ... map.get linktriggers por link (detalhe)
+link 16 linktriggers [] label 'eth2 In {?last(/r-matriz/cp.if.in[eth2])}\r\neth2 Out {?las
+link 17 linktriggers [] label 'eth3 In {?last(/r-matriz/cp.if.in[eth3])}\r\neth3 Out {?las
+link 18 linktriggers [] label 'WAN In {?last(/r-matriz/cp.if.in[eth1])}\r\nWAN Out {?last(
+link 19 linktriggers [] label 'WAN In {?last(/r-matriz/cp.if.in[eth1])}\r\nWAN Out {?last(
+link 20 linktriggers [] label 'eth2 In {?last(/r-filial/cp.if.in[eth2])}\r\neth2 Out {?las
+link 21 linktriggers [] label ''
+link 22 linktriggers [] label ''
+link 23 linktriggers [] label ''
+link 24 linktriggers [] label ''
+link 25 linktriggers [] label ''
+link 26 linktriggers [] label ''
+link 27 linktriggers [] label ''
+link 28 linktriggers [] label ''
+link 29 linktriggers [] label ''
+link 30 linktriggers [] label ''
+[exit=0]
+
+# Referencia (zabbix/config/3b/mapa-topologia.yaml, links 1-3 e 3-2 com linktriggers 'Enlace WAN fora', cor FF0000):
+3:# Elementos de host mudam de cor com o problema do host; links WAN ficam vermelhos com "Enlace WAN fora".
+422:                description: 'Enlace WAN fora'
+432:                description: 'Enlace WAN fora'
+# Observacao do screenshot T09-mapa-falha.png: link WAN verde durante a falha (r-matriz em vermelho).
+# Fim (date -Is): 2026-11-19T01:41:55-03:00

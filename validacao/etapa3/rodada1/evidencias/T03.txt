@@ -1,0 +1,23 @@
+# Teste T03 - Z2 - hosts dns, web, api, db com agente disponivel e templates vinculados
+# Inicio (date -Is): 2026-11-19T00:42:39-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Ha duplicidade: cada host aparece duplicado (IDs 10822-10829 e 10830-10839). Ver T01.
+
+$ python3 -I validacao/etapa3/tmp/q1.py | grep -E '^VERSAO|dns|web|api|db ' 
+VERSAO 8.0.0
+HOST 10831 dns st 0 proxy 0 ifs [('1', '172.20.10.10', '1', '')] tpl ['Linux by Zabbix agent']
+HOST 10832 web st 0 proxy 0 ifs [('1', '172.20.10.20', '1', '')] tpl ['Linux by Zabbix agent', 'Nginx by Zabbix agent']
+HOST 10833 api st 0 proxy 0 ifs [('1', '172.20.10.21', '1', '')] tpl ['CP Loja', 'Linux by Zabbix agent']
+HOST 10834 db st 0 proxy 0 ifs [('1', '172.20.10.22', '1', '')] tpl ['CP PostgreSQL by Zabbix agent 2', 'Linux by Zabbix agent']
+HOST 10822 dns st 0 proxy 0 ifs [('1', '172.20.10.10', '1', '')] tpl ['Linux by Zabbix agent']
+HOST 10823 web st 0 proxy 0 ifs [('1', '172.20.10.20', '1', '')] tpl ['Linux by Zabbix agent', 'Nginx by Zabbix agent']
+HOST 10824 api st 0 proxy 0 ifs [('1', '172.20.10.21', '1', '')] tpl ['CP Loja', 'Linux by Zabbix agent']
+HOST 10825 db st 0 proxy 0 ifs [('1', '172.20.10.22', '1', '')] tpl ['CP PostgreSQL by Zabbix agent 2', 'Linux by Zabbix agent']
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T03-hosts.png
+-rw-r--r-- 1 albus albus 199230 Nov 19 00:39 validacao/etapa3/evidencias/T03-hosts.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:40-03:00

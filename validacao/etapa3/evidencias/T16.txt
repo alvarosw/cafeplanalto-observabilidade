@@ -1,0 +1,20 @@
+# Teste T16 - Z8: dashboard 'Café Planalto - Infraestrutura' com widgets
+# Inicio (date -Is): 2026-11-19T01:42:04-03:00
+
+$ python3 -I validacao/etapa3/zapi.py dashboard.get '{"output":["dashboardid","name"],"selectPages":["name","widgets"]}'  (resumo do dashboard Café Planalto)
+dashboardid 439 name Café Planalto - Infraestrutura paginas 1
+pagina Visão geral widgets 9
+  widget problems nome Problemas ativos
+  widget map nome Topologia
+  widget problemsbysv nome Problemas por severidade
+  widget hostavail nome Disponibilidade dos hosts
+  widget svggraph nome Latência do enlace WAN (ICMP até r-filial)
+  widget svggraph nome Perda de pacotes do enlace WAN
+  widget svggraph nome Tráfego da eth1 do r-matriz (WAN)
+  widget svggraph nome Loja: tempo de resposta do cenário web
+  widget svggraph nome CPU dos hosts
+[exit=0]
+
+$ screenshot dashboard (zabbix.php?action=dashboard.view&dashboardid=439)
+screenshot_ok /work/evidencias/T16-dashboard.png url=http://172.30.0.200:8080/zabbix.php?action=dashboard.view&dashboardid=439&from=now-1h&to=now
+# Fim (date -Is): 2026-11-19T01:42:16-03:00

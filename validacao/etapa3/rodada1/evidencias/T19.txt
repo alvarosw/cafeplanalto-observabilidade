@@ -1,0 +1,57 @@
+# Teste T19 - Versionamento - zabbix/config, export, .env.example e .gitignore
+# Inicio (date -Is): 2026-11-19T00:42:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ ls -la zabbix/config/3a zabbix/config/3b zabbix/export
+zabbix/config/3a:
+total 144
+drwxrwxr-x 2 albus albus  4096 Nov 18 23:02 .
+drwxrwxr-x 4 albus albus  4096 Nov 18 23:10 ..
+-rw-rw-r-- 1 albus albus   408 Nov 18 22:47 01-grupos.yaml
+-rw-rw-r-- 1 albus albus  2024 Nov 18 22:48 02-templates-cp-icmp.yaml
+-rw-rw-r-- 1 albus albus  1181 Nov 18 22:48 02-templates-cp-loja.yaml
+-rw-rw-r-- 1 albus albus 99600 Nov 18 23:02 02-templates-cp-postgresql-agent2.yaml
+-rw-rw-r-- 1 albus albus  3888 Nov 18 22:48 02-templates-cp-snmp.yaml
+-rw-rw-r-- 1 albus albus  5761 Nov 18 22:50 03-hosts.yaml
+-rw-rw-r-- 1 albus albus    18 Nov 18 22:47 desativar-hosts.json
+-rw-rw-r-- 1 albus albus    51 Nov 18 22:47 proxies.json
+-rw-rw-r-- 1 albus albus    56 Nov 18 22:50 vincular-proxy.json
+
+zabbix/config/3b:
+total 76
+drwxrwxr-x 2 albus albus  4096 Nov 18 23:45 .
+drwxrwxr-x 4 albus albus  4096 Nov 18 23:10 ..
+-rw-rw-r-- 1 albus albus   706 Nov 18 23:10 01-hosts.yaml
+-rw-rw-r-- 1 albus albus  3103 Nov 18 23:13 dashboard.json
+-rw-rw-r-- 1 albus albus  4953 Nov 18 23:28 dependencias.json
+-rw-rw-r-- 1 albus albus  3535 Nov 18 23:45 extras.json
+-rw-rw-r-- 1 albus albus 44148 Nov 18 23:15 mapa-topologia.yaml
+-rw-rw-r-- 1 albus albus  1563 Nov 18 23:11 notificacao.json
+
+zabbix/export:
+total 164
+drwxrwxr-x 2 albus albus   4096 Nov 18 22:54 .
+drwxrwxr-x 4 albus albus   4096 Nov 19 00:04 ..
+-rw-r--r-- 1 albus albus 157030 Nov 18 23:55 cafeplanalto.yaml
+[exit=0]
+
+$ grep -c 'Café Planalto - Topologia' zabbix/export/cafeplanalto.yaml; grep -c 'CP Loja' zabbix/export/cafeplanalto.yaml
+2
+4
+[exit=0]
+
+$ grep -E '^ZBX_SMTP_|^ALERTA_EMAIL_PARA' .env.example | cut -d= -f1
+ZBX_SMTP_SERVER
+ZBX_SMTP_PORT
+ZBX_SMTP_SECURITY
+ZBX_SMTP_USER
+ZBX_SMTP_PASSWORD
+ZBX_SMTP_FROM
+ALERTA_EMAIL_PARA
+[exit=0]
+
+$ git check-ignore -v .env
+.gitignore:5:.env	.env
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:47-03:00

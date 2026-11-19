@@ -1,0 +1,62 @@
+# Teste T19 - Versionamento: zabbix/, export, .env.example e git check-ignore .env
+# Inicio (date -Is): 2026-11-19T01:43:41-03:00
+
+$ find zabbix -type f -not -path '*/__pycache__/*' | sort
+zabbix/config/3a/01-grupos.yaml
+zabbix/config/3a/02-templates-cp-icmp.yaml
+zabbix/config/3a/02-templates-cp-loja.yaml
+zabbix/config/3a/02-templates-cp-postgresql-agent2.yaml
+zabbix/config/3a/02-templates-cp-snmp.yaml
+zabbix/config/3a/03-hosts.yaml
+zabbix/config/3a/desativar-hosts.json
+zabbix/config/3a/proxies.json
+zabbix/config/3a/vincular-proxy.json
+zabbix/config/3b/01-hosts.yaml
+zabbix/config/3b/dashboard.json
+zabbix/config/3b/dependencias.json
+zabbix/config/3b/extras.json
+zabbix/config/3b/mapa-topologia.yaml
+zabbix/config/3b/notificacao.json
+zabbix/export/cafeplanalto.yaml
+zabbix/provisionar.py
+[exit=0]
+
+$ git status --short zabbix images/zabbix-* .env.example .gitignore
+ M .env.example
+ M .gitignore
+?? images/zabbix-agent/
+?? images/zabbix-db/
+?? images/zabbix-proxy/
+?? images/zabbix-server/
+?? images/zabbix-web/
+?? zabbix/
+[exit=0]
+
+$ git ls-files zabbix | wc -l  (arquivos rastreados pelo git)
+0
+[exit=0]
+
+$ .env.example (somente nomes de variaveis SMTP; valores vazios no modelo)
+ZBX_SMTP_SERVER=<modelo>
+ZBX_SMTP_PORT=<modelo>
+ZBX_SMTP_SECURITY=<modelo>
+ZBX_SMTP_USER=<modelo>
+ZBX_SMTP_PASSWORD=<modelo>
+ZBX_SMTP_FROM=<modelo>
+ALERTA_EMAIL_PARA=<modelo>
+ZBX_URL_PUBLICA=<modelo>
+[exit=0]
+
+$ git check-ignore -v .env
+.gitignore:5:.env	.env
+[exit=0]
+
+$ test -f .env && echo presente (conteudo nao lido)
+presente (conteudo nao lido)
+[exit=0]
+
+$ export: templates/hosts/mapa presentes (sem reexportar; contagem de nomes)
+67
+2
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:43:41-03:00

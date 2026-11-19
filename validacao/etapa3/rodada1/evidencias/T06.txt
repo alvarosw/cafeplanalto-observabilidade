@@ -1,0 +1,51 @@
+# Teste T06 - Z4 - ICMP: icmpping, icmppingloss, icmppingsec com dados e intervalo de 10 s
+# Inicio (date -Is): 2026-11-19T00:42:41-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ python3 -I validacao/etapa3/tmp/q2.py | grep -E '^ITENS|icmp' | head -60
+ITENS r-matriz 36
+   icmpping | 10s | 1 | 00:42:35 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:34 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:35 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:34 | st 0 state 0
+   icmppingsec | 10s | 0.000111 | 00:42:35 | st 0 state 0
+   icmppingsec | 10s | 0.00012966666666666666 | 00:42:34 | st 0 state 0
+ITENS r-filial 26
+   icmpping | 10s | 1 | 00:42:36 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:35 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:36 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:35 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:36 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:35 | st 0 state 0
+ITENS cliente-carga 6
+   icmpping | 10s | 1 | 00:42:37 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:36 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:37 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:36 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:37 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:36 | st 0 state 0
+ITENS sonda 6
+   icmpping | 10s | 1 | 00:42:38 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:37 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:38 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:37 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:38 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:37 | st 0 state 0
+ITENS filial-local 8
+   icmpping[172.20.20.1] | 10s | 1 | 00:42:30 | st 0 state 0
+   icmpping[172.20.20.1] | 10s | 1 | 00:42:30 | st 0 state 0
+   icmpping[172.20.20.20] | 10s | 1 | 00:42:30 | st 0 state 0
+   icmpping[172.20.20.20] | 10s | 1 | 00:42:30 | st 0 state 0
+   icmpping[172.20.20.30] | 10s | 1 | 00:42:30 | st 0 state 0
+   icmpping[172.20.20.30] | 10s | 1 | 00:42:30 | st 0 state 0
+ITENS web 40
+ITENS api 39
+ITENS db 330
+ITENS dns 36
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T06-icmp-wan.png
+-rw-r--r-- 1 albus albus 35119 Nov 19 00:39 validacao/etapa3/evidencias/T06-icmp-wan.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:42-03:00

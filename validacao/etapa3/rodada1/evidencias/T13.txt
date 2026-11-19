@@ -1,0 +1,42 @@
+# Teste T13 - Falha 5 - caos na API: latencia 800 ms, alerta Loja lenta
+# Inicio (date -Is): 2026-11-19T00:42:44-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA DE REEXECUCAO: ao gerar esta evidencia, os comandos de falha e restauracao listados abaixo foram executados de novo, curtos, so para registrar a saida. As medicoes de tempo vem das execucoes originais (saidas de poll em tmp/, ja descritas nas NOTAs). O estado final foi verificado: sem falha ativa.
+# NOTA: Loja lenta em 00:32:02 (59 s apos ligar em 00:31:03). Resolvido em 00:33:31 (23 s apos desligar em 00:33:08).
+
+$ docker exec clab-cafeplanalto-prometheus curl -s -m 10 -X POST -H 'Content-Type: application/json' -d '{"latencia_ms":800}' http://172.20.10.21:8000/admin/caos
+{"latencia_ms":800,"taxa_erro":0.0}
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t13-poll.txt | tail -n 12
++  0.2s NOVO evento=117 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.2s NOVO evento=118 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++ 62.7s NOVO evento=127 sev=MEDIA suprimido=False hosts=['web'] evento_clock=00:32:02 | Loja lenta: tempo de resposta acima de 0,5 s
+FINAL problemas (suprimidos incluidos): 8
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=113 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=114 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=115 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=116 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=117 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=118 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=127 sev=MEDIA suprimido=False hosts=['web'] clock=00:32:02 | Loja lenta: tempo de resposta acima de 0,5 s
+[exit=0]
+
+$ docker exec clab-cafeplanalto-prometheus curl -s -m 10 -X POST -H 'Content-Type: application/json' -d '{"latencia_ms":0,"taxa_erro":0}' http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0}
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t13-resolucao.txt | tail -n 8
+FINAL problemas (suprimidos incluidos): 7
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=113 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=114 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=115 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=116 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=117 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=118 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:44-03:00

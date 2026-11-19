@@ -1,0 +1,28 @@
+# Teste T20 - Regressao - make test-rede 7/7, loja 200 na filial, memoria
+# Inicio (date -Is): 2026-11-19T00:42:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ make test-rede 2>&1 | tail -n 12
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+[exit=0]
+
+$ docker exec clab-cafeplanalto-cliente-carga curl -s -m 10 -o /dev/null -w 'loja http %{http_code}\n' http://loja.cafeplanalto.lab/
+loja http 200
+[exit=0]
+
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           11854        3589        1550         160        7191        8264
+Swap:          11809           0       11809
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:48-03:00

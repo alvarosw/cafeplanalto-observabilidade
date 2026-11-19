@@ -1,0 +1,31 @@
+# Teste T11 - Falha 3: latencia/perda na eth1 do r-filial (netem 300 ms, 5 %)
+# Inicio (date -Is): 2026-11-19T01:32:56-03:00
+
+$ docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1  (antes)
+qdisc noqueue 0: root refcnt 2 
+[exit=0]
+
+$ INJECAO: docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%
+# T0 = 2026-11-19T01:32:56-03:00
+[exit=0]
+
+$ poll janela 90 s (padrao 'CP ICMP: latencia acima de 200 ms' do r-filial)
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): []
+[t=0.4s] problemas NOVOS ativos: 0
+[t=92.0s] LIMITE de 90s atingido
+RESUMO modo=janela detectado_s=None novos_nao_suprimidos=0 novos_suprimidos=0 novos_total=0 fim_t=92.0s
+[exit=0]
+
+$ history.get icmppingsec r-filial (itemid 72589) durante a injecao
+amostras 8
+valores (s): [0.301, 0.301, 0.3, 0.3, 0.3, 0.3, 0.3, 0.301]
+media_s 0.3 min 0.3 max 0.301
+[exit=0]
+
+$ REMOCAO: docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root
+[exit=0]
+# T1 = 2026-11-19T01:34:28-03:00
+$ docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1  (depois)
+qdisc noqueue 0: root refcnt 2 
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:34:28-03:00

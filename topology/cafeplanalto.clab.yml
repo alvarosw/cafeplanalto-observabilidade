@@ -10,7 +10,15 @@
 #
 # Etapa 2: api, db, web e cliente-carga usam imagens da loja (images/api, images/db,
 # images/web, images/cliente-carga). Credenciais de LABORATORIO no env: do no (ver README,
-# secao Loja). Os blocos exec: de rede nao mudaram. Hosts das etapas futuras ainda sao placeholder.
+# secao Loja). Os blocos exec: de rede nao mudaram.
+#
+# Etapa 3a (Zabbix 8.0 LTS): zabbix-server/web/db/proxy com imagens em images/zabbix-*.
+# Agentes Zabbix Agent 2 (images/zabbix-agent): ns-dns e ns-db (donos do netns, mesmo IP e
+# rotas dos servicos) e os sidecars zbx-agent-web e zbx-agent-api (network-mode: container:*).
+# Imagens oficiais rodam como usuario zabbix: o entrypoint de images/zabbix-* espera o exec:
+# configurar o IP (CP_ESPERA_IP) e sobe o servico com su-exec. O exec: roda como root.
+# Agentes: ZBX_ENABLEPERSISTENTBUFFER=1 e obrigatorio na imagem oficial 8.0 (sem ele o agente sai ao iniciar).
+# Provisionamento do Zabbix: `make zabbix-provision` (automatico no `make up`), ver zabbix/.
 name: cafeplanalto
 
 mgmt:
@@ -66,12 +74,17 @@ topology:
     # ============================================================
     ns-dns:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/zabbix-agent:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: netns-owner
         servico: dns
         lan: servicos
+      env:
+        ZBX_HOSTNAME: "dns"
+        ZBX_ENABLEPERSISTENTBUFFER: "1"
+        CP_ESPERA_IP: "172.20.10.10"
+        ZBX_SERVER_HOST: "172.20.99.10"
       exec:
         - *limpa_hosts
         - ip addr add 172.20.10.10/24 dev eth1
@@ -98,12 +111,17 @@ topology:
     # ============================================================
     ns-db:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/zabbix-agent:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: netns-owner
         servico: db
         lan: servicos
+      env:
+        ZBX_HOSTNAME: "db"
+        ZBX_ENABLEPERSISTENTBUFFER: "1"
+        CP_ESPERA_IP: "172.20.10.22"
+        ZBX_SERVER_HOST: "172.20.99.10"
       exec:
         - *limpa_hosts
         - ip addr add 172.20.10.22/24 dev eth1
@@ -149,6 +167,25 @@ topology:
         - *resolv_ns
         - *resolv_busca
 
+    # Sidecar: mesmo netns do web (172.20.10.20); o agente alcanca o nginx por localhost
+    zbx-agent-web:
+      kind: linux
+      image: cafeplanalto/zabbix-agent:latest
+      network-mode: container:web
+      labels:
+        papel: agente
+        servico: web
+        lan: servicos
+      env:
+        ZBX_HOSTNAME: "web"
+        ZBX_ENABLEPERSISTENTBUFFER: "1"
+        CP_ESPERA_IP: "172.20.10.20"
+        ZBX_SERVER_HOST: "172.20.99.10"
+      exec:
+        - *limpa_hosts
+        - *resolv_ns
+        - *resolv_busca
+
     api:
       kind: linux
       image: cafeplanalto/api:latest
@@ -173,16 +210,55 @@ topology:
         - *resolv_ns
         - *resolv_busca
 
+    # Sidecar: mesmo netns da api (172.20.10.21); checa o DNS (net.dns) e a API por localhost
+    zbx-agent-api:
+      kind: linux
+      image: cafeplanalto/zabbix-agent:latest
+      network-mode: container:api
+      labels:
+        papel: agente
+        servico: api
+        lan: servicos
+      env:
+        ZBX_HOSTNAME: "api"
+        ZBX_ENABLEPERSISTENTBUFFER: "1"
+        CP_ESPERA_IP: "172.20.10.21"
+        ZBX_SERVER_HOST: "172.20.99.10"
+      exec:
+        - *limpa_hosts
+        - *resolv_ns
+        - *resolv_busca
+
     # ============================================================
     # LAN GERENCIA 172.20.99.0/24 (gateway 172.20.99.1)
     # ============================================================
     zabbix-server:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/zabbix-server:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: monitoramento
         lan: gerencia
+      env:
+        CP_ESPERA_IP: "172.20.99.10"
+        # Inicializacao do esquema (entrypoint oficial) e configuracao de execucao (ZBX_DB_*)
+        DB_SERVER_HOST: "172.20.99.12"
+        DB_SERVER_PORT: "5432"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "zabbix"
+        POSTGRES_DB: "zabbix"
+        ZBX_DB_HOST: "172.20.99.12"
+        ZBX_DB_NAME: "zabbix"
+        ZBX_DB_USER: "zabbix"
+        ZBX_DB_PASSWORD: "zabbix"
+        # Caches modestos (RAM do host)
+        ZBX_CACHESIZE: "16M"
+        ZBX_HISTORYCACHESIZE: "16M"
+        ZBX_TRENDCACHESIZE: "4M"
+        ZBX_VALUECACHESIZE: "8M"
+        ZBX_STARTPOLLERS: "10"
+        ZBX_STARTPINGERS: "2"
+        ZBX_STARTTRAPPERS: "5"
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.10/24 dev eth1
@@ -193,11 +269,29 @@ topology:
 
     zabbix-web:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/zabbix-web:latest
       cap-add: [NET_ADMIN]
+      # Gerencia fixa: o provisionador (make zabbix-provision) chama a API por 172.30.0.200
+      mgmt-ipv4: 172.30.0.200
+      # UI no host: http://localhost:8081 (Admin / zabbix)
+      ports:
+        - "8081:8080"
       labels:
         papel: monitoramento
         lan: gerencia
+      env:
+        CP_ESPERA_IP: "172.20.99.11"
+        DB_SERVER_HOST: "172.20.99.12"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "zabbix"
+        POSTGRES_DB: "zabbix"
+        ZBX_SERVER_HOST: "172.20.99.10"
+        ZBX_SERVER_NAME: "Cafe Planalto (laboratorio)"
+        PHP_TZ: "America/Sao_Paulo"
+        # Import grande (configuration.import) passa do limite padrao (300 s no PHP; o nginx
+        # do frontend acompanha o mesmo valor). Ver README, secao Zabbix.
+        ZBX_MAXEXECUTIONTIME: "900"
+        ZBX_MEMORYLIMIT: "512M"
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.11/24 dev eth1
@@ -208,11 +302,18 @@ topology:
 
     zabbix-db:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/zabbix-db:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: monitoramento
         lan: gerencia
+      env:
+        CP_ESPERA_IP: "172.20.99.12"
+        POSTGRES_USER: "zabbix"
+        POSTGRES_PASSWORD: "zabbix"
+        POSTGRES_DB: "zabbix"
+        POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
+        POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
       exec:
         - *limpa_hosts
         - ip addr add 172.20.99.12/24 dev eth1
@@ -284,6 +385,34 @@ topology:
     # ============================================================
     # LAN FILIAL 172.20.20.0/24 (gateway 172.20.20.1)
     # ============================================================
+    # Proxy ativo (bonus): coleta local durante queda da WAN e envia ao server depois
+    zabbix-proxy:
+      kind: linux
+      image: cafeplanalto/zabbix-proxy:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: filial
+      env:
+        CP_ESPERA_IP: "172.20.20.40"
+        ZBX_HOSTNAME: "proxy-filial"
+        ZBX_SERVER_HOST: "172.20.99.10"
+        ZBX_DB_NAME: "/var/lib/zabbix/db_data/zabbix_proxy.db"
+        ZBX_PROXYMODE: "0"
+        ZBX_PROXYOFFLINEBUFFER: "2"
+        ZBX_PROXYLOCALBUFFER: "0"
+        ZBX_PROXYCONFIGFREQUENCY: "10"
+        ZBX_DATASENDERFREQUENCY: "5"
+        ZBX_CACHESIZE: "8M"
+        ZBX_HISTORYCACHESIZE: "8M"
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.20.40/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.20.1
+        - ip route add 10.0.0.0/30 via 172.20.20.1
+        - *resolv_ns
+        - *resolv_busca
+
     cliente-carga:
       kind: linux
       image: cafeplanalto/cliente-carga:latest
@@ -329,7 +458,7 @@ topology:
       kind: bridge
 
   # Ordem importa: ethN dos roteadores segue a ordem dos links.
-  # Nomes e1..e16 das bridges sao unicos no lab (veth no host).
+  # Nomes e1..e17 das bridges sao unicos no lab (veth no host).
   # dns e db nao aparecem em links: a rede pertence a ns-dns e ns-db.
   links:
     # WAN ponto a ponto 10.0.0.0/30
@@ -356,5 +485,6 @@ topology:
     - endpoints: ["loki:eth1", "sw-gerencia:e14"]
 
     # LAN Filial
+    - endpoints: ["zabbix-proxy:eth1", "sw-filial:e17"]
     - endpoints: ["cliente-carga:eth1", "sw-filial:e15"]
     - endpoints: ["sonda:eth1", "sw-filial:e16"]

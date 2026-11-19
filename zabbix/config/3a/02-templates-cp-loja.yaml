@@ -1,0 +1,29 @@
+# Template proprio "CP Loja": checagem do DNS interno (falha 7 do catalogo).
+# Vinculado ao host "api" (agente no sidecar zbx-agent-api), que consulta o DNS 172.20.10.10.
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - name: CP Templates
+      uuid: 1a0fe26a50ff4eb0936111765926dc5d
+  templates:
+    - uuid: 2a809dd1276f401186bce58fb7e8b8ed
+      template: CP Loja
+      name: CP Loja
+      description: Resolucao de nomes da loja pelo DNS interno (net.dns a cada 15 s).
+      groups:
+        - name: CP Templates
+      items:
+        - uuid: 92caa72514634e49abcbf3caf1fcb026
+          name: 'DNS: resolve loja.cafeplanalto.lab via 172.20.10.10 (1 = ok)'
+          type: ZABBIX_PASSIVE
+          key: 'net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]'
+          delay: 15s
+          value_type: UNSIGNED
+          triggers:
+            - uuid: 53e505e707284e91958c8d88c105cf96
+              expression: 'last(/CP Loja/net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1])=0'
+              name: 'CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability

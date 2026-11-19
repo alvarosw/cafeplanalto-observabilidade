@@ -1,0 +1,61 @@
+# Teste T05 - Bonus SNMPv3: interfaces version=3, authPriv
+# Inicio (date -Is): 2026-11-19T01:26:03-03:00
+
+$ python3 -I validacao/etapa3/zapi.py host.get (r-matriz, r-filial; details de SNMP)
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "hostid": "10826",
+   "host": "r-matriz",
+   "interfaces": [
+    {
+     "type": "2",
+     "ip": "172.20.99.1",
+     "available": "1",
+     "details": {
+      "version": "3",
+      "bulk": "1",
+      "securityname": "{$SNMPV3_USER}",
+      "securitylevel": "2",
+      "authpassphrase": "{$SNMPV3_AUTH_PASS}",
+      "privpassphrase": "{$SNMPV3_PRIV_PASS}",
+      "authprotocol": "1",
+      "privprotocol": "1",
+      "contextname": "",
+      "max_repetitions": "10",
+      "retries": "5"
+     }
+    }
+   ]
+  },
+  {
+   "hostid": "10827",
+   "host": "r-filial",
+   "interfaces": [
+    {
+     "type": "2",
+     "ip": "10.0.0.2",
+     "available": "1",
+     "details": {
+      "version": "3",
+      "bulk": "1",
+      "securityname": "{$SNMPV3_USER}",
+      "securitylevel": "2",
+      "authpassphrase": "{$SNMPV3_AUTH_PASS}",
+      "privpassphrase": "{$SNMPV3_PRIV_PASS}",
+      "authprotocol": "1",
+      "privprotocol": "1",
+      "contextname": "",
+      "max_repetitions": "10",
+      "retries": "5"
+     }
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+# Legenda Zabbix: securitylevel 0=noAuthNoPriv 1=authNoPriv 2=authPriv; authprotocol 1=SHA; privprotocol 1=AES
+# Fim (date -Is): 2026-11-19T01:26:03-03:00

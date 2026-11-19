@@ -1,0 +1,81 @@
+# Teste T04 - Z3 - SNMPv3 nos roteadores e LLD de interface (eth1, eth2, eth3; sem eth0)
+# Inicio (date -Is): 2026-11-19T00:42:40-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ python3 -I validacao/etapa3/tmp/q2.py | awk '/^ITENS r-matriz/,/^ITENS cliente/' | head -80
+ITENS r-matriz 36
+   cp.if.err.in[eth1] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.in[eth1] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.err.in[eth2] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.in[eth2] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.err.in[eth3] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.in[eth3] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.err.out[eth1] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.out[eth1] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.err.out[eth2] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.out[eth2] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.err.out[eth3] | 15s | 0 | 00:42:40 | st 0 state 0
+   cp.if.err.out[eth3] | 15s | 0 | 00:42:34 | st 0 state 0
+   cp.if.in[eth1] | 15s | 64584 | 00:42:40 | st 0 state 0
+   cp.if.in[eth1] | 15s | 63480 | 00:42:34 | st 0 state 0
+   cp.if.in[eth2] | 15s | 174840 | 00:42:40 | st 0 state 0
+   cp.if.in[eth2] | 15s | 173016 | 00:42:34 | st 0 state 0
+   cp.if.in[eth3] | 15s | 33920 | 00:42:40 | st 0 state 0
+   cp.if.in[eth3] | 15s | 31488 | 00:42:34 | st 0 state 0
+   cp.if.oper[eth1] | 10s | 1 | 00:42:35 | st 0 state 0
+   cp.if.oper[eth1] | 10s | 1 | 00:42:34 | st 0 state 0
+   cp.if.oper[eth2] | 10s | 1 | 00:42:35 | st 0 state 0
+   cp.if.oper[eth2] | 10s | 1 | 00:42:34 | st 0 state 0
+   cp.if.oper[eth3] | 10s | 1 | 00:42:35 | st 0 state 0
+   cp.if.oper[eth3] | 10s | 1 | 00:42:34 | st 0 state 0
+   cp.if.out[eth1] | 15s | 152176 | 00:42:40 | st 0 state 0
+   cp.if.out[eth1] | 15s | 151248 | 00:42:34 | st 0 state 0
+   cp.if.out[eth2] | 15s | 83264 | 00:42:40 | st 0 state 0
+   cp.if.out[eth2] | 15s | 81840 | 00:42:34 | st 0 state 0
+   cp.if.out[eth3] | 15s | 39344 | 00:42:40 | st 0 state 0
+   cp.if.out[eth3] | 15s | 35920 | 00:42:34 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:35 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:34 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:35 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:34 | st 0 state 0
+   icmppingsec | 10s | 0.000111 | 00:42:35 | st 0 state 0
+   icmppingsec | 10s | 0.00012966666666666666 | 00:42:34 | st 0 state 0
+ITENS r-filial 26
+   cp.if.err.in[eth1] | 15s | 0 | 00:42:26 | st 0 state 0
+   cp.if.err.in[eth1] | 15s | 0 | 00:42:35 | st 0 state 0
+   cp.if.err.in[eth2] | 15s | 0 | 00:42:26 | st 0 state 0
+   cp.if.err.in[eth2] | 15s | 0 | 00:42:35 | st 0 state 0
+   cp.if.err.out[eth1] | 15s | 0 | 00:42:26 | st 0 state 0
+   cp.if.err.out[eth1] | 15s | 0 | 00:42:35 | st 0 state 0
+   cp.if.err.out[eth2] | 15s | 0 | 00:42:26 | st 0 state 0
+   cp.if.err.out[eth2] | 15s | 0 | 00:42:35 | st 0 state 0
+   cp.if.in[eth1] | 15s | 182312 | 00:42:26 | st 0 state 0
+   cp.if.in[eth1] | 15s | 180696 | 00:42:35 | st 0 state 0
+   cp.if.in[eth2] | 15s | 74736 | 00:42:26 | st 0 state 0
+   cp.if.in[eth2] | 15s | 74152 | 00:42:35 | st 0 state 0
+   cp.if.oper[eth1] | 10s | 1 | 00:42:36 | st 0 state 0
+   cp.if.oper[eth1] | 10s | 1 | 00:42:35 | st 0 state 0
+   cp.if.oper[eth2] | 10s | 1 | 00:42:36 | st 0 state 0
+   cp.if.oper[eth2] | 10s | 1 | 00:42:35 | st 0 state 0
+   cp.if.out[eth1] | 15s | 75920 | 00:42:26 | st 0 state 0
+   cp.if.out[eth1] | 15s | 75576 | 00:42:35 | st 0 state 0
+   cp.if.out[eth2] | 15s | 181288 | 00:42:26 | st 0 state 0
+   cp.if.out[eth2] | 15s | 179688 | 00:42:35 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:36 | st 0 state 0
+   icmpping | 10s | 1 | 00:42:35 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:36 | st 0 state 0
+   icmppingloss | 10s | 0 | 00:42:35 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:36 | st 0 state 0
+   icmppingsec | 10s | 0.0001 | 00:42:35 | st 0 state 0
+ITENS cliente-carga 6
+[exit=0]
+
+$ python3 -I validacao/etapa3/tmp/q2.py | grep -c 'eth0' || true
+0
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T04-lld.png
+-rw-r--r-- 1 albus albus 82296 Nov 19 00:39 validacao/etapa3/evidencias/T04-lld.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:40-03:00

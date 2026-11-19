@@ -1,0 +1,25 @@
+# Teste T02 - Z1 - versao do Zabbix 8.0.x LTS e contêineres na LAN Gerencia
+# Inicio (date -Is): 2026-11-19T00:42:39-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ python3 -I validacao/etapa3/zapi.py apiinfo.version '{}'
+{
+ "jsonrpc": "2.0",
+ "result": "8.0.0",
+ "id": 1
+}
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-server ip -br addr show eth1
+eth1@if3276      UP             172.20.99.10/24 fe80::a8c1:abff:fe57:4257/64 
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-web ip -br addr show eth1
+eth1@if3278      UP             172.20.99.11/24 fe80::a8c1:abff:fe08:295b/64 
+[exit=0]
+
+$ docker exec clab-cafeplanalto-zabbix-db ip -br addr show eth1
+eth1@if3250      UP             172.20.99.12/24 fe80::a8c1:abff:fe47:a99d/64 
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:39-03:00

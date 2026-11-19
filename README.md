@@ -4,8 +4,9 @@ Laboratório de redes com Containerlab: duas unidades (matriz e filial) ligadas 
 enlace WAN, com roteamento estático, firewall, DNS interno e monitoramento.
 O contrato de endereços, nomes e convenções está em [docs/arquitetura.md](docs/arquitetura.md).
 
-**Status:** Etapa 2 (loja em três camadas e carga contínua), sobre a Etapa 1
-(topologia de rede, roteamento e DNS). Zabbix, Prometheus e demais serviços entram nas próximas etapas.
+**Status:** Etapa 3b (Zabbix: cenário web, triggers, dependências, mapa, dashboard e notificação por e-mail),
+sobre a 3a (Zabbix 8.0 LTS, coleta e provisionamento como código) e as etapas 1 (rede e DNS) e 2 (loja e carga).
+Prometheus e demais serviços entram nas próximas etapas.
 
 ## Pré-requisitos
 
@@ -28,6 +29,8 @@ A partir da raiz do repositório:
 |---|---|
 | `make up` | Constrói as imagens, cria as bridges (`sw-servicos`, `sw-gerencia`, `sw-filial`) e sobe o lab |
 | `make down` | Destrói o lab e remove as bridges |
+| `make zabbix-provision` | Aplica a configuração do Zabbix (`zabbix/config/`) e lê o e-mail do `.env` (`ENV_FILE=outro.env` troca o arquivo); `make up` já chama. É idempotente |
+| `make zabbix-export` | Exporta templates, hosts, grupos e o mapa do Zabbix para `zabbix/export/` |
 | `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
 | `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
 | `make build` | Só reconstrói as imagens em `images/*` |
@@ -191,12 +194,229 @@ images/api/                      API FastAPI da loja (Python 3.12, métricas, lo
 images/db/                       PostgreSQL 16 com esquema, seed e usuário de monitoramento
 images/web/                       nginx com OpenTelemetry: página da loja e proxy /api/
 images/cliente-carga/            k6 em loop (carga contínua da filial)
+images/zabbix-*/                 Zabbix 8.0: server, web, db, proxy e agent (imagens finas sobre as oficiais)
+zabbix/provisionar.py            provisionador (stdlib, API JSON-RPC, idempotente)
+zabbix/config/3a/                configuração versionada da etapa 3a (grupos, templates, hosts, proxy)
+zabbix/config/3b/                etapa 3b: host zabbix-server, mapa, cenário web, triggers, dependências, notificação, dashboard
+zabbix/export/                   export dos templates, hosts e mapa do laboratório (make zabbix-export)
 scripts/test-rede.sh             checagem rápida (make test-rede)
 docs/arquitetura.md              contrato do projeto
 ```
 
-## Em construção
+## Zabbix
 
-- Zabbix (servidor, web, banco e proxy): próximas etapas.
-- Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy e exporters: próximas etapas.
-- Zabbix Agent 2 e node_exporter em `ns-dns` e `ns-db`: próximas etapas.
+Zabbix 8.0.0 LTS (imagens `alpine-8.0.0`). A configuração inteira está no repositório:
+`make up` sobe o lab e, ao final, roda `make zabbix-provision`, que aplica `zabbix/config/` pela API.
+Não há passo manual na interface.
+
+| Item | Valor |
+|---|---|
+| Interface web | **http://localhost:8081** (ou `http://172.30.0.200:8080` pela gerência) |
+| Login | `Admin` / `zabbix` (padrão do Zabbix, só para o laboratório) |
+| zabbix-server | 172.20.99.10 (gerência) |
+| zabbix-web | 172.20.99.11 (gerência); API pela gerência em 172.30.0.200 |
+| zabbix-db | 172.20.99.12 (gerência), PostgreSQL 16; aceita só 172.20.99.0/24 |
+| zabbix-proxy | 172.20.20.40 (filial), modo ativo, nome `proxy-filial` |
+
+### Provisionamento (importação e reexecução)
+
+- `configuration.import` é enviado **uma vez**, com timeout de 900 s, e nunca é reenviado. Antes, o
+  provisionador reenviava após o timeout do cliente enquanto o servidor ainda processava a primeira
+  chamada; como `hosts.host` não tem índice único, isso criava hosts duplicados. Se a resposta se perder,
+  o provisionador verifica por consulta que os objetos do arquivo existem uma única vez e que as
+  contagens estabilizaram.
+- Antes de cada importação, aborta se houver hosts com o mesmo nome técnico. Não escolhe qual cópia
+  manter; a correção é `make down && make up`.
+- Frontend: `ZBX_MAXEXECUTIONTIME=900` (topologia, zabbix-web) define `max_execution_time` do PHP-FPM
+  e o `fastcgi_read_timeout` do nginx (901 s, verificado no contêiner). `ZBX_MEMORYLIMIT=512M` dá
+  memória ao import.
+- Triggers de host (`extras.json`): severidade e expressão são sincronizadas com o JSON. Mudar a expressão
+  atualiza a trigger existente (mesmo id, dependências preservadas). Expressões com macro `{$...}` não são
+  comparadas (o `expandExpression` resolve a macro), então essas só são gravadas na criação.
+- Itens criados por descoberta LLD (`cp.if.*`) são aguardados por até 10 min antes das triggers que os
+  usam. Falha em qualquer passo faz o `make` sair com código diferente de zero, com a etapa e o passo
+  no texto (`[3b] ...`).
+
+### Coleta
+
+A coleta usa só a rede de dados (172.20.x e 10.0.0.x). Nenhum item passa pela gerência 172.30.x.
+
+| Host | Interface | Método | Templates |
+|---|---|---|---|
+| dns (172.20.10.10) | agente | agente no contêiner `ns-dns` (dono do netns) | Linux by Zabbix agent |
+| web (172.20.10.20) | agente | sidecar `zbx-agent-web` (mesmo netns do web) | Linux by Zabbix agent, Nginx by Zabbix agent |
+| api (172.20.10.21) | agente | sidecar `zbx-agent-api` | Linux by Zabbix agent, CP Loja (`net.dns`), item `net.tcp.service[http,,8000]` |
+| db (172.20.10.22) | agente | agente no contêiner `ns-db` (dono do netns) | Linux by Zabbix agent, CP PostgreSQL by Zabbix agent 2 |
+| r-matriz (172.20.99.1) | SNMPv3 authPriv | SNMP direto | CP Interfaces SNMP, CP ICMP Ping |
+| r-filial (10.0.0.2) | SNMPv3 authPriv | SNMP pela WAN | CP Interfaces SNMP, CP ICMP Ping |
+| cliente-carga (172.20.20.20), sonda (172.20.20.30) | ICMP | simple check | CP ICMP Ping |
+| filial-local | proxy `proxy-filial` | ICMP e HTTP da loja, coletados pelo proxy | (itens próprios) |
+| zabbix-server | interno | `zabbix[proxy,proxy-filial,lastaccess]` | (host próprio, sem template) |
+
+Intervalos: ICMP 10 s, ifOperStatus 10 s, tráfego e erros 15 s, cenário web 30 s, `net.dns` e a porta
+da API 15 s, `pgsql.ping` 10 s.
+
+### Cenário web (Z5)
+
+Host `web`, cenário **Loja**, executado pelo server (matriz), a cada 30 s, timeout 5 s, 1 tentativa:
+
+| Passo | Requisição | Verificação |
+|---|---|---|
+| 1 Catalogo | `GET http://loja.cafeplanalto.lab/api/produtos` | HTTP 200 e texto `Arabica` |
+| 2 Pedido | `POST http://loja.cafeplanalto.lab/api/pedidos`, corpo `{"produto_id": 1, "quantidade": 1}`, `Content-Type: application/json` | HTTP 201 e texto `valor_reais` |
+
+Os itens `web.test.*` (falha, código e tempo por passo) são criados pelo próprio Zabbix.
+
+### Triggers, severidades e dependências (Z6)
+
+| Trigger | Host | Severidade |
+|---|---|---|
+| Enlace WAN fora (`cp.if.oper[eth1]` do r-matriz, SNMP vista da matriz) | r-matriz | Alta |
+| Filial inacessível com enlace WAN ativo (provável problema de roteamento) | r-matriz | Alta |
+| CP ICMP: host inacessível por ICMP (template; vale para r-*, cliente-carga e sonda) | host de rede | Alta |
+| Host indisponível: agente Zabbix sem resposta (`zabbix[host,agent,available]=0`) | dns, web, api, db | Alta |
+| SNMP do roteador da filial sem resposta (`nodata` 120 s) | r-filial | Média |
+| Latência alta no enlace WAN (`avg` 1 min > 0,2 s, icmppingsec do r-filial) | r-filial | Média |
+| Perda de pacotes no enlace WAN (máx. 2 min > 0 ou média > 2 %, com r-filial alcançável) | r-filial | Atenção |
+| Proxy da filial sem comunicação (`fuzzytime` 60 s) | zabbix-server | Alta |
+| CP filial: loja inacessível a partir da filial (template de item) | filial-local | Alta |
+| Loja fora: cenário web falhou (`web.test.fail` ou código do passo 1 ≠ 200) | web | Desastre |
+| Loja lenta: tempo de resposta acima de 0,5 s (2 coletas seguidas, passo Catalogo ou Pedido) | web | Média |
+| Nginx: serviço parado (`net.tcp.service` do template Nginx) | web | Média |
+| API fora do ar: porta 8000 sem resposta | api | Alta |
+| CP DNS: loja.cafeplanalto.lab não resolve (template CP Loja) | api | Alta |
+| PostgreSQL: Service is down (template oficial clonado) | db | Alta |
+| Linux: High CPU utilization (template oficial) | todos os agentes | Atenção |
+
+**Dependências** (suprimem o problema filho quando a raiz está ativa): a raiz da filial é "Enlace WAN fora".
+Ficam sob ela o ICMP do r-filial, o SNMP do r-filial, a latência e a perda do r-filial, a loja vista da filial,
+o proxy e, em cascata, o ICMP, a perda e a latência de cliente-carga e sonda (que também dependem da trigger de roteamento). O agente
+indisponível do dns/web/api/db suprime o item "Linux: Zabbix agent is not available" do template oficial.
+O link down da eth1 WAN não gera trigger LLD: o template `CP Interfaces SNMP` tem a macro
+`{$CP.IF.ALERTA_LINK}` (padrão 1) no protótipo "Interface {#IFNAME}: link down", e os dois roteadores
+definem `{$CP.IF.ALERTA_LINK:"eth1"}` = 0. A WAN fica coberta só por "Enlace WAN fora" (r-matriz), sem
+trigger duplicada. Nada é desabilitado por API.
+
+Verificado na prática (falhas injetadas e medidas com `problem.get`):
+
+| Falha | Problemas ativos |
+|---|---|
+| `ip link set eth1 down` no r-filial | só **Enlace WAN fora** (Alta) |
+| `ip route del 172.20.20.0/24` no r-matriz | só **Filial inacessível com enlace WAN ativo** (Alta); cliente-carga, sonda e proxy suprimidos |
+| `docker stop db` | **PostgreSQL: Service is down** (Alta) e **Loja fora** (Desastre); Loja lenta (Média) pelo passo com erro |
+| `POST /admin/caos?latencia_ms=800` | **Loja lenta** (Média) em cerca de 40 s |
+| `docker stop dns` | **CP DNS** (Alta) na api e **Loja fora** (Desastre) |
+| `ip link set eth1 down` no r-filial (repetida após os ajustes) | só **Enlace WAN fora** (ativa em 10,9 s); nenhum evento de dependente em 90 s nem nos 150 s após `ip link set eth1 up` (resolvida em 9,5 s) |
+| `tc qdisc add dev eth1 root netem delay 300ms loss 5%` no r-filial | **Latência alta no enlace WAN** (Média) e **Perda de pacotes no enlace WAN** (Atenção), ambas em 44 s; ao remover o netem, a latência resolve em 28 s e a perda em 128 s (janela de 2 min) |
+
+Ao voltar, todos os problemas resolvem. Após reiniciar o PostgreSQL, o template mostra
+"PostgreSQL: Service has been restarted" (Média, informativo) por 10 minutos: comportamento padrão do template.
+
+Limite do Zabbix a observar: uma trigger dependente só gera problema enquanto o pai não está em PROBLEM. Se
+dois problemas nascem no mesmo ciclo de avaliação, o filho não é suprimido depois. Por isso a trigger de roteamento
+usa `#2` (uma coleta antes do ICMP dos filhos, que usa `#3`).
+
+A perda do r-filial seguiu a mesma regra e apareceu como problema visível na primeira falha: com
+`max(icmppingloss,2m)>0`, ela dispara na mesma coleta em que a WAN cai. A expressão ganhou o gate
+`min(/r-filial/icmpping,2m)=1`: fica falsa enquanto o r-filial está inalcançável e nos 2 minutos após a volta,
+quando a janela ainda contém as amostras da queda. Assim não nasce durante a queda nem depois dela.
+
+**Eventos tardios após restaurar a WAN.** Na primeira execução da falha 1, depois de `ip link set eth1 up`,
+chegaram dois eventos de dependentes: "SNMP do roteador da filial sem resposta" e "CP filial: loja inacessível a partir
+da filial". A causa: enquanto o pai está em PROBLEM, o Zabbix suprime o filho, mas o filho continua avaliando. Ao
+voltar a WAN, os dados da queda chegam atrasados (o proxy da filial guarda o histórico que não conseguiu enviar e o
+envia depois da reconexão) e são avaliados quando o pai já resolveu, então o evento é criado depois dele. Essa é a
+explicação mais provável, pelo comportamento do buffer do proxy; não foi isolada com medição de cada item.
+Ajustes aplicados: a trigger do SNMP usa `nodata` de 120 s (antes 60 s), e a janela maior evita que ela dispare
+durante a queda de 90 s. A trigger "loja inacessível" da filial-local (`max(...,#3)=0`) não foi alterada: uma janela
+maior não separa os dados da queda dos dados novos, que chegam juntos. Na execução seguinte aos ajustes (falha 1
+repetida), nenhum evento tardio apareceu nos 150 s após a restauração; como o envio do proxy depende do momento da
+reconexão, isso não é garantia.
+
+### Mapa (Z7)
+
+Mapa **Café Planalto - Topologia** (`zabbix/config/3b/mapa-topologia.yaml`): r-matriz, r-filial, nuvem WAN,
+os três switches (imagens), os hosts de cada LAN e zabbix-server, zabbix-web e zabbix-db. Hosts mostram nome e IP
+e ficam vermelhos com problema. Os links WAN ficam vermelhos (negrito) quando "Enlace WAN fora" está ativo, e o link
+filial↔sw-filial fica laranja com "Filial inacessível com enlace WAN ativo" (linktriggers).
+Os rótulos dos links mostram o tráfego (`In`/`Out`) das interfaces `eth1`, `eth2` e `eth3` (chaves LLD `cp.if.in[ifName]`).
+
+Capturas (Monitoring > Maps, Playwright): `docs/img/mapa-normal.png` e `docs/img/mapa-falha-wan.png`
+(com `ip link set eth1 down` no r-filial).
+
+Causa do linktrigger que não era gravado: o import de mapa só lê `linktriggers` de um link com
+`indicator_type: TRIGGER`. Com a linha ausente, o validador ignora o bloco sem erro e o link fica sem trigger. A API
+(`map.update`) recusa `linktriggers` em link estático ("should be empty"). Por isso o YAML declara
+`indicator_type: TRIGGER` nos três links, e o trigger é localizado pelo par descrição + expressão + expressão de
+recuperação, na forma exportada (`last(/r-matriz/cp.if.oper[eth1])<>1`). Verificado: `map.get` com
+`selectLinkTriggers` retorna o trigger nos três links, e o `configuration.export` reexporta o mesmo bloco.
+
+### Dashboard (Z8)
+
+Dashboard global **Café Planalto - Infraestrutura** (`zabbix/config/3b/dashboard.json`), criado ou atualizado pela API:
+problemas ativos, problemas por severidade, mapa de topologia, disponibilidade dos hosts, latência e perda do enlace
+WAN (r-filial), tráfego da eth1 do r-matriz, tempo de resposta do cenário web e CPU dos hosts.
+
+### Notificação por e-mail (Z8)
+
+Configuração em `zabbix/config/3b/notificacao.json` (mensagens em português, macros do Zabbix). O provisionador cria
+a mídia **Email Café Planalto** (SMTP com autenticação opcional), associa ao usuário `Admin` com destinatário
+`ALERTA_EMAIL_PARA` e cria a ação **Notificar problemas Café Planalto**:
+
+- eventos de trigger com severidade ≥ Média; problemas suprimidos por dependência não são notificados;
+- mensagem de problema (assunto com severidade, host e problema; corpo com horário, host, IP, valor e link para o evento);
+- escalonamento: segundo envio a partir de 5 minutos, com `[ESCALONAMENTO]`;
+- mensagem de recuperação (`[RESOLVIDO]`) a quem recebeu o problema.
+
+**Novas tentativas de envio** (`maxattempts` 11 e `attempt_interval` 30 s, em `notificacao.json`, limites da API 8.0:
+1 a 100 e 0 a 1 h). Uma tentativa e uma nova a cada 30 s: 11 tentativas cobrem cerca de 5 minutos.
+
+Queda do DNS interno (falha 7, `docker stop dns`): o zabbix-server resolve `smtp.gmail.com` pelo DNS interno
+(172.20.10.10). Com o DNS parado, o envio falha com "Could not resolve host". Com o padrão do Zabbix (3 tentativas,
+10 s entre elas) a janela era de segundos: no T17, 2 alertas ficaram com status de falha, sem reenvio. Com 11
+tentativas a cada 30 s, o e-mail sai na primeira tentativa que resolver: se o DNS voltar em até cerca de 5 minutos,
+o alerta é enviado; depois disso a tentativa é marcada como falha. Não se adicionam servidores DNS externos ao
+`resolv.conf` do zabbix-server: o musl (Alpine) consulta todos os servidores listados em paralelo, e um resolvedor
+externo poderia responder NXDOMAIN para nomes internos como `loja.cafeplanalto.lab` e quebrar a coleta.
+Este ajuste foi aplicado e lido pela API (`mediatype.get`: `maxattempts` 11, `attempt_interval` 30s); a queda do DNS
+não foi repetida depois dele.
+
+**Configuração pelo `.env`** (copie `.env.example`; o `.env` não vai para o Git, e `.env.*` também é ignorado):
+
+| Variável | Uso |
+|---|---|
+| `ZBX_SMTP_SERVER`, `ZBX_SMTP_PORT` | servidor e porta SMTP |
+| `ZBX_SMTP_SECURITY` | `STARTTLS`, `SSL` ou `NONE` |
+| `ZBX_SMTP_USER`, `ZBX_SMTP_PASSWORD` | autenticação (vazios = sem autenticação) |
+| `ZBX_SMTP_FROM` | remetente (vazio = usuário SMTP) |
+| `ALERTA_EMAIL_PARA` | destinatário dos alertas |
+| `ZBX_URL_PUBLICA` | endereço da interface do Zabbix citado nos links dos e-mails |
+
+Se `ZBX_SMTP_SERVER` ou `ALERTA_EMAIL_PARA` estiver vazio, o provisionador avisa e pula só a parte de e-mail.
+Para testar outro arquivo: `make zabbix-provision ENV_FILE=.env.teste`.
+
+O zabbix-server envia e-mail pela rota padrão (eth0, gerência fora de banda). Isso é aceitável porque
+notificação não é coleta: nenhum dado de monitoramento passa pela gerência.
+
+Teste feito com um Mailpit descartável (`axllent/mailpit:v1.27.10`, rede `clab-mgmt`, porta 1025, sem TLS): o
+problema e a recuperação chegaram com assunto e corpo corretos e `alert.get` com status 1 (enviado). Depois, com o
+SMTP real, uma falha curta gerou um problema e uma recuperação, e os dois alertas constam como enviados
+(status 1, sem erro).
+
+### Provisionamento e exportação
+
+- `make zabbix-provision`: roda `zabbix/provisionar.py` num contêiner `python:3.12-alpine` na rede `clab-mgmt`.
+  Espera a API ficar pronta (até 5 min) e aplica `zabbix/config/<etapa>/` em ordem: proxies, YAML (grupos, templates,
+  hosts), vínculos, cenário web e triggers de host, dependências, mapa (depois das triggers), notificação e dashboard.
+  Rodar de novo não duplica nada.
+- `make zabbix-export`: exporta os templates `CP`, os hosts do laboratório, os grupos e o mapa para
+  `zabbix/export/cafeplanalto.yaml`.
+
+Por que a API para algumas partes: o YAML desta versão não aceita trigger de host fora de item, não define dependência
+de trigger herdada de template e não cria mídias, ações nem dashboards. Essas partes estão em JSON
+(`extras.json`, `dependencias.json`, `notificacao.json`, `dashboard.json`), aplicadas pela API de forma idempotente.
+
+### Verificar a coleta
+
+Pela interface, em *Monitoring > Latest data*, ou pela API (`host.get` com `selectInterfaces`).
+O SNMP aparece em r-matriz e r-filial. O `filial-local` mostra dados vindos do proxy.

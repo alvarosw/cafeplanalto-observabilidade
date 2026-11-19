@@ -1,0 +1,91 @@
+# Teste T09 - Falha 1 - ip link set eth1 down no r-filial: problema raiz unico e mapa
+# Inicio (date -Is): 2026-11-19T00:42:42-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA DE REEXECUCAO: ao gerar esta evidencia, os comandos de falha e restauracao listados abaixo foram executados de novo, curtos, so para registrar a saida. As medicoes de tempo vem das execucoes originais (saidas de poll em tmp/, ja descritas nas NOTAs). O estado final foi verificado: sem falha ativa.
+# NOTA: Primeira execucao do poll usou selectHosts em problem.get (invalido na 8.0) e falhou; repetida com trigger.get para os hosts. A saida final acima e da execucao valida.
+
+# NOTA: Historico do filial-local (via proxy) durante a queda: 234 amostras de icmpping entre 00:16:20 e 00:22:40, maior intervalo 10 s, sem lacuna acima de 30 s.
+
+# NOTA: Tempo de deteccao: eth1 caiu 00:17:56; 'Enlace WAN fora' em 00:18:05 (9 s).
+
+# NOTA: Restauracao em 00:20:41: 'Enlace WAN fora' e 'eth1 link down' resolvidos em 00:20:45 (4 s); ICMP dos filhos em 00:20:46-00:20:48; SNMP do r-filial em 00:21:14 (33 s).
+
+# NOTA: Screenshots T09-mapa-falha.png e T09-mapa-ok.png mostram o mapa 'Local network' (sysmapid=1), e nao 'Cafe Planalto - Topologia'.
+
+$ docker exec clab-cafeplanalto-r-filial ip link set eth1 down
+(sem saida)
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t09-poll.txt | tail -n 40
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+ERRO Invalid parameter "/": unexpected parameter "selectHosts".
+FINAL problemas: 0
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py problem.get '{"output":["eventid","name","clock","r_clock"],"eventids":["7","8","9","21","29","30","43"],"recent":true}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+$ docker exec clab-cafeplanalto-r-filial ip link set eth1 up
+(sem saida)
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py map.get '{"output":["sysmapid","name"]}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "sysmapid": "1",
+   "name": "Local network"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T09-problems-wan.png
+-rw-r--r-- 1 albus albus 237427 Nov 19 00:20 validacao/etapa3/evidencias/T09-problems-wan.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:43-03:00

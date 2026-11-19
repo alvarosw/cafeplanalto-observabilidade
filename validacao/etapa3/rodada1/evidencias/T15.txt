@@ -1,0 +1,65 @@
+# Teste T15 - Z7 - mapa 'Cafe Planalto - Topologia' na API com elementos e links
+# Inicio (date -Is): 2026-11-19T00:42:45-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: O mapa existe no YAML versionado, mas nao foi importado no lab: o provisionamento parou antes do passo 6.
+
+$ python3 -I validacao/etapa3/zapi.py map.get '{"output":["sysmapid","name"],"search":{"name":["Caf"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py map.get '{"output":["sysmapid","name"],"selectSelements":"extend","selectLinks":"extend"}' | head -60
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "sysmapid": "1",
+   "name": "Local network",
+   "selements": [
+    {
+     "selementid": "1",
+     "sysmapid": "1",
+     "elementtype": "0",
+     "iconid_off": "185",
+     "iconid_on": "0",
+     "label": "{HOST.NAME}\r\n{HOST.CONN}",
+     "label_location": "0",
+     "x": "111",
+     "y": "75",
+     "iconid_disabled": "0",
+     "iconid_maintenance": "0",
+     "elementsubtype": "0",
+     "areatype": "0",
+     "width": "200",
+     "height": "200",
+     "viewtype": "0",
+     "use_iconmap": "0",
+     "evaltype": "0",
+     "show_label": "-1",
+     "zindex": "0",
+     "elements": [
+      {
+       "hostid": "10084"
+      }
+     ],
+     "urls": [],
+     "tags": [],
+     "permission": 2
+    }
+   ],
+   "links": []
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ grep -c 'Café Planalto - Topologia' zabbix/export/cafeplanalto.yaml
+2
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:45-03:00

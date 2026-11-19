@@ -1,0 +1,17 @@
+# Etapa 3b: host do proprio zabbix-server. Serve so para os itens internos do Zabbix
+# (ex.: zabbix[proxy,proxy-filial,lastaccess]), que o server processa apenas em host ativo.
+# O host "Zabbix server" padrao continua desativado (3a). Este host nao tem template: sem
+# itens de agente, nao gera problema de "agente indisponivel".
+zabbix_export:
+  version: '8.0'
+  hosts:
+    - host: zabbix-server
+      name: zabbix-server
+      description: Servidor de monitoramento (gerencia 172.20.99.10). Host proprio para itens internos (proxy, fila).
+      groups:
+        - name: CP Servidores
+      interfaces:
+        - type: ZABBIX
+          interface_ref: if1
+          ip: 172.20.99.10
+          port: '10050'

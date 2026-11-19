@@ -1,0 +1,106 @@
+# Teste T17 - Z8 notificacao: midia de e-mail, midia do Admin, acao e alert.get (sem senha; enderecos mascarados)
+# Inicio (date -Is): 2026-11-19T01:42:41-03:00
+
+$ mediatype.get 'Email Café Planalto' (smtp_email mascarado; sem campo de senha)
+[
+ {
+  "mediatypeid": "105",
+  "name": "Email Café Planalto",
+  "type": "0",
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": "587",
+  "smtp_security": "1",
+  "smtp_authentication": "1",
+  "smtp_verify_peer": "1",
+  "smtp_verify_host": "1",
+  "status": "0",
+  "smtp_email": "<mascarado>",
+  "smtp_security_nome": "STARTTLS",
+  "autenticacao": "sim",
+  "status_nome": "ativo"
+ }
+]
+[exit=0]
+
+$ user.get Admin (medias; sendto mascarado)
+[
+ {
+  "userid": "1",
+  "username": "Admin",
+  "medias": [
+   {
+    "mediatypeid": "105",
+    "sendto": "<mascarado>",
+    "active": "0",
+    "severity": "63",
+    "active_nome": "habilitada"
+   }
+  ]
+ }
+]
+[exit=0]
+
+$ action.get 'Notificar problemas Café Planalto' (condicoes, operacoes, recuperacao)
+[
+ {
+  "name": "Notificar problemas Café Planalto",
+  "status": "0",
+  "status_nome": "ativa",
+  "condicoes_severidade(conditiontype4)": [
+   {
+    "conditiontype": "4",
+    "operator": "5",
+    "value": "3",
+    "value2": "",
+    "formulaid": "A"
+   }
+  ],
+  "operacoes(operationtype,esc_step_from,esc_step_to,esc_period)": [
+   [
+    "0",
+    "1",
+    "1",
+    "0"
+   ],
+   [
+    "0",
+    "2",
+    "3",
+    "5m"
+   ]
+  ],
+  "recuperacao(operationtype)": [
+   "11"
+  ]
+ }
+]
+[exit=0]
+
+$ alert.get (midia 105, desde 01:26) status 1=enviado
+total alertas: 24 | status: {'1': 22, '2': 2} | com erro: 2
+01:27:56 event 6 status 1 retries 0 erro=- :: [High] r-matriz: Enlace WAN fora
+01:29:45 event 9 status 1 retries 0 erro=- :: [RESOLVIDO] r-matriz: Enlace WAN fora
+01:29:45 event 10 status 1 retries 0 erro=- :: [High] filial-local: CP filial: loja inacessivel a partir da filial
+01:29:49 event 11 status 1 retries 0 erro=- :: [Average] r-filial: SNMP do roteador da filial sem resposta
+01:29:53 event 12 status 1 retries 0 erro=- :: [RESOLVIDO] filial-local: CP filial: loja inacessivel a partir da filial
+01:29:59 event 13 status 1 retries 0 erro=- :: [RESOLVIDO] r-filial: SNMP do roteador da filial sem resposta
+01:31:21 event 14 status 1 retries 0 erro=- :: [High] cliente-carga: Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+01:32:39 event 15 status 1 retries 0 erro=- :: [High] filial-local: CP filial: loja inacessivel a partir da filial
+01:32:40 event 17 status 1 retries 0 erro=- :: [RESOLVIDO] cliente-carga: Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+01:32:46 event 16 status 1 retries 0 erro=- :: [RESOLVIDO] filial-local: CP filial: loja inacessivel a partir da filial
+01:35:01 event 18 status 1 retries 0 erro=- :: [High] db: PostgreSQL: Service is down
+01:35:03 event 19 status 1 retries 0 erro=- :: [Disaster] web: Loja fora: cenario web falhou
+01:35:33 event 20 status 1 retries 0 erro=- :: [Average] web: Loja lenta: tempo de resposta acima de 0,5 s
+01:36:30 event 21 status 1 retries 0 erro=- :: [Average] db: PostgreSQL: Service has been restarted
+01:36:31 event 22 status 1 retries 0 erro=- :: [RESOLVIDO] db: PostgreSQL: Service is down
+01:37:01 event 23 status 1 retries 0 erro=- :: [RESOLVIDO] web: Loja lenta: tempo de resposta acima de 0,5 s
+01:37:01 event 24 status 1 retries 0 erro=- :: [RESOLVIDO] web: Loja fora: cenario web falhou
+01:38:02 event 25 status 1 retries 0 erro=- :: [Average] web: Loja lenta: tempo de resposta acima de 0,5 s
+01:39:31 event 26 status 1 retries 0 erro=- :: [RESOLVIDO] web: Loja lenta: tempo de resposta acima de 0,5 s
+01:39:51 event 27 status 2 retries 3 erro=Could not resolve hostname: Could not resolve host: smtp.gmail.com (Could not contact DNS servers) :: [High] api: CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+01:40:01 event 28 status 2 retries 3 erro=Could not resolve hostname: Could not resolve host: smtp.gmail.com (Could not contact DNS servers) :: [Disaster] web: Loja fora: cenario web falhou
+01:41:21 event 29 status 1 retries 0 erro=- :: [RESOLVIDO] api: CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+01:41:30 event 21 status 1 retries 0 erro=- :: [ESCALONAMENTO] db: PostgreSQL: Service has been restarted (sem reconhecimento)
+01:41:31 event 30 status 1 retries 0 erro=- :: [RESOLVIDO] web: Loja fora: cenario web falhou
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:42:42-03:00

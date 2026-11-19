@@ -1,0 +1,103 @@
+# Teste T17 - Z8 notificacao - midia de e-mail, usuario, acao, alertas
+# Inicio (date -Is): 2026-11-19T00:42:46-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Nenhuma midia do projeto, nenhuma acao do projeto e nenhum alerta: o provisionamento parou antes do passo 7.
+
+# NOTA: Nao foi lido o .env (segredos); nao e possivel afirmar aqui se as variaveis SMTP estao preenchidas.
+
+$ python3 -I validacao/etapa3/zapi.py mediatype.get '{"output":["name","smtp_server","smtp_port","smtp_security","smtp_authentication","status"],"filter":{"type":"0"}}' | head -60
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "name": "Email",
+   "smtp_server": "mail.example.com",
+   "smtp_port": "25",
+   "smtp_security": "0",
+   "smtp_authentication": "0",
+   "status": "1"
+  },
+  {
+   "name": "Email (HTML)",
+   "smtp_server": "mail.example.com",
+   "smtp_port": "25",
+   "smtp_security": "0",
+   "smtp_authentication": "0",
+   "status": "1"
+  },
+  {
+   "name": "Gmail",
+   "smtp_server": "smtp.gmail.com",
+   "smtp_port": "587",
+   "smtp_security": "1",
+   "smtp_authentication": "1",
+   "status": "1"
+  },
+  {
+   "name": "Gmail relay",
+   "smtp_server": "smtp-relay.gmail.com",
+   "smtp_port": "587",
+   "smtp_security": "1",
+   "smtp_authentication": "0",
+   "status": "1"
+  },
+  {
+   "name": "Office365",
+   "smtp_server": "smtp.office365.com",
+   "smtp_port": "587",
+   "smtp_security": "1",
+   "smtp_authentication": "1",
+   "status": "1"
+  },
+  {
+   "name": "Office365 relay",
+   "smtp_server": "example-com.mail.protection.outlook.com",
+   "smtp_port": "25",
+   "smtp_security": "1",
+   "smtp_authentication": "0",
+   "status": "1"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py mediatype.get '{"output":["name"],"search":{"name":["Caf"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py action.get '{"output":["name","status"],"search":{"name":["Caf"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py user.get '{"output":["username"],"selectMedias":"extend","filter":{"username":["Admin"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "username": "Admin",
+   "medias": []
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py alert.get '{"output":["alertid","status","error","subject"],"limit":30}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:47-03:00

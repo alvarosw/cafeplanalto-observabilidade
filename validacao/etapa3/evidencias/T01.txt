@@ -1,0 +1,225 @@
+# Teste T01 - idempotencia
+# Inicio (date -Is): 2026-11-19T01:24:02-03:00
+
+$ python3 -I validacao/etapa3/tmp/contar.py  (contagem ANTES do segundo provisionamento)
+{
+ "actions": 6,
+ "actions_nomes": [
+  "Auto discovery. Linux servers.",
+  "Notificar problemas Café Planalto",
+  "Report not supported items",
+  "Report not supported low level discovery rules",
+  "Report problems to Zabbix administrators",
+  "Report unknown triggers"
+ ],
+ "dashboards": 4,
+ "dashboards_nomes": [
+  "Café Planalto - Infraestrutura",
+  "Global view",
+  "Zabbix server",
+  "Zabbix server health"
+ ],
+ "dependencias_flags0": 996,
+ "dependencias_flags4": 48,
+ "hosts_duplicados_nome_tecnico": {},
+ "hosts_por_flags": {
+  "0": 11
+ },
+ "hosts_status_por_flags": {
+  "flags=0_status=0": 10,
+  "flags=0_status=1": 1
+ },
+ "hosts_total": 11,
+ "httptests": 1,
+ "httptests_nomes": [
+  "Loja"
+ ],
+ "maps": 2,
+ "maps_nomes": [
+  "Café Planalto - Topologia",
+  "Local network"
+ ],
+ "mediatypes": 41,
+ "mediatypes_nomes": [
+  "Brevis.one",
+  "Discord",
+  "Email",
+  "Email (HTML)",
+  "Email Café Planalto",
+  "Event-Driven Ansible",
+  "Express.ms",
+  "GLPI",
+  "GitHub",
+  "Gmail",
+  "Gmail relay",
+  "IBM Maximo Service Request",
+  "Jira",
+  "Jira Service Management",
+  "Line",
+  "MS Teams Workflow",
+  "ManageEngine ServiceDesk",
+  "MantisBT",
+  "Mattermost",
+  "OTRS CE",
+  "Office365",
+  "Office365 relay",
+  "Opsgenie",
+  "PagerDuty",
+  "Push notification",
+  "Pushover",
+  "Redmine",
+  "Rocket.Chat",
+  "SIGNL4",
+  "SMS",
+  "ServiceNow",
+  "Slack",
+  "SolarWinds Service Desk",
+  "SysAid",
+  "TOPdesk",
+  "Telegram",
+  "VictorOps",
+  "Zammad",
+  "Zendesk",
+  "iLert",
+  "iTop"
+ ],
+ "templates": 394,
+ "triggers_flags0": 3771,
+ "triggers_flags0_com_dependencia": 834,
+ "triggers_flags4": 109,
+ "triggers_por_flags": {
+  "0": 3771,
+  "4": 109
+ },
+ "triggers_total": 3880
+}
+[exit=0]
+
+$ make zabbix-provision
+docker run --rm --network clab-mgmt --env-file /home/albus/development/ifba/redes/.env -v /home/albus/development/ifba/redes/zabbix:/zabbix:ro python:3.12-alpine \
+  python3 -I /zabbix/provisionar.py --url http://172.30.0.200:8080 --modo provisionar --timeout 300
+[ok] API pronta; login como Admin
+== etapa 3a
+   proxy proxy-filial: existente
+   importado config/3a/01-grupos.yaml (0.1 s)
+   importado config/3a/02-templates-cp-icmp.yaml (0.2 s)
+   importado config/3a/02-templates-cp-loja.yaml (0.2 s)
+   importado config/3a/02-templates-cp-postgresql-agent2.yaml (0.5 s)
+   importado config/3a/02-templates-cp-snmp.yaml (0.3 s)
+   importado config/3a/03-hosts.yaml (0.2 s)
+   host filial-local: monitorado pelo proxy proxy-filial
+== etapa 3b
+   importado config/3b/01-hosts.yaml (0.1 s)
+   -- cenario web, itens e triggers
+   cenario Loja (web): sem mudancas
+   item zabbix-server: zabbix[proxy,proxy-filial,lastaccess] (atualizado)
+   item api: net.tcp.service[http,,8000] (atualizado)
+   -- dependencias
+   dependencia: filial-local: CP filial: loja inacessivel a partir da filial -> 1 pai(s)
+   importado config/3b/mapa-topologia.yaml (0.1 s)
+   -- notificacao
+   midia Email Café Planalto: configurada (SMTP smtp.gmail.com)
+   usuario Admin: midia de e-mail para <destinatario-do-.env>
+   acao Notificar problemas Café Planalto: atualizada
+   -- dashboard
+   dashboard Café Planalto - Infraestrutura: atualizado
+[ok] provisionamento concluido
+[exit=0] duracao_s=11
+
+$ python3 -I validacao/etapa3/tmp/contar.py  (contagem DEPOIS)
+[exit=0]
+{
+ "actions": 6,
+ "actions_nomes": [
+  "Auto discovery. Linux servers.",
+  "Notificar problemas Café Planalto",
+  "Report not supported items",
+  "Report not supported low level discovery rules",
+  "Report problems to Zabbix administrators",
+  "Report unknown triggers"
+ ],
+ "dashboards": 4,
+ "dashboards_nomes": [
+  "Café Planalto - Infraestrutura",
+  "Global view",
+  "Zabbix server",
+  "Zabbix server health"
+ ],
+ "dependencias_flags0": 996,
+ "dependencias_flags4": 48,
+ "hosts_duplicados_nome_tecnico": {},
+ "hosts_por_flags": {
+  "0": 11
+ },
+ "hosts_status_por_flags": {
+  "flags=0_status=0": 10,
+  "flags=0_status=1": 1
+ },
+ "hosts_total": 11,
+ "httptests": 1,
+ "httptests_nomes": [
+  "Loja"
+ ],
+ "maps": 2,
+ "maps_nomes": [
+  "Café Planalto - Topologia",
+  "Local network"
+ ],
+ "mediatypes": 41,
+ "mediatypes_nomes": [
+  "Brevis.one",
+  "Discord",
+  "Email",
+  "Email (HTML)",
+  "Email Café Planalto",
+  "Event-Driven Ansible",
+  "Express.ms",
+  "GLPI",
+  "GitHub",
+  "Gmail",
+  "Gmail relay",
+  "IBM Maximo Service Request",
+  "Jira",
+  "Jira Service Management",
+  "Line",
+  "MS Teams Workflow",
+  "ManageEngine ServiceDesk",
+  "MantisBT",
+  "Mattermost",
+  "OTRS CE",
+  "Office365",
+  "Office365 relay",
+  "Opsgenie",
+  "PagerDuty",
+  "Push notification",
+  "Pushover",
+  "Redmine",
+  "Rocket.Chat",
+  "SIGNL4",
+  "SMS",
+  "ServiceNow",
+  "Slack",
+  "SolarWinds Service Desk",
+  "SysAid",
+  "TOPdesk",
+  "Telegram",
+  "VictorOps",
+  "Zammad",
+  "Zendesk",
+  "iLert",
+  "iTop"
+ ],
+ "templates": 394,
+ "triggers_flags0": 3771,
+ "triggers_flags0_com_dependencia": 834,
+ "triggers_flags4": 109,
+ "triggers_por_flags": {
+  "0": 3771,
+  "4": 109
+ },
+ "triggers_total": 3880
+}
+
+$ diff contagem_antes contagem_depois
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:24:14-03:00

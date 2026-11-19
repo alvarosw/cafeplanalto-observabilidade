@@ -1,0 +1,39 @@
+{
+  "_comentario": "Dashboard global 'Café Planalto - Infraestrutura' (etapa 3b). Criado/atualizado pela API (provisionar.py: aplicar_dashboard). Campos: tipo int|str|grupo|host|item|mapa; host/grupo/mapa/item sao resolvidos por nome (item = [host, chave] ou nome). Grade de 72 colunas.",
+  "nome": "Café Planalto - Infraestrutura",
+  "paginas": [
+    {
+      "nome": "Visão geral",
+      "widgets": [
+        {"tipo": "problems", "nome": "Problemas ativos", "x": 0, "y": 0, "largura": 36, "altura": 8, "campos": []},
+        {"tipo": "map", "nome": "Topologia", "x": 36, "y": 0, "largura": 36, "altura": 8,
+         "campos": [{"tipo": "mapa", "nome": "sysmapid.0", "valor": "Café Planalto - Topologia"}]},
+        {"tipo": "problemsbysv", "nome": "Problemas por severidade", "x": 0, "y": 8, "largura": 24, "altura": 4, "campos": []},
+        {"tipo": "hostavail", "nome": "Disponibilidade dos hosts", "x": 24, "y": 8, "largura": 48, "altura": 4,
+         "campos": [{"tipo": "grupo", "nome": "groupids", "valor": "CP Servidores"},
+                    {"tipo": "grupo", "nome": "groupids", "valor": "CP Roteadores"},
+                    {"tipo": "grupo", "nome": "groupids", "valor": "CP Filial"}]},
+        {"tipo": "svggraph", "nome": "Latência do enlace WAN (ICMP até r-filial)", "x": 0, "y": 12, "largura": 36, "altura": 6,
+         "campos": [{"tipo": "host", "nome": "ds.0.hosts", "valor": "r-filial"},
+                    {"tipo": "str", "nome": "ds.0.items", "valor": "ICMP: tempo de resposta"}]},
+        {"tipo": "svggraph", "nome": "Perda de pacotes do enlace WAN", "x": 36, "y": 12, "largura": 36, "altura": 6,
+         "campos": [{"tipo": "host", "nome": "ds.0.hosts", "valor": "r-filial"},
+                    {"tipo": "str", "nome": "ds.0.items", "valor": "ICMP: perda de pacotes"}]},
+        {"tipo": "svggraph", "nome": "Tráfego da eth1 do r-matriz (WAN)", "x": 0, "y": 18, "largura": 36, "altura": 6,
+         "campos": [{"tipo": "host", "nome": "ds.0.hosts", "valor": "r-matriz"},
+                    {"tipo": "str", "nome": "ds.0.items", "valor": "Interface eth1: bits recebidos"},
+                    {"tipo": "host", "nome": "ds.1.hosts", "valor": "r-matriz"},
+                    {"tipo": "str", "nome": "ds.1.items", "valor": "Interface eth1: bits enviados"}]},
+        {"tipo": "svggraph", "nome": "Loja: tempo de resposta do cenário web", "x": 36, "y": 18, "largura": 36, "altura": 6,
+         "campos": [{"tipo": "host", "nome": "ds.0.hosts", "valor": "web"},
+                    {"tipo": "str", "nome": "ds.0.items", "valor": "Response time for step*"}]},
+        {"tipo": "svggraph", "nome": "CPU dos hosts", "x": 0, "y": 24, "largura": 72, "altura": 6,
+         "campos": [{"tipo": "host", "nome": "ds.0.hosts", "valor": "dns"},
+                    {"tipo": "host", "nome": "ds.0.hosts", "valor": "web"},
+                    {"tipo": "host", "nome": "ds.0.hosts", "valor": "api"},
+                    {"tipo": "host", "nome": "ds.0.hosts", "valor": "db"},
+                    {"tipo": "str", "nome": "ds.0.items", "valor": "CPU utilization"}]}
+      ]
+    }
+  ]
+}

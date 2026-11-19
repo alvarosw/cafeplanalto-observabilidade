@@ -1,0 +1,13 @@
+# Grupos da etapa 3a (importados antes dos templates e hosts).
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - name: CP Templates
+      uuid: 1a0fe26a50ff4eb0936111765926dc5d
+  host_groups:
+    - name: CP Servidores
+      uuid: 7b875d56d8534f729064028596dc453b
+    - name: CP Roteadores
+      uuid: 49a6c4fd9d2e4a3ea717f9b87363227a
+    - name: CP Filial
+      uuid: 6b8d150735f34fd8820066d943f29e58

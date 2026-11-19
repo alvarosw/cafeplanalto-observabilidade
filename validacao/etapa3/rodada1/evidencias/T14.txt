@@ -1,0 +1,73 @@
+# Teste T14 - Falha 7 - docker stop dns: CP DNS na api e Loja fora
+# Inicio (date -Is): 2026-11-19T00:42:44-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: CP DNS em 00:35:06 (7 s apos o stop em 00:34:59). Loja fora em 00:35:01 (2 s). Recuperacao: CP DNS 00:36:36 (3 s apos start), Loja fora 00:37:01.
+
+$ cat validacao/etapa3/tmp/t14-poll.txt | head -n 30
++  0.1s NOVO evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] evento_clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
++  0.1s NOVO evento=113 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.1s NOVO evento=114 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.1s NOVO evento=115 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.1s NOVO evento=116 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.1s NOVO evento=117 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  0.1s NOVO evento=118 sev=MEDIA suprimido=False hosts=['db'] evento_clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
++  5.4s NOVO evento=129 sev=DESASTRE suprimido=False hosts=['web'] evento_clock=00:35:01 | Loja fora: cenario web falhou
++ 10.5s NOVO evento=130 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++ 10.5s NOVO evento=131 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++ 10.5s NOVO evento=132 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++ 10.5s NOVO evento=133 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++ 10.5s NOVO evento=134 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++ 10.5s NOVO evento=135 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+FINAL problemas (suprimidos incluidos): 14
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=113 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=114 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=115 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=116 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=117 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=118 sev=MEDIA suprimido=False hosts=['db'] clock=00:28:29 | PostgreSQL: Service has been restarted (uptime < 10m)
+  evento=129 sev=DESASTRE suprimido=False hosts=['web'] clock=00:35:01 | Loja fora: cenario web falhou
+  evento=130 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+  evento=131 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+  evento=132 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+  evento=133 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+  evento=134 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+  evento=135 sev=ALTA suprimido=False hosts=['api'] clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py item.get '{"output":["key_","lastvalue","lastclock"],"hostids":["10831"],"search":{"key_":["zabbix[host,agent,available]"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "72669",
+   "key_": "zabbix[host,agent,available]",
+   "lastclock": "1795059729",
+   "lastvalue": "1"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t14-resolucao.txt | tail -n 8
++  0.1s NOVO evento=130 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++  0.1s NOVO evento=131 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++  0.1s NOVO evento=132 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++  0.1s NOVO evento=133 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++  0.1s NOVO evento=134 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
++  0.1s NOVO evento=135 sev=ALTA suprimido=False hosts=['api'] evento_clock=00:35:06 | CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)
+FINAL problemas (suprimidos incluidos): 1
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py problem.get '{"output":["eventid","name","clock","r_clock"],"eventids":["129","130"],"recent":true}'
+{
+ "jsonrpc": "2.0",
+ "result": [],
+ "id": 1
+}
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:45-03:00

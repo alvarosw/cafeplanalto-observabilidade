@@ -1,0 +1,67 @@
+# Teste T10 - Falha 2 - rota 172.20.20.0/24 removida no r-matriz: filial inacessivel com enlace ativo
+# Inicio (date -Is): 2026-11-19T00:42:43-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA DE REEXECUCAO: ao gerar esta evidencia, os comandos de falha e restauracao listados abaixo foram executados de novo, curtos, so para registrar a saida. As medicoes de tempo vem das execucoes originais (saidas de poll em tmp/, ja descritas nas NOTAs). O estado final foi verificado: sem falha ativa.
+# NOTA: Problema correto em 00:23:29 (12 s apos a remocao): 'Filial inacessivel com enlace WAN ativo'. 'Enlace WAN fora' nao apareceu.
+
+# NOTA: Filhos (cliente-carga, sonda e 'Proxy da filial sem comunicacao') nao foram suprimidos: dependencias nao aplicadas (ver T08).
+
+$ docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24
+(sem saida)
+[exit=0]
+
+$ cat validacao/etapa3/tmp/t10-poll.txt
++  0.1s NOVO evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] evento_clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
++ 15.7s NOVO evento=63 sev=ALTA suprimido=False hosts=['r-matriz', 'r-filial', 'cliente-carga', 'sonda'] evento_clock=00:23:29 | Filial inacessível com enlace WAN ativo (provável problema de roteamento)
++ 26.1s NOVO evento=64 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=65 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=66 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=67 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=68 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=69 sev=ALTA suprimido=False hosts=['cliente-carga'] evento_clock=00:23:37 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=70 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=71 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=72 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=73 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=74 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 26.1s NOVO evento=75 sev=ALTA suprimido=False hosts=['sonda'] evento_clock=00:23:39 | CP ICMP: host inacessivel por ICMP
++ 62.4s NOVO evento=76 sev=ALTA suprimido=False hosts=['zabbix-server'] evento_clock=00:24:17 | Proxy da filial sem comunicação
+FINAL problemas (suprimidos incluidos): 15
+  evento=2 sev=MEDIA suprimido=False hosts=['Zabbix server'] clock=00:13:26 | Linux: Zabbix agent is not available (for 3m)
+  evento=63 sev=ALTA suprimido=False hosts=['r-matriz', 'r-filial', 'cliente-carga', 'sonda'] clock=00:23:29 | Filial inacessível com enlace WAN ativo (provável problema de roteamento)
+  evento=64 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=65 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=66 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=67 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=68 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=69 sev=ALTA suprimido=False hosts=['cliente-carga'] clock=00:23:37 | CP ICMP: host inacessivel por ICMP
+  evento=70 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=71 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=72 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=73 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=74 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=75 sev=ALTA suprimido=False hosts=['sonda'] clock=00:23:39 | CP ICMP: host inacessivel por ICMP
+  evento=76 sev=ALTA suprimido=False hosts=['zabbix-server'] clock=00:24:17 | Proxy da filial sem comunicação
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py item.get '{"output":["key_","lastvalue","lastclock"],"hostids":["10835"],"search":{"key_":["cp.if.oper[eth1]"]}}'
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "73618",
+   "key_": "cp.if.oper[eth1]",
+   "lastclock": "1795059754",
+   "lastvalue": "1"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2
+(sem saida)
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:44-03:00

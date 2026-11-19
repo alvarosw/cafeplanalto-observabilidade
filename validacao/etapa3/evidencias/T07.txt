@@ -1,0 +1,151 @@
+# Teste T07 - Z5: cenario web 2 passos (200/201, required strings)
+# Inicio (date -Is): 2026-11-19T01:26:34-03:00
+
+$ httptest.get Loja (passos)
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "httptestid": "1",
+   "name": "Loja",
+   "delay": "30s",
+   "status": "0",
+   "hostid": "10823",
+   "steps": [
+    {
+     "no": "1",
+     "name": "Catalogo",
+     "url": "http://loja.cafeplanalto.lab/api/produtos",
+     "posts": "",
+     "status_codes": "200",
+     "required": "Arabica",
+     "timeout": "5s"
+    },
+    {
+     "no": "2",
+     "name": "Pedido",
+     "url": "http://loja.cafeplanalto.lab/api/pedidos",
+     "posts": "{\"produto_id\": 1, \"quantidade\": 1}",
+     "status_codes": "201",
+     "required": "valor_reais",
+     "timeout": "5s"
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ item.get web.test.* (ultimos valores)
+[exit=0]
+
+$ history (ultimas 5) web.test.fail[Loja] e web.test.rspcode
+# (consulta de historico feita abaixo)
+$ item.get web.test.* com webitems=true (itens do cenario)
+   "name": "Failed step of scenario \"Loja\".",
+   "key_": "web.test.fail[Loja]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "0"
+   "name": "Last error message of scenario \"Loja\".",
+   "key_": "web.test.error[Loja]",
+   "state": "0",
+   "lastclock": "0",
+   "lastvalue": ""
+   "name": "Download speed for scenario \"Loja\".",
+   "key_": "web.test.in[Loja,,bps]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "22189"
+   "name": "Response code for step \"Catalogo\" of scenario \"Loja\".",
+   "key_": "web.test.rspcode[Loja,Catalogo]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "200"
+   "name": "Response time for step \"Catalogo\" of scenario \"Loja\".",
+   "key_": "web.test.time[Loja,Catalogo,resp]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "0.027273"
+   "name": "Download speed for step \"Catalogo\" of scenario \"Loja\".",
+   "key_": "web.test.in[Loja,Catalogo,bps]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "41266"
+   "name": "Response code for step \"Pedido\" of scenario \"Loja\".",
+   "key_": "web.test.rspcode[Loja,Pedido]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "201"
+   "name": "Response time for step \"Pedido\" of scenario \"Loja\".",
+   "key_": "web.test.time[Loja,Pedido,resp]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "0.034069"
+   "name": "Download speed for step \"Pedido\" of scenario \"Loja\".",
+   "key_": "web.test.in[Loja,Pedido,bps]",
+   "state": "0",
+   "lastclock": "1795062392",
+   "lastvalue": "3112"
+[exit=0]
+
+$ history.get ultimas 4 amostras web.test.fail[Loja], web.test.rspcode[Loja,Catalogo], web.test.rspcode[Loja,Pedido] (type 3 uint)
+# chave: web.test.fail[Loja]
+# chave: web.test.rspcode[Loja,Catalogo]
+# chave: web.test.rspcode[Loja,Pedido]
+# chave: web.test.in[Loja,,bps]
+# (historico via API abaixo)
+
+$ history.get ultimas 5 amostras: fail[Loja] 72607, error[Loja] 72608, rspcode Catalogo 72609, rspcode Pedido 72612
+   "itemid": "72607",
+   "clock": "1795062392",
+   "value": "0"
+   "itemid": "72612",
+   "clock": "1795062392",
+   "value": "201"
+   "itemid": "72609",
+   "clock": "1795062392",
+   "value": "200"
+   "itemid": "72612",
+   "clock": "1795062361",
+   "value": "201"
+   "itemid": "72609",
+   "clock": "1795062361",
+   "value": "200"
+   "itemid": "72607",
+   "clock": "1795062361",
+   "value": "0"
+   "itemid": "72612",
+   "clock": "1795062331",
+   "value": "201"
+   "itemid": "72609",
+   "clock": "1795062331",
+   "value": "200"
+   "itemid": "72607",
+   "clock": "1795062331",
+   "value": "0"
+   "itemid": "72612",
+   "clock": "1795062301",
+   "value": "201"
+   "itemid": "72609",
+   "clock": "1795062301",
+   "value": "200"
+   "itemid": "72607",
+   "clock": "1795062301",
+   "value": "0"
+   "itemid": "72612",
+   "clock": "1795062271",
+   "value": "201"
+   "itemid": "72609",
+   "clock": "1795062271",
+   "value": "200"
+   "itemid": "72607",
+   "clock": "1795062271",
+   "value": "0"
+[exit=0]
+
+$ screenshot Web monitoring (host web)
+screenshot_ok /work/evidencias/T07-web.png url=http://172.30.0.200:8080/zabbix.php?action=web.view&filter_hostids%5B%5D=10823&filter_set=1
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:26:53-03:00

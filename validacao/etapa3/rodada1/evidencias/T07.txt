@@ -1,0 +1,139 @@
+# Teste T07 - Z5 - cenario web (2 passos, codigo e conteudo) e itens web.test.* com ultima execucao OK
+# Inicio (date -Is): 2026-11-19T00:42:42-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Sem webitems=true a API nao devolve os itens web.test.* (comportamento da API 8.0).
+
+$ python3 -I validacao/etapa3/zapi.py httptest.get '{"output":["httptestid","name","delay","retries"],"selectSteps":"extend","filter":{"name":["Loja"]}}' | head -70
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "httptestid": "1",
+   "name": "Loja",
+   "delay": "30s",
+   "retries": "1",
+   "steps": [
+    {
+     "httpstepid": "1",
+     "httptestid": "1",
+     "name": "Catalogo",
+     "no": "1",
+     "url": "http://loja.cafeplanalto.lab/api/produtos",
+     "timeout": "5s",
+     "posts": "",
+     "required": "Arabica",
+     "status_codes": "200",
+     "follow_redirects": "1",
+     "retrieve_mode": "0",
+     "post_type": "0",
+     "headers": [],
+     "variables": [],
+     "query_fields": []
+    },
+    {
+     "httpstepid": "2",
+     "httptestid": "1",
+     "name": "Pedido",
+     "no": "2",
+     "url": "http://loja.cafeplanalto.lab/api/pedidos",
+     "timeout": "5s",
+     "posts": "{\"produto_id\": 1, \"quantidade\": 1}",
+     "required": "valor_reais",
+     "status_codes": "201",
+     "follow_redirects": "1",
+     "retrieve_mode": "0",
+     "post_type": "0",
+     "headers": [
+      {
+       "name": "Content-Type",
+       "value": "application/json"
+      }
+     ],
+     "variables": [],
+     "query_fields": []
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ python3 -I validacao/etapa3/zapi.py item.get '{"output":["key_","lastvalue","lastclock","delay"],"hostids":["10832"],"webitems":true,"search":{"key_":["web.test"]}}' | head -80
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "73108",
+   "key_": "web.test.in[Loja,,bps]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "32917"
+  },
+  {
+   "itemid": "73109",
+   "key_": "web.test.fail[Loja]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "73110",
+   "key_": "web.test.error[Loja]",
+   "delay": "30s",
+   "lastclock": "1795059391",
+   "lastvalue": "Could not resolve host: loja.cafeplanalto.lab (Could not contact DNS servers)"
+  },
+  {
+   "itemid": "73111",
+   "key_": "web.test.rspcode[Loja,Catalogo]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "200"
+  },
+  {
+   "itemid": "73112",
+   "key_": "web.test.time[Loja,Catalogo,resp]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "0.017577"
+  },
+  {
+   "itemid": "73113",
+   "key_": "web.test.in[Loja,Catalogo,bps]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "64058"
+  },
+  {
+   "itemid": "73114",
+   "key_": "web.test.rspcode[Loja,Pedido]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "201"
+  },
+  {
+   "itemid": "73115",
+   "key_": "web.test.time[Loja,Pedido,resp]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "0.060219"
+  },
+  {
+   "itemid": "73116",
+   "key_": "web.test.in[Loja,Pedido,bps]",
+   "delay": "30s",
+   "lastclock": "1795059751",
+   "lastvalue": "1777"
+  }
+ ],
+ "id": 1
+}
+[exit=0]
+
+$ ls -la validacao/etapa3/evidencias/T07-web.png
+-rw-r--r-- 1 albus albus 73463 Nov 19 00:39 validacao/etapa3/evidencias/T07-web.png
+[exit=0]
+
+# Fim (date -Is): 2026-11-19T00:42:42-03:00

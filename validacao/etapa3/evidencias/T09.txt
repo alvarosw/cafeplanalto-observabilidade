@@ -1,0 +1,80 @@
+# Teste T09 - Falha 1: enlace WAN (eth1 do r-filial) derrubado
+# Inicio (date -Is): 2026-11-19T01:27:48-03:00
+
+$ docker exec clab-cafeplanalto-r-filial ip -br link show eth1  (antes)
+eth1@if3518      UP             aa:c1:ab:75:b6:dc <BROADCAST,MULTICAST,UP,LOWER_UP> 
+[exit=0]
+
+$ INJECAO: docker exec clab-cafeplanalto-r-filial ip link set eth1 down
+# T0 (injecao) = 2026-11-19T01:27:48-03:00
+[exit=0]
+
+$ poll janela 90 s (problem.get; padrao 'Enlace WAN fora'; tempo relativo a T0)
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['2', '4']
+[t=0.3s] problemas NOVOS ativos: 0
+[t=8.7s] problemas NOVOS ativos: 1
+      eventid=6 suppressed=0 :: Enlace WAN fora
+[t=8.7s] DETECTADO (primeiro problema nao suprimido que casa com o padrao): Enlace WAN fora
+[t=90.6s] LIMITE de 90s atingido
+RESUMO modo=janela detectado_s=8.7 novos_nao_suprimidos=1 novos_suprimidos=0 novos_total=1 fim_t=90.6s
+[exit=0]
+
+$ screenshot Problems durante a falha (problem.view)
+screenshot_ok /work/evidencias/T09-problems-wan.png url=http://172.30.0.200:8080/zabbix.php?show=1&name=&inventory%5B0%5D%5Bfield%5D=type&inventory%5B0%5D%5Bvalue%5D=&evaltype=0&tags%5B0%5D%5Btag%5D=&tags%5B0%5D%5Boperator%5D=0&tags%5B0%5D%5Bvalue%5D=&acknowledgement_status=0&filter_name=&filter_show_counter=0&filter_custom_time=0&age_state=0&show_symptoms=0&show_suppressed=0&acknowledged_by_me=0&action=problem.view
+
+$ screenshot mapa 'Café Planalto - Topologia' durante a falha (map.view sysmapid=2)
+screenshot_ok /work/evidencias/T09-mapa-falha.png url=http://172.30.0.200:8080/zabbix.php?action=map.view&sysmapid=2
+
+$ event.get do periodo (desde T0), todos os eventos (value 1=problema, 0=recuperacao) e suppressed
+   "eventid": "6",
+   "name": "Enlace WAN fora",
+   "value": "1",
+   "clock": "1795062475",
+   "suppressed": "0"
+   "eventid": "7",
+   "name": "Linux: sda: Disk read/write request responses are too high (read > 20 ms for 15m or write > 20 ms for 15m)",
+   "value": "0",
+   "clock": "1795062530",
+   "suppressed": "0"
+   "eventid": "8",
+   "name": "PostgreSQL: Service has been restarted (uptime < 10m)",
+   "value": "0",
+   "clock": "1795062569",
+   "suppressed": "0"
+[exit=0]
+
+$ RESTAURACAO: docker exec clab-cafeplanalto-r-filial ip link set eth1 up
+# T1 (restauracao) = 2026-11-19T01:29:39-03:00
+[exit=0]
+
+$ poll resolver 150 s (T0 = restauracao)
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['6']
+[t=0.3s] problemas NOVOS ativos: 0
+[t=6.6s] problemas NOVOS ativos: 1
+      eventid=10 suppressed=0 :: CP filial: loja inacessivel a partir da filial
+[t=6.6s] RESOLVIDO: nenhum problema com o padrao segue ativo
+RESUMO modo=resolver detectado_s=None novos_nao_suprimidos=1 novos_suprimidos=0 novos_total=1 fim_t=6.7s
+[exit=0]
+
+$ screenshot mapa normal apos resolucao
+screenshot_ok /work/evidencias/T09-mapa-ok.png url=http://172.30.0.200:8080/zabbix.php?action=map.view&sysmapid=2
+# Fim (date -Is): 2026-11-19T01:29:57-03:00
+
+# REVISAO (mesmo periodo, event.get apos o teste; ids ordenados por criacao; clock = instante do evento):
+#   eventid=6 clock=1795062475 value=1 suppressed=0 :: Enlace WAN fora
+#   eventid=10 clock=1795062495 value=1 suppressed=0 :: CP filial: loja inacessivel a partir da filial
+#   eventid=7 clock=1795062530 value=0 suppressed=0 :: Linux: sda: Disk read/write request responses are too high (read > 20 ms for 15m or write > 20 ms for 15m)
+#   eventid=8 clock=1795062569 value=0 suppressed=0 :: PostgreSQL: Service has been restarted (uptime < 10m)
+#   eventid=9 clock=1795062585 value=0 suppressed=0 :: Enlace WAN fora
+#   eventid=12 clock=1795062585 value=0 suppressed=0 :: CP filial: loja inacessivel a partir da filial
+#   eventid=11 clock=1795062589 value=1 suppressed=0 :: SNMP do roteador da filial sem resposta
+#   eventid=13 clock=1795062599 value=0 suppressed=0 :: SNMP do roteador da filial sem resposta
+$ bonus proxy: history icmpping do filial-local (itens icmpping[172.20.20.1|.20|.30]) na janela, lacunas
+itemid 72602: amostras=25 primeira=1795062400 ultima=1795062640 maior_lacuna_s=10
+   valores distintos=['1']
+itemid 72603: amostras=25 primeira=1795062400 ultima=1795062640 maior_lacuna_s=10
+   valores distintos=['1']
+itemid 72604: amostras=25 primeira=1795062400 ultima=1795062640 maior_lacuna_s=10
+   valores distintos=['1']
+[exit=0]
+# Fim bonus (date -Is): 2026-11-19T01:30:50-03:00

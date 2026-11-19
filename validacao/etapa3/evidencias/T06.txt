@@ -1,0 +1,61 @@
+# Teste T06 - Z4: ICMP (ping, perda, latencia) em r-matriz, r-filial, cliente-carga, sonda
+# Inicio (date -Is): 2026-11-19T01:26:18-03:00
+
+$ item.get icmp (ping/loss/sec) nos 4 hosts
+   "key_": "icmpping",
+   "state": "0",
+   "lastclock": "1795062375",
+   "lastvalue": "1"
+   "key_": "icmppingloss",
+   "state": "0",
+   "lastclock": "1795062375",
+   "lastvalue": "0"
+   "key_": "icmppingsec",
+   "state": "0",
+   "lastclock": "1795062375",
+   "lastvalue": "0.00013366666666666667"
+$ item.get icmp host=r-filial
+   "key_": "icmpping",
+   "state": "0",
+   "lastclock": "1795062376",
+   "lastvalue": "1"
+   "key_": "icmppingloss",
+   "state": "0",
+   "lastclock": "1795062376",
+   "lastvalue": "0"
+   "key_": "icmppingsec",
+   "state": "0",
+   "lastclock": "1795062376",
+   "lastvalue": "0.00013"
+$ item.get icmp host=cliente-carga
+   "key_": "icmpping",
+   "state": "0",
+   "lastclock": "1795062377",
+   "lastvalue": "1"
+   "key_": "icmppingloss",
+   "state": "0",
+   "lastclock": "1795062377",
+   "lastvalue": "0"
+   "key_": "icmppingsec",
+   "state": "0",
+   "lastclock": "1795062377",
+   "lastvalue": "0.00013433333333333334"
+$ item.get icmp host=sonda
+   "key_": "icmpping",
+   "state": "0",
+   "lastclock": "1795062368",
+   "lastvalue": "1"
+   "key_": "icmppingloss",
+   "state": "0",
+   "lastclock": "1795062368",
+   "lastvalue": "0"
+   "key_": "icmppingsec",
+   "state": "0",
+   "lastclock": "1795062368",
+   "lastvalue": "0.00014900000000000002"
+[exit=0]
+
+$ screenshot grafico latencia+perda r-filial (history.php showgraph, itens 72589 e 72588, periodo 15 min)
+screenshot_ok /work/evidencias/T06-icmp-wan.png url=http://172.30.0.200:8080/history.php?action=showgraph&itemids%5B%5D=72589&itemids%5B%5D=72588&period=900
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:26:27-03:00

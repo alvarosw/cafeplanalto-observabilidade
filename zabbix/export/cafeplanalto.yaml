@@ -1,0 +1,3203 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: 1a0fe26a50ff4eb0936111765926dc5d
+      name: 'CP Templates'
+    - uuid: 748ad4d098d447d492bb935c907f652f
+      name: Templates/Databases
+  host_groups:
+    - uuid: 6b8d150735f34fd8820066d943f29e58
+      name: 'CP Filial'
+    - uuid: 49a6c4fd9d2e4a3ea717f9b87363227a
+      name: 'CP Roteadores'
+    - uuid: 7b875d56d8534f729064028596dc453b
+      name: 'CP Servidores'
+  templates:
+    - uuid: 823ff9ac760148e4b0c7d97dc04caeb3
+      template: 'CP ICMP Ping'
+      name: 'CP ICMP Ping'
+      description: 'Ping ICMP (resposta, perda e latencia) a cada 10 s, usado nos roteadores e nos hosts da filial.'
+      groups:
+        - name: 'CP Templates'
+      items:
+        - uuid: f97dc1c52ee64d4d912dbdaffe5fbcb4
+          name: 'ICMP: resposta (1 = ok, 0 = sem resposta)'
+          type: SIMPLE
+          key: icmpping
+          delay: 10s
+          triggers:
+            - uuid: 6759bdcf14154cfba77634cb4728cd12
+              expression: 'max(/CP ICMP Ping/icmpping,#3)=0'
+              name: 'CP ICMP: host inacessivel por ICMP'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 4f96f0983dc3445eac3e8bb9ca7e4fd1
+          name: 'ICMP: perda de pacotes'
+          type: SIMPLE
+          key: icmppingloss
+          delay: 10s
+          value_type: FLOAT
+          units: '%'
+          triggers:
+            - uuid: 7ed873ca2fb74062a3afcb3397a29c88
+              expression: 'min(/CP ICMP Ping/icmppingloss,1m)>20 and min(/CP ICMP Ping/icmppingloss,1m)<100'
+              name: 'CP ICMP: perda de pacotes acima de 20%'
+              priority: WARNING
+        - uuid: f7ffa984ed1947d392be45be5560b9ec
+          name: 'ICMP: tempo de resposta'
+          type: SIMPLE
+          key: icmppingsec
+          delay: 10s
+          value_type: FLOAT
+          units: s
+          triggers:
+            - uuid: 3f19c0c5cd0d4f7fb87a95164cc792f6
+              expression: 'min(/CP ICMP Ping/icmppingsec,3m)>0.2'
+              name: 'CP ICMP: latencia acima de 200 ms'
+              priority: WARNING
+    - uuid: df278d9bb4d04610a33b1ac47d717691
+      template: 'CP Interfaces SNMP'
+      name: 'CP Interfaces SNMP'
+      description: 'Interfaces via SNMP (v2c ou v3) com descoberta automatica (LLD).'
+      groups:
+        - name: 'CP Templates'
+      discovery_rules:
+        - uuid: feb43513a5be4901b500cf7ea3eb2ecb
+          name: 'Descoberta de interfaces'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18]'
+          key: cp.if.discovery
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#IFNAME}'
+                value: '{$CP.IF.NAME.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+          item_prototypes:
+            - uuid: 38cdb090d7c7467093e18f7985ddf770
+              name: 'Interface {#IFNAME}: erros de entrada'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+              key: 'cp.if.err.in[{#IFNAME}]'
+              delay: 15s
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+            - uuid: 572ec2976600485297f5b7bc83a16811
+              name: 'Interface {#IFNAME}: erros de saida'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+              key: 'cp.if.err.out[{#IFNAME}]'
+              delay: 15s
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+            - uuid: 52ae28a762d74b25963fcc421fd91d38
+              name: 'Interface {#IFNAME}: bits recebidos'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+              key: 'cp.if.in[{#IFNAME}]'
+              delay: 15s
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+            - uuid: deb6920067144ee8a89d883642bebb31
+              name: 'Interface {#IFNAME}: estado operacional (1 = up)'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+              key: 'cp.if.oper[{#IFNAME}]'
+              delay: 10s
+              trigger_prototypes:
+                - uuid: e28ae62b26bf4a6ea301403da6636ae4
+                  expression: 'last(/CP Interfaces SNMP/cp.if.oper[{#IFNAME}])<>1 and {$CP.IF.ALERTA_LINK:"{#IFNAME}"}=1'
+                  name: 'Interface {#IFNAME}: link down'
+                  priority: HIGH
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: 67ab0b9b7efb4a59b398a37800b2df49
+              name: 'Interface {#IFNAME}: bits enviados'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+              key: 'cp.if.out[{#IFNAME}]'
+              delay: 15s
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+      macros:
+        - macro: '{$CP.IF.ALERTA_LINK}'
+          value: '1'
+          description: 'Alerta de link down por interface (1 = alerta). Contexto = nome da interface, ex.: {$CP.IF.ALERTA_LINK:"eth1"}=0 no host desliga o alerta so dessa interface (a WAN e coberta por "Enlace WAN fora").'
+        - macro: '{$CP.IF.NAME.NOT_MATCHES}'
+          value: ^(lo|eth0)$
+          description: 'Interfaces ignoradas na descoberta (lo e eth0 da gerencia fora de banda).'
+    - uuid: 2a809dd1276f401186bce58fb7e8b8ed
+      template: 'CP Loja'
+      name: 'CP Loja'
+      description: 'Resolucao de nomes da loja pelo DNS interno (net.dns a cada 15 s).'
+      groups:
+        - name: 'CP Templates'
+      items:
+        - uuid: 92caa72514634e49abcbf3caf1fcb026
+          name: 'DNS: resolve loja.cafeplanalto.lab via 172.20.10.10 (1 = ok)'
+          key: 'net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]'
+          delay: 15s
+          triggers:
+            - uuid: 53e505e707284e91958c8d88c105cf96
+              expression: 'last(/CP Loja/net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1])=0'
+              name: 'CP DNS: loja.cafeplanalto.lab nao resolve (DNS interno fora)'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability
+    - uuid: 80671a1358214d7ebe2744a3c3750287
+      template: 'CP PostgreSQL by Zabbix agent 2'
+      name: 'CP PostgreSQL by Zabbix agent 2'
+      description: |
+        This template is designed for the deployment of PostgreSQL monitoring by Zabbix via Zabbix agent 2 and uses a loadable plugin to run SQL queries.
+        
+        Setup:
+        
+        1. Deploy Zabbix agent 2 with the PostgreSQL plugin. Starting with Zabbix versions 6.0.10 / 6.2.4 / 6.4 PostgreSQL metrics are moved to a loadable plugin and require installation of a separate package or compilation of the plugin from sources (https://www.zabbix.com/documentation/8.0/manual/extensions/plugins/build).
+        
+        2. Create the PostgreSQL user for monitoring (`<password>` at your discretion) and inherit permissions from the default role `pg_monitor`:
+        CREATE USER zbx_monitor WITH PASSWORD '<PASSWORD>' INHERIT;
+        GRANT pg_monitor TO zbx_monitor;
+        
+        3. Edit the `pg_hba.conf` configuration file to allow connections for the user `zbx_monitor`. You can check the PostgreSQL documentation for examples (https://www.postgresql.org/docs/current/auth-pg-hba-conf.html).
+        
+        4. Set the connection string for the PostgreSQL instance in the `{$PG.CONNSTRING.AGENT2}` macro as URI, such as `<protocol(host:port)>`, or specify the named session - `<sessionname>`.
+        
+        Note: if you want to use SSL/TLS encryption to protect communications with the remote PostgreSQL instance, a named session must be used. In that case, the instance URI should be specified in the `Plugins.PostgreSQL.Sessions.*.Uri` parameter in the PostgreSQL plugin configuration files alongside all the encryption parameters (type, certificate/key filepaths if needed etc.).
+        
+        You can check the PostgreSQL plugin documentation (https://git.zabbix.com/projects/AP/repos/postgresql/browse?at=refs%2Fheads%2Frelease%2F8.0) for details about agent plugin parameters and named sessions.
+        
+        Also, it is assumed that you set up the PostgreSQL instance to work in the desired encryption mode. Check the PostgreSQL documentation (https://www.postgresql.org/docs/current/ssl-tcp.html) for details.
+        
+        Note that plugin TLS certificate validation relies on checking the Subject Alternative Names (SAN) instead of the Common Name (CN), check the cryptography package documentation (https://pkg.go.dev/crypto/x509) for details.
+        
+        For example, to enable required encryption in transport mode without identity checks you could create the file `/etc/zabbix/zabbix_agent2.d/postgresql_myconn.conf` with the following configuration for the named session `myconn` (replace `<instanceip>` with the address of the PostgreSQL instance):
+        Plugins.PostgreSQL.Sessions.myconn.Uri=tcp://<instanceip>:5432
+        Plugins.PostgreSQL.Sessions.myconn.TLSConnect=required
+        
+        Then set the `{$PG.CONNSTRING.AGENT2}` macro to `myconn` to use this named session.
+        
+        5. Set the password that you specified in step 2 in the macro `{$PG.PASSWORD}`.
+        
+        You can discuss this template or leave feedback on our forum https://www.zabbix.com/forum/zabbix-suggestions-and-feedback/384190-%C2%A0discussion-thread-for-official-zabbix-template-db-postgresql
+        
+        Generated by official Zabbix template tool "Templator"
+      wizard_ready: 'YES'
+      readme: |
+        ## Overview
+        
+        This template is designed for the deployment of PostgreSQL monitoring by Zabbix via Zabbix agent 2 and uses a loadable plugin to run SQL queries.
+        
+        ## Setup
+        
+        1. Create the PostgreSQL user for monitoring (`<password>` at your discretion) and inherit permissions from the default role `pg_monitor`:
+        
+        ```sql
+        CREATE USER zbx_monitor WITH PASSWORD '<PASSWORD>' INHERIT;
+        GRANT pg_monitor TO zbx_monitor;
+        ```
+        
+        3. Edit the `pg_hba.conf` configuration file to allow connections for the user `zbx_monitor`. For example, you could add one of the following rows to allow local TCP connections from the same host:
+        
+        ```bash
+        # TYPE  DATABASE        USER            ADDRESS                 METHOD
+          host       all        zbx_monitor     localhost               trust
+          host       all        zbx_monitor     127.0.0.1/32            md5
+          host       all        zbx_monitor     ::1/128                 scram-sha-256
+        ```
+        
+        For more information please read the PostgreSQL documentation `https://www.postgresql.org/docs/current/auth-pg-hba-conf.html`.
+        
+        4. Set the connection string for the PostgreSQL instance in the `PostgreSQL connection string` host wizard configuration field as URI, such as `<protocol(host:port)>`, or specify the named session - `<sessionname>`.
+        
+        **Note:** if you want to use SSL/TLS encryption to protect communications with the remote PostgreSQL instance, a named session must be used. In that case, the instance URI should be specified in the `Plugins.PostgreSQL.Sessions.*.Uri` parameter in the PostgreSQL plugin configuration files alongside all the encryption parameters (type, certificate/key filepaths if needed etc.).
+        
+        You can check the [`PostgreSQL plugin documentation`](https://git.zabbix.com/projects/AP/repos/postgresql/browse?at=refs%2Fheads%2Frelease%2F8.0) for details about agent plugin parameters and named sessions.
+        
+        Also, it is assumed that you set up the PostgreSQL instance to work in the desired encryption mode. Check the [`PostgreSQL documentation`](https://www.postgresql.org/docs/current/ssl-tcp.html) for details.
+        
+        **Note:** plugin TLS certificate validation relies on checking the Subject Alternative Names (SAN) instead of the Common Name (CN), check the cryptography package [`documentation`](https://pkg.go.dev/crypto/x509) for details.
+        
+        For example, to enable required encryption in transport mode without identity checks you could create the file `/etc/zabbix/zabbix_agent2.d/postgresql_myconn.conf` with the following configuration for the named session `myconn` (replace `<instanceip>` with the address of the PostgreSQL instance):
+        
+        ```bash
+        Plugins.PostgreSQL.Sessions.myconn.Uri=tcp://<instanceip>:5432
+        Plugins.PostgreSQL.Sessions.myconn.TLSConnect=required
+        ```
+        
+        Then set the `PostgreSQL connection string` field to `myconn` to use this named session.
+        
+        5. Set the password that you specified in step 2 in the `PostgreSQL user password` field.
+      vendor:
+        name: Zabbix
+        version: 8.0-0
+      groups:
+        - name: Templates/Databases
+      items:
+        - uuid: 5ea6f1cd0d154e0594a1ef776e3be762
+          name: 'Archive: Count of archived files'
+          type: DEPENDENT
+          key: pgsql.archive.count_archived_files
+          value_type: FLOAT
+          description: 'Count of archived files.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.archived_count
+          master_item:
+            key: 'pgsql.archive["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: archive
+        - uuid: 707575cc0e1a42bd99a03df0e3a93ae5
+          name: 'Archive: Count of files in archive_status need to archive'
+          type: DEPENDENT
+          key: pgsql.archive.count_files_to_archive
+          value_type: FLOAT
+          description: 'Count of files to archive.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.count_files
+          master_item:
+            key: 'pgsql.archive["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: archive
+        - uuid: db6291859aa54d668fdb070228fa3574
+          name: 'Archive: Count of failed attempts to archive files'
+          type: DEPENDENT
+          key: pgsql.archive.failed_trying_to_archive
+          value_type: FLOAT
+          description: 'Count of failed attempts to archive files.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.failed_count
+          master_item:
+            key: 'pgsql.archive["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: archive
+        - uuid: afaac7508f3a491aaf5c802f518ef45a
+          name: 'Archive: Size of files need to archive'
+          type: DEPENDENT
+          key: pgsql.archive.size_files_to_archive
+          value_type: FLOAT
+          description: 'Size of files to archive.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.size_files
+          master_item:
+            key: 'pgsql.archive["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: archive
+        - uuid: 1d80fb9ea33247a4846f225580e71dc7
+          name: 'Get archive'
+          key: 'pgsql.archive["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: 'Collect archive status metrics.'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: ab7dd324b009400c9172c6d858da3b4c
+          name: 'Count of autovacuum workers'
+          key: 'pgsql.autovacuum.count["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          value_type: FLOAT
+          description: 'Number of autovacuum workers.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: fe68fcf58c594fd18abb4f231bdfb993
+          name: 'Bgwriter: Buffers allocated per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.buffers_alloc.rate
+          value_type: FLOAT
+          description: 'Number of buffers allocated per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.buffers_alloc
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: d19fcfd843854c908b42b3b838ed875b
+          name: 'Bgwriter: Buffers written directly by a backend per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.buffers_backend.rate
+          value_type: FLOAT
+          description: 'Number of buffers written directly by a backend per second. Available in PostgreSQL versions prior to 17.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.buffers_backend
+              error_handler: DISCARD_VALUE
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 336ce15eb8544511ac67467efc34eb8d
+          name: 'Bgwriter: Times a backend executed its own fsync per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.buffers_backend_fsync.rate
+          value_type: FLOAT
+          description: 'Number of times a backend had to execute its own fsync call per second (normally the background writer handles those even when the backend does its own write). Available in PostgreSQL versions prior to 17.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.buffers_backend_fsync
+              error_handler: DISCARD_VALUE
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 2985435dea924eba979bd002977092b3
+          name: 'Checkpoint: Buffers written during checkpoints per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.buffers_checkpoint.rate
+          value_type: FLOAT
+          description: 'Number of buffers written during checkpoints per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.buffers_checkpoint
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: bba478acb5b2454aaf5edca395d65857
+          name: 'Checkpoint: Buffers written by the background writer per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.buffers_clean.rate
+          value_type: FLOAT
+          description: 'Number of buffers written by the background writer per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.buffers_clean
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: ed05926aa0514373903edb0718812d41
+          name: 'Checkpoint: Requested per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.checkpoints_req.rate
+          value_type: FLOAT
+          description: 'Number of requested checkpoints that have been performed per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checkpoints_req
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 4be8414121de4cbdad146e7ef7e1cc89
+          name: 'Checkpoint: Scheduled per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.checkpoints_timed.rate
+          value_type: FLOAT
+          description: 'Number of scheduled checkpoints that have been performed per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checkpoints_timed
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: ee0233251e1f494895210f2c28733693
+          name: 'Checkpoint: Checkpoint sync time per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.checkpoint_sync_time.rate
+          value_type: FLOAT
+          units: s
+          description: 'Total amount of time per second that has been spent in the portion of checkpoint processing where files are synchronized to disk.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checkpoint_sync_time
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 5f7b09ac329945fdac625024d57afe9f
+          name: 'Checkpoint: Checkpoint write time per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.checkpoint_write_time.rate
+          value_type: FLOAT
+          units: s
+          description: 'Total amount of time per second that has been spent in the portion of checkpoint processing where files are written to disk.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checkpoint_write_time
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 73a8e4e67b774fc9a9ffbee09a3e54b3
+          name: 'Bgwriter: Number of bgwriter cleaning scan stopped per second'
+          type: DEPENDENT
+          key: pgsql.bgwriter.maxwritten_clean.rate
+          value_type: FLOAT
+          description: 'Number of times the background writer stopped a cleaning scan because it had written too many buffers per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.maxwritten_clean
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: bgwriter
+        - uuid: 3af83d3056654edab9ccee656e0e355b
+          name: 'Get bgwriter'
+          key: 'pgsql.bgwriter["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: |
+            Collect all metrics from pg_stat_bgwriter:
+            https://www.postgresql.org/docs/current/monitoring-stats.html#PG-STAT-BGWRITER-VIEW
+          tags:
+            - tag: component
+              value: raw
+        - uuid: ec175dc986374f98a20714dea86e5e77
+          name: 'Cache hit ratio, %'
+          type: CALCULATED
+          key: pgsql.cache.hit
+          value_type: FLOAT
+          units: '%'
+          params: 'last(//pgsql.dbstat.sum.blks_hit.rate) * 100 / (last(//pgsql.dbstat.sum.blks_hit.rate) + last(//pgsql.dbstat.sum.blks_read.rate))'
+          description: 'Cache hit ratio.'
+          tags:
+            - tag: component
+              value: cache
+        - uuid: 0a295c726401462eba4ca6f59e893907
+          name: 'Connections sum: Active'
+          type: DEPENDENT
+          key: pgsql.connections.sum.active
+          description: 'Total number of connections executing a query.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.active
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: b47a4175cf7f45a4be2733e64771eb8a
+          name: 'Connections sum: Disabled'
+          type: DEPENDENT
+          key: pgsql.connections.sum.disabled
+          description: 'Total number of disabled connections.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.disabled
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: 09e3e89421b84d0ba79415eb9c48d65d
+          name: 'Connections sum: Fastpath function call'
+          type: DEPENDENT
+          key: pgsql.connections.sum.fastpath_function_call
+          description: 'Total number of connections executing a fast-path function.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.fastpath_function_call
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: 4655ca74d11c4e7e8d37c755856dacfe
+          name: 'Connections sum: Idle'
+          type: DEPENDENT
+          key: pgsql.connections.sum.idle
+          description: 'Total number of connections waiting for a new client command.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.idle
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: 9c43a30815c94874bc402ac369432ec6
+          name: 'Connections sum: Idle in transaction'
+          type: DEPENDENT
+          key: pgsql.connections.sum.idle_in_transaction
+          description: 'Total number of connections in a transaction state but not executing a query.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.idle_in_transaction
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: b2dc27d8a413457e8df42104409e8bae
+          name: 'Connections sum: Idle in transaction (aborted)'
+          type: DEPENDENT
+          key: pgsql.connections.sum.idle_in_transaction_aborted
+          description: 'Total number of connections in a transaction state but not executing a query, and where one of the statements in the transaction caused an error.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.idle_in_transaction_aborted
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: cc76b6bc9cec40338885f70138f66b09
+          name: 'Connections sum: Prepared'
+          type: DEPENDENT
+          key: pgsql.connections.sum.prepared
+          description: |
+            Total number of prepared transactions:
+            https://www.postgresql.org/docs/current/sql-prepare-transaction.html
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.prepared
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: 9a289630bcad4dce85fdd55e7f7f844e
+          name: 'Connections sum: Total'
+          type: DEPENDENT
+          key: pgsql.connections.sum.total
+          description: 'Total number of connections.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.total
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: 82322156546a44208b1d0ad2f19069f2
+          name: 'Connections sum: Total, %'
+          type: DEPENDENT
+          key: pgsql.connections.sum.total_pct
+          units: '%'
+          description: 'Total number of connections, in percentage.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.total_pct
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+          triggers:
+            - uuid: e947f7d1c5944baca41ace1a28899d2d
+              expression: 'min(/CP PostgreSQL by Zabbix agent 2/pgsql.connections.sum.total_pct,5m) > {$PG.CONN_TOTAL_PCT.MAX.WARN}'
+              name: 'PostgreSQL: Total number of connections is too high'
+              event_name: 'PostgreSQL: Total number of connections is too high (over {$PG.CONN_TOTAL_PCT.MAX.WARN} in 5m)'
+              priority: AVERAGE
+              description: 'Total number of current connections exceeds the limit of {$PG.CONN_TOTAL_PCT.MAX.WARN}% out of the maximum number of concurrent connections to the database server (the "max_connections" setting).'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: 40e1481e4051498289e89653135a9f26
+          name: 'Connections sum: Waiting'
+          type: DEPENDENT
+          key: pgsql.connections.sum.waiting
+          description: |
+            Total number of waiting connections:
+            https://www.postgresql.org/docs/current/monitoring-stats.html#WAIT-EVENT-TABLE
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.waiting
+          master_item:
+            key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: connections
+        - uuid: b8819951f4dd4861836f34108bda0dac
+          name: 'Get connections sum'
+          key: 'pgsql.connections["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: |
+            Collect all metrics from pg_stat_activity:
+            https://www.postgresql.org/docs/current/monitoring-stats.html#PG-STAT-ACTIVITY-VIEW
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 53e47334a1864831a504cea5d9be08d6
+          name: 'Custom queries'
+          key: 'pgsql.custom.query["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}",""]'
+          history: 1h
+          value_type: TEXT
+          status: DISABLED
+          description: 'Execute custom queries from file *.sql (check for option Plugins.Postgres.CustomQueriesPath at agent configuration).'
+          tags:
+            - tag: component
+              value: application
+        - uuid: 98e37b30e23e424b8d6d8a32f1ae4028
+          name: 'Dbstat: Hit blocks read per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.blks_hit.rate
+          value_type: FLOAT
+          description: 'Number of times per second disk blocks were found already in the buffer cache'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.blks_hit
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: cache
+        - uuid: 2f1c62372234490ea856bc44be4f3d4b
+          name: 'Dbstat: Disk blocks read per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.blks_read.rate
+          value_type: FLOAT
+          description: 'Number of disk blocks read per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.blks_read
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: storage
+        - uuid: ba978936a02b41339c01c594209b47dc
+          name: 'Dbstat: Blocks read time'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.blk_read_time
+          value_type: FLOAT
+          units: s
+          description: 'Time spent reading data file blocks by backends.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.blk_read_time
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: storage
+        - uuid: dfa3567d45e6466792102a91ab5fac62
+          name: 'Dbstat: Blocks write time'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.blk_write_time
+          value_type: FLOAT
+          units: s
+          description: 'Time spent writing data file blocks by backends.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.blk_write_time
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: storage
+        - uuid: 0227afcc4af7443e9cd9c7c7187d29db
+          name: 'Dbstat: Checksum failures per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.checksum_failures.rate
+          value_type: FLOAT
+          description: 'Number of data page checksum failures per second detected (or on a shared object), or NULL if data checksums are not enabled. This metric is available since PostgreSQL 12.'
+          valuemap:
+            name: 'PostgreSQL checksum failure status'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checksum_failures
+            - type: MATCHES_REGEX
+              parameters:
+                - '^\d*$'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '-2'
+            - type: CHANGE_PER_SECOND
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '-1'
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 30e9da58572246cb85541dac10faa145
+              expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.dbstat.sum.checksum_failures.rate)>0'
+              name: 'PostgreSQL: Dbstat: Checksum failures detected'
+              priority: AVERAGE
+              description: |
+                Data page checksum failures were detected on that DB instance:
+                https://www.postgresql.org/docs/current/checksums.html
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 130f326991854739b2d991cc7e62f353
+          name: 'Dbstat: Conflicts per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.conflicts.rate
+          value_type: FLOAT
+          description: 'Number of queries canceled per second due to conflicts with recovery (conflicts occur only on standby servers; see pg_stat_database_conflicts for details).'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.conflicts
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: ca785de5a35446baafab0ce584c18f35
+          name: 'Dbstat: Deadlocks per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.deadlocks.rate
+          value_type: FLOAT
+          description: 'Number of deadlocks detected per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.deadlocks
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: deadlocks
+        - uuid: 144b5d8381b64480a36bae38b558cd36
+          name: 'Dbstat: Backends connected'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.numbackends
+          description: 'Number of connected backends.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.numbackends
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: backends
+        - uuid: 9e68a63275cd4ce8aca2b568f928d3ad
+          name: 'Dbstat: Number temp bytes per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.temp_bytes.rate
+          value_type: FLOAT
+          units: b
+          description: 'Total amount of data written per second to temporary files by queries.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.temp_bytes
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: storage
+        - uuid: 56bc18eaa1e445c8b31d2e2559767dc0
+          name: 'Dbstat: Number temp files per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.temp_files.rate
+          value_type: FLOAT
+          description: 'Number of temporary files created by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.temp_files
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: storage
+        - uuid: e1077a2d68884c33b09b3f3f4024288d
+          name: 'Dbstat: Rows deleted per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.tup_deleted.rate
+          value_type: FLOAT
+          description: 'Number of rows deleted by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.tup_deleted
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: 2e73ea57efe34826b1963784911786c0
+          name: 'Dbstat: Rows fetched per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.tup_fetched.rate
+          value_type: FLOAT
+          description: 'Number of rows fetched by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.tup_fetched
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: 4a3e723961db4041b5f1f56ad28bc96c
+          name: 'Dbstat: Rows inserted per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.tup_inserted.rate
+          value_type: FLOAT
+          description: 'Number of rows inserted by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.tup_inserted
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: 0da82a6b50814a3c95aa4f9bf3c3150c
+          name: 'Dbstat: Rows returned per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.tup_returned.rate
+          value_type: FLOAT
+          description: 'Number of rows returned by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.tup_returned
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: 7d4fb95f9be24ff696e50b5dd3e3e493
+          name: 'Dbstat: Rows updated per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.tup_updated.rate
+          value_type: FLOAT
+          description: 'Number of rows updated by queries per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.tup_updated
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: queries
+        - uuid: ca9a2ee9f3e442a1a0d5266966b351bb
+          name: 'Dbstat: Committed transactions per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.xact_commit.rate
+          value_type: FLOAT
+          description: 'Number of transactions that have been committed per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.xact_commit
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: transactions
+        - uuid: 469c5027e14c445ba3067e65988f8fca
+          name: 'Dbstat: Roll backed transactions per second'
+          type: DEPENDENT
+          key: pgsql.dbstat.sum.xact_rollback.rate
+          value_type: FLOAT
+          description: 'Number of transactions that have been rolled back per second.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.xact_rollback
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: transactions
+        - uuid: 285aa3f19f3e49ad814a767052a9b19e
+          name: 'Get dbstat sum'
+          key: 'pgsql.dbstat.sum["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: |
+            Collect all metrics from pg_stat_database as sums for all databases:
+            https://www.postgresql.org/docs/current/monitoring-stats.html#PG-STAT-DATABASE-VIEW
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 8885d2f7a0e240b1aea982a83eab743a
+          name: 'Get dbstat'
+          key: 'pgsql.dbstat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: |
+            Collect all metrics from pg_stat_database per database:
+            https://www.postgresql.org/docs/current/monitoring-stats.html#PG-STAT-DATABASE-VIEW
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 98eda278000a4ed3ae777cd909788f69
+          name: 'Get locks'
+          key: 'pgsql.locks["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: |
+            Collect all metrics from pg_locks per database:
+            https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-TABLES
+          tags:
+            - tag: component
+              value: raw
+        - uuid: d2f1b4a71c2443d2bf6741fc50f7cbbb
+          name: 'Age of oldest xid'
+          key: 'pgsql.oldest.xid["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          value_type: FLOAT
+          description: 'Age of oldest xid.'
+          tags:
+            - tag: component
+              value: transactions
+          triggers:
+            - uuid: 5b201a029ffb406f8e9bf014697e9645
+              expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.oldest.xid["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]) > 18000000'
+              name: 'PostgreSQL: Oldest xid is too big'
+              priority: AVERAGE
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: a78863ea092c48998cd8c2c218c6d9da
+          name: Ping
+          key: 'pgsql.ping["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          delay: 10s
+          description: 'Used to test a connection to see if it is alive. It is set to 0 if the query is unsuccessful.'
+          valuemap:
+            name: 'Service state'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          tags:
+            - tag: component
+              value: application
+            - tag: component
+              value: health
+          triggers:
+            - uuid: ffd20b7a9a4242ba97e1f7af08939af8
+              expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.ping["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"])=0'
+              name: 'PostgreSQL: Service is down'
+              priority: HIGH
+              description: 'Last test of a connection was unsuccessful.'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 0b337027f9624e23b9b20a21dd6d72e9
+          name: 'Get queries'
+          key: 'pgsql.queries["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}","{$PG.QUERY_ETIME.MAX.WARN}"]'
+          history: '0'
+          value_type: TEXT
+          description: 'Collect all metrics by query execution time.'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 76a2abaec2ef49ae9d6cf9ad9cb62d1b
+          name: 'Replication: Standby count'
+          key: 'pgsql.replication.count["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          description: 'Number of standby servers.'
+          tags:
+            - tag: component
+              value: replication
+        - uuid: d03ac682196c4a55a3de4345b9723708
+          name: 'Replication: Lag in bytes'
+          key: 'pgsql.replication.lag.b["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          units: B
+          description: 'Replication lag with master, in bytes.'
+          tags:
+            - tag: component
+              value: replication
+        - uuid: 99d9e39056bf41ce863e75daceb882ff
+          name: 'Replication: Lag in seconds'
+          key: 'pgsql.replication.lag.sec["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          units: s
+          description: 'Replication lag with master, in seconds.'
+          tags:
+            - tag: component
+              value: replication
+        - uuid: 14216ac172764f639106170934d7fb5e
+          name: 'Get replication'
+          key: 'pgsql.replication.process["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          history: '0'
+          value_type: TEXT
+          description: 'Collect metrics from the pg_stat_replication, which contains information about the WAL sender process, showing statistics about replication to that sender''s connected standby server.'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 98161ab3c5b74f7a883e1933aed3b972
+          name: 'Replication: Recovery role'
+          key: 'pgsql.replication.recovery_role["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          description: 'Replication role: 1 — recovery is still in progress (standby mode), 0 — master mode.'
+          valuemap:
+            name: 'PostgreSQL recovery role'
+          tags:
+            - tag: component
+              value: replication
+        - uuid: b8d49170c8de4fdcb008b4857e7da3c6
+          name: 'Replication: Status'
+          key: 'pgsql.replication.status["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          description: 'Replication status: 0 — streaming is down, 1 — streaming is up, 2 — master mode.'
+          valuemap:
+            name: 'PostgreSQL replication status'
+          tags:
+            - tag: component
+              value: replication
+        - uuid: 70f5409a847a4f4bb6866c881c007194
+          name: Uptime
+          key: 'pgsql.uptime["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          value_type: FLOAT
+          units: uptime
+          description: 'Time since the server started.'
+          tags:
+            - tag: component
+              value: application
+          triggers:
+            - uuid: cbec2b29da1041278a095f9c3e04236c
+              expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.uptime["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]) < 10m'
+              name: 'PostgreSQL: Service has been restarted'
+              event_name: 'PostgreSQL: Service has been restarted (uptime < 10m)'
+              priority: AVERAGE
+              description: 'PostgreSQL uptime is less than 10 minutes.'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 5da80924805e444089f5aa6ae4a58e94
+          name: Version
+          key: 'pgsql.version["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          delay: 15m
+          value_type: CHAR
+          description: 'PostgreSQL version.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          tags:
+            - tag: component
+              value: application
+          triggers:
+            - uuid: 011daec45b3c4be6abfefb2ab745e5a6
+              expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.version["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"],#1)<>last(/CP PostgreSQL by Zabbix agent 2/pgsql.version["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"],#2) and length(last(/CP PostgreSQL by Zabbix agent 2/pgsql.version["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]))>0'
+              name: 'PostgreSQL: Version has changed'
+              event_name: 'PostgreSQL: Version has changed (new version value received: {ITEM.VALUE})'
+              priority: INFO
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: eaa2267dd5e04f989bd0da37ceabb505
+          name: 'WAL: Segments count'
+          type: DEPENDENT
+          key: pgsql.wal.count
+          description: 'Number of WAL segments.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.count
+          master_item:
+            key: 'pgsql.wal.stat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: wal
+        - uuid: aef5024178714cd48c6c4a3096ac308b
+          name: 'WAL: Bytes received'
+          type: DEPENDENT
+          key: pgsql.wal.receive
+          units: B
+          description: 'WAL receive, in bytes.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.receive
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.wal.stat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: wal
+        - uuid: b6fb34e7f7cb41c7a5d177e3459c2f96
+          name: 'Get WAL'
+          key: 'pgsql.wal.stat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          delay: 5m
+          history: '0'
+          value_type: TEXT
+          description: 'Collect write-ahead log (WAL) metrics.'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 586800e3055142e59944ed48c1286d4b
+          name: 'WAL: Bytes written'
+          type: DEPENDENT
+          key: pgsql.wal.write
+          units: B
+          description: 'WAL write, in bytes.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.write
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: 'pgsql.wal.stat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          tags:
+            - tag: component
+              value: wal
+      discovery_rules:
+        - uuid: fb1de73d1c0c44fb8f0d9d0ca9674ebe
+          name: 'Database discovery'
+          key: 'pgsql.db.discovery["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          delay: 1h
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#DBNAME}'
+                value: '{$PG.LLD.FILTER.DBNAME}'
+          description: |
+            Discovers databases (DB) in the database management system (DBMS), except:
+            - templates;
+            - DBs that do not allow connections.
+          item_prototypes:
+            - uuid: 1df246d3327a498da11e923b63b62335
+              name: 'DB [{#DBNAME}]: Database age'
+              key: 'pgsql.db.age["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{#DBNAME}"]'
+              delay: 10m
+              description: 'Database age.'
+              tags:
+                - tag: component
+                  value: application
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: c60909c8911c45bba2a71be3e5656b40
+              name: 'DB [{#DBNAME}]: Bloating tables'
+              key: 'pgsql.db.bloating_tables["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{#DBNAME}"]'
+              description: 'Number of bloating tables.'
+              tags:
+                - tag: component
+                  value: tables
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: e297f3e83e7d4062a94e56cbb93e9c45
+              name: 'DB [{#DBNAME}]: Database size'
+              key: 'pgsql.db.size["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{#DBNAME}"]'
+              delay: 5m
+              units: B
+              description: 'Database size.'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 727f53e3e0dd4fef8b3bfb198e8f5931
+              name: 'DB [{#DBNAME}]: Blocks hit per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.blks_hit.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of times per second disk blocks were found already in the buffer cache, so that a read was not necessary.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.blks_hit
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: cache
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: ef0a27ff80364891a297d096f0bfdb26
+              name: 'DB [{#DBNAME}]: Disk blocks read per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.blks_read.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of disk blocks read per second in this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.blks_read
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: d51f8e7bf84e4d0fbba9566f4558804e
+              name: 'DB [{#DBNAME}]: Disk blocks read time per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.blk_read_time.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              units: s
+              description: 'Time spent reading data file blocks by backends per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.blk_read_time
+                - type: MULTIPLIER
+                  parameters:
+                    - '0.001'
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: ddf87783ad044b4e898a18d0038b441e
+              name: 'DB [{#DBNAME}]: Disk blocks write time'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.blk_write_time.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              units: s
+              description: 'Time spent writing data file blocks by backends per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.blk_write_time
+                - type: MULTIPLIER
+                  parameters:
+                    - '0.001'
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 2b0244cefdf64f55942a7996dfc2410e
+              name: 'DB [{#DBNAME}]: Checksum failures'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.checksum_failures.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Number of data page checksum failures detected in this database.'
+              valuemap:
+                name: 'PostgreSQL checksum failure status'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.checksum_failures
+                - type: MATCHES_REGEX
+                  parameters:
+                    - '^\d*$'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '-2'
+                - type: CHANGE_PER_SECOND
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '-1'
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: database
+                  value: '{#DBNAME}'
+              trigger_prototypes:
+                - uuid: 9075ccd800754dd8bc10c1b014a0a217
+                  expression: 'last(/CP PostgreSQL by Zabbix agent 2/pgsql.dbstat.checksum_failures.rate["{#DBNAME}"])>0'
+                  name: 'PostgreSQL: DB [{#DBNAME}]: Checksum failures detected'
+                  priority: AVERAGE
+                  description: |
+                    Data page checksum failures were detected on that database:
+                    https://www.postgresql.org/docs/current/checksums.html
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: be616b6350804a9ca1fb84ada8a2acf1
+              name: 'DB [{#DBNAME}]: Detected conflicts per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.conflicts.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of queries canceled due to conflicts with recovery in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.conflicts
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+              trigger_prototypes:
+                - uuid: 78ff9b852bc5499c87ea8ec8e176a99a
+                  expression: 'min(/CP PostgreSQL by Zabbix agent 2/pgsql.dbstat.conflicts.rate["{#DBNAME}"],5m) > {$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"}'
+                  name: 'PostgreSQL: DB [{#DBNAME}]: Too many recovery conflicts'
+                  event_name: 'PostgreSQL: DB [{#DBNAME}]: Too many recovery conflicts (over {$PG.CONFLICTS.MAX.WARN:"{#DBNAME}"} in 5m)'
+                  priority: AVERAGE
+                  description: |
+                    The primary and standby servers are in many ways loosely connected. Actions on the primary will have an effect on the standby. As a result, there is potential for negative interactions or conflicts between them.
+                    https://www.postgresql.org/docs/current/hot-standby.html#HOT-STANDBY-CONFLICT
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: 277e04b5bc504764bf1cc01d6997e434
+              name: 'DB [{#DBNAME}]: Detected deadlocks per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.deadlocks.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of detected deadlocks in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.deadlocks
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: deadlocks
+                - tag: database
+                  value: '{#DBNAME}'
+              trigger_prototypes:
+                - uuid: 70fccf19586d49d1a7d8b3fd2ac8a56d
+                  expression: 'min(/CP PostgreSQL by Zabbix agent 2/pgsql.dbstat.deadlocks.rate["{#DBNAME}"],5m) > {$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"}'
+                  name: 'PostgreSQL: DB [{#DBNAME}]: Deadlock occurred'
+                  event_name: 'PostgreSQL: DB [{#DBNAME}]: Deadlock occurred (over {$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"} in 5m)'
+                  priority: HIGH
+                  description: 'Number of deadlocks detected per second exceeds {$PG.DEADLOCKS.MAX.WARN:"{#DBNAME}"} for 5m.'
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: 746c72c424db4f03ab6fad62046f4bdb
+              name: 'DB [{#DBNAME}]: Get dbstat'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              history: '0'
+              value_type: TEXT
+              description: 'Get dbstat metrics for database "{#DBNAME}".'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[''{#DBNAME}'']'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'pgsql.dbstat["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+              tags:
+                - tag: component
+                  value: raw
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 6f2a62715e664adb9625dc439905e0fc
+              name: 'DB [{#DBNAME}]: Backends connected'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.numbackends["{#DBNAME}"]'
+              description: 'Number of backends currently connected to this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.numbackends
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: backends
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: f6ba5fd9e0ca43a78911cfc5693f6f5a
+              name: 'DB [{#DBNAME}]: Temp_bytes written per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.temp_bytes.rate["{#DBNAME}"]'
+              units: B
+              description: 'Total amount of data written to temporary files by queries in this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.temp_bytes
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: d8304a5fcfdf4e659e2ab4a58cbfd134
+              name: 'DB [{#DBNAME}]: Temp_files created per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.temp_files.rate["{#DBNAME}"]'
+              description: 'Total number of temporary files created by queries in this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.temp_files
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: e564e45a626c48f086ae1f7827713133
+              name: 'DB [{#DBNAME}]: Tuples deleted per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.tup_deleted.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of rows deleted by queries in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tup_deleted
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 5644cd25292b469598e716fbeb9e7010
+              name: 'DB [{#DBNAME}]: Tuples fetched per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.tup_fetched.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of rows fetched by queries in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tup_fetched
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 15de5c9a934e46d7a504f2efe1632f13
+              name: 'DB [{#DBNAME}]: Tuples inserted per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.tup_inserted.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of rows inserted by queries in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tup_inserted
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 2f13232b74ad484bbb79cbaab285016d
+              name: 'DB [{#DBNAME}]: Tuples returned per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.tup_returned.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Number of rows returned by queries in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tup_returned
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: d6ae6a9ee1b14262a466b1c781560ae4
+              name: 'DB [{#DBNAME}]: Tuples updated per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.tup_updated.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of rows updated by queries in this database per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tup_updated
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: bc13e2d97c3c41338638e51c746acd2a
+              name: 'DB [{#DBNAME}]: Commits per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.xact_commit.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Number of transactions in this database that have been committed per second.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.xact_commit
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: transactions
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 49019b43ac6a4a41b058032039fa63fe
+              name: 'DB [{#DBNAME}]: Rollbacks per second'
+              type: DEPENDENT
+              key: 'pgsql.dbstat.xact_rollback.rate["{#DBNAME}"]'
+              value_type: FLOAT
+              description: 'Total number of transactions in this database that have been rolled back.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.xact_rollback
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'pgsql.dbstat.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: transactions
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: fe9c9a1464ed4c38839b23d5933fb357
+              name: 'DB [{#DBNAME}]: Num of accessexclusive locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.accessexclusive["{#DBNAME}"]'
+              description: 'Number of accessexclusive locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.accessexclusive
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 6817eaede38140659e45eb50d064fae5
+              name: 'DB [{#DBNAME}]: Num of accessshare locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.accessshare["{#DBNAME}"]'
+              description: 'Number of accessshare locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.accessshare
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 6d0d7aa60ce14e76aefd71fff707a49f
+              name: 'DB [{#DBNAME}]: Num of exclusive locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.exclusive["{#DBNAME}"]'
+              description: 'Number of exclusive locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.exclusive
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: c8725d822a5e4d78b3630f967ac7f7c4
+              name: 'DB [{#DBNAME}]: Get locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              history: '0'
+              value_type: TEXT
+              description: 'Get locks metrics for database "{#DBNAME}".'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[''{#DBNAME}'']'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'pgsql.locks["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+              tags:
+                - tag: component
+                  value: raw
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 71f8abb3d7814e33aa414a792b14c61d
+              name: 'DB [{#DBNAME}]: Num of rowexclusive locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.rowexclusive["{#DBNAME}"]'
+              description: 'Number of rowexclusive locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.rowexclusive
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: d1e5ab1753dc4d69ba466c31eb4ffa41
+              name: 'DB [{#DBNAME}]: Num of rowshare locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.rowshare["{#DBNAME}"]'
+              description: 'Number of rowshare locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.rowshare
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 1e1dc0fea49b448da5fd03b48f8ff324
+              name: 'DB [{#DBNAME}]: Num of sharerowexclusive locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.sharerowexclusive["{#DBNAME}"]'
+              description: 'Number of total sharerowexclusive for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.sharerowexclusive
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 039da45c41fa49e184188bce920f84e3
+              name: 'DB [{#DBNAME}]: Num of shareupdateexclusive locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.shareupdateexclusive["{#DBNAME}"]'
+              description: 'Number of shareupdateexclusive locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.shareupdateexclusive
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: ba69a4b3ed084fe0b184860fc7f2a7b9
+              name: 'DB [{#DBNAME}]: Num of share locks'
+              type: DEPENDENT
+              key: 'pgsql.locks.share["{#DBNAME}"]'
+              description: 'Number of share locks for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.share
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 21fa20d180a2409889ccbaaef68f3dea
+              name: 'DB [{#DBNAME}]: Num of locks total'
+              type: DEPENDENT
+              key: 'pgsql.locks.total["{#DBNAME}"]'
+              description: 'Total number of locks in this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.total
+              master_item:
+                key: 'pgsql.locks.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: locks
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 400fc935050d4e28b97bfe4b1afce85d
+              name: 'DB [{#DBNAME}]: Get queries'
+              type: DEPENDENT
+              key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              history: '0'
+              value_type: TEXT
+              description: 'Get queries metrics for database "{#DBNAME}".'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[''{#DBNAME}'']'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'pgsql.queries["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}","{$PG.QUERY_ETIME.MAX.WARN}"]'
+              tags:
+                - tag: component
+                  value: raw
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 77f01e5eb2b348e8ad84669316656bd2
+              name: 'DB [{#DBNAME}]: Queries slow maintenance count'
+              type: DEPENDENT
+              key: 'pgsql.queries.mro.slow_count["{#DBNAME}"]'
+              description: 'Slow maintenance query count for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.mro_slow_count
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: ba39f23a024a4c0a8421e8cd2cb3fccd
+              name: 'DB [{#DBNAME}]: Queries max maintenance time'
+              type: DEPENDENT
+              key: 'pgsql.queries.mro.time_max["{#DBNAME}"]'
+              units: s
+              description: 'Max maintenance query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.mro_time_max
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: bf01c166dbee4c9fb824e137c315a6d7
+              name: 'DB [{#DBNAME}]: Queries sum maintenance time'
+              type: DEPENDENT
+              key: 'pgsql.queries.mro.time_sum["{#DBNAME}"]'
+              units: s
+              description: 'Sum maintenance query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.mro_time_sum
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 1081e9fd077940329ff2e1f1dc3501b4
+              name: 'DB [{#DBNAME}]: Queries slow query count'
+              type: DEPENDENT
+              key: 'pgsql.queries.query.slow_count["{#DBNAME}"]'
+              description: 'Slow query count for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.query_slow_count
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+              trigger_prototypes:
+                - uuid: aa04e6ca44434a60bd4201197880c285
+                  expression: 'min(/CP PostgreSQL by Zabbix agent 2/pgsql.queries.query.slow_count["{#DBNAME}"],5m)>{$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"}'
+                  name: 'PostgreSQL: DB [{#DBNAME}]: Too many slow queries'
+                  event_name: 'PostgreSQL: DB [{#DBNAME}]: Too many slow queries (over {$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"} in 5m)'
+                  priority: WARNING
+                  description: 'The number of detected slow queries exceeds the limit of {$PG.SLOW_QUERIES.MAX.WARN:"{#DBNAME}"}.'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: e8687691f6ba4cb6b955b4cadf38fa36
+              name: 'DB [{#DBNAME}]: Queries max query time'
+              type: DEPENDENT
+              key: 'pgsql.queries.query.time_max["{#DBNAME}"]'
+              units: s
+              description: 'Max query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.query_time_max
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 943b405d4023413a99742b32391b706e
+              name: 'DB [{#DBNAME}]: Queries sum query time'
+              type: DEPENDENT
+              key: 'pgsql.queries.query.time_sum["{#DBNAME}"]'
+              units: s
+              description: 'Sum query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.query_time_sum
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 7b07817caba74d3791757d38d7caf01d
+              name: 'DB [{#DBNAME}]: Queries slow transaction count'
+              type: DEPENDENT
+              key: 'pgsql.queries.tx.slow_count["{#DBNAME}"]'
+              description: 'Slow transaction query count for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tx_slow_count
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 977d3936fbab400686a769aae33660f5
+              name: 'DB [{#DBNAME}]: Queries max transaction time'
+              type: DEPENDENT
+              key: 'pgsql.queries.tx.time_max["{#DBNAME}"]'
+              units: s
+              description: 'Max transaction query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tx_time_max
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+            - uuid: 1bb443d3e78d401a822e6e7a62e63e06
+              name: 'DB [{#DBNAME}]: Queries sum transaction time'
+              type: DEPENDENT
+              key: 'pgsql.queries.tx.time_sum["{#DBNAME}"]'
+              units: s
+              description: 'Sum transaction query time for this database.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.tx_time_sum
+              master_item:
+                key: 'pgsql.queries.get_metrics["{#DBNAME}"]'
+              tags:
+                - tag: component
+                  value: queries
+                - tag: database
+                  value: '{#DBNAME}'
+          graph_prototypes:
+            - uuid: e74d0965d101455e97bf4885248b7850
+              name: 'DB [{#DBNAME}]: Locks'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.total["{#DBNAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.accessexclusive["{#DBNAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.accessshare["{#DBNAME}"]'
+                - sortorder: '3'
+                  color: F7941D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.exclusive["{#DBNAME}"]'
+                - sortorder: '4'
+                  color: FC6EA3
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.rowexclusive["{#DBNAME}"]'
+                - sortorder: '5'
+                  color: 6C59DC
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.rowshare["{#DBNAME}"]'
+                - sortorder: '6'
+                  color: C7A72D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.sharerowexclusive["{#DBNAME}"]'
+                - sortorder: '7'
+                  color: BA2A5D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.shareupdateexclusive["{#DBNAME}"]'
+                - sortorder: '8'
+                  color: F230E0
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.locks.share["{#DBNAME}"]'
+            - uuid: aca2c0dc8302483187542c4db69c50f4
+              name: 'DB [{#DBNAME}]: Number of bloating tables'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.db.bloating_tables["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{#DBNAME}"]'
+            - uuid: 748e13e0837145cc926c192564e03b04
+              name: 'DB [{#DBNAME}]: pg_stat_database metrics'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.blks_hit.rate["{#DBNAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.blks_read.rate["{#DBNAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.conflicts.rate["{#DBNAME}"]'
+                - sortorder: '3'
+                  color: F7941D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.deadlocks.rate["{#DBNAME}"]'
+                - sortorder: '4'
+                  color: FC6EA3
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.temp_bytes.rate["{#DBNAME}"]'
+                - sortorder: '5'
+                  color: 6C59DC
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.temp_files.rate["{#DBNAME}"]'
+                - sortorder: '6'
+                  color: C7A72D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.tup_deleted.rate["{#DBNAME}"]'
+                - sortorder: '7'
+                  color: BA2A5D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.tup_fetched.rate["{#DBNAME}"]'
+                - sortorder: '8'
+                  color: F230E0
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.tup_inserted.rate["{#DBNAME}"]'
+                - sortorder: '9'
+                  color: 5CCD18
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.tup_returned.rate["{#DBNAME}"]'
+                - sortorder: '10'
+                  color: BB2A02
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.tup_updated.rate["{#DBNAME}"]'
+                - sortorder: '11'
+                  color: AC41A5
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.xact_commit.rate["{#DBNAME}"]'
+                - sortorder: '12'
+                  color: 89ABF8
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.dbstat.xact_rollback.rate["{#DBNAME}"]'
+            - uuid: 1a3349164a764d6b9d5b6fec205e9d52
+              name: 'DB [{#DBNAME}]: Queries'
+              ymin_type_1: FIXED
+              graph_items:
+                - color: 199C0D
+                  yaxisside: RIGHT
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.mro.time_max["{#DBNAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  yaxisside: RIGHT
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.query.time_max["{#DBNAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  yaxisside: RIGHT
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.tx.time_max["{#DBNAME}"]'
+                - sortorder: '3'
+                  drawtype: GRADIENT_LINE
+                  color: F7941D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.mro.time_sum["{#DBNAME}"]'
+                - sortorder: '4'
+                  drawtype: GRADIENT_LINE
+                  color: FC6EA3
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.query.time_sum["{#DBNAME}"]'
+                - sortorder: '5'
+                  drawtype: GRADIENT_LINE
+                  color: 6C59DC
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.tx.time_sum["{#DBNAME}"]'
+            - uuid: bbd778014ab445ca8a66e77ebd325975
+              name: 'DB [{#DBNAME}]: Size'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.db.size["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{#DBNAME}"]'
+            - uuid: 8fcc1fc386984407ad8edae463640335
+              name: 'DB [{#DBNAME}]: Slow queries'
+              ymin_type_1: FIXED
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.mro.slow_count["{#DBNAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.query.slow_count["{#DBNAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.queries.tx.slow_count["{#DBNAME}"]'
+        - uuid: d10d9c898e874232b2461953d4b6c1d5
+          name: 'Replication discovery'
+          key: 'pgsql.replication.process.discovery["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+          delay: 15m
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#APPLICATION_NAME}'
+                value: '{$PG.LLD.FILTER.APPLICATION}'
+          description: 'Discovers replication lag metrics.'
+          item_prototypes:
+            - uuid: cb5fa4446fb84e76ba7a38e516b86f01
+              name: 'Application [{#APPLICATION_NAME}]: Get replication'
+              type: DEPENDENT
+              key: 'pgsql.replication.get_metrics["{#APPLICATION_NAME}"]'
+              history: '0'
+              value_type: TEXT
+              description: 'Collect metrics from the "pg_stat_replication" about the application "{#APPLICATION_NAME}" that is connected to this WAL sender, which contains information about the WAL sender process, showing statistics about replication to that sender''s connected standby server.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[''{#APPLICATION_NAME}'']'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: 'pgsql.replication.process["{$PG.CONNSTRING.AGENT2}","{$PG.USER}","{$PG.PASSWORD}","{$PG.DATABASE}"]'
+              tags:
+                - tag: application
+                  value: '{#APPLICATION_NAME}'
+                - tag: component
+                  value: raw
+            - uuid: e7a89c683a3b436d8dfd0c278d69bbf4
+              name: 'Application [{#APPLICATION_NAME}]: Replication flush lag'
+              type: DEPENDENT
+              key: 'pgsql.replication.process.flush_lag["{#APPLICATION_NAME}"]'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.flush_lag
+              master_item:
+                key: 'pgsql.replication.get_metrics["{#APPLICATION_NAME}"]'
+              tags:
+                - tag: application
+                  value: '{#APPLICATION_NAME}'
+                - tag: component
+                  value: replication
+            - uuid: d964ca368e764d869b561577413a390b
+              name: 'Application [{#APPLICATION_NAME}]: Replication replay lag'
+              type: DEPENDENT
+              key: 'pgsql.replication.process.replay_lag["{#APPLICATION_NAME}"]'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.replay_lag
+              master_item:
+                key: 'pgsql.replication.get_metrics["{#APPLICATION_NAME}"]'
+              tags:
+                - tag: application
+                  value: '{#APPLICATION_NAME}'
+                - tag: component
+                  value: replication
+            - uuid: 6670998cbbfc4f88b89abaf5ba32fb1c
+              name: 'Application [{#APPLICATION_NAME}]: Replication write lag'
+              type: DEPENDENT
+              key: 'pgsql.replication.process.write_lag["{#APPLICATION_NAME}"]'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.write_lag
+              master_item:
+                key: 'pgsql.replication.get_metrics["{#APPLICATION_NAME}"]'
+              tags:
+                - tag: application
+                  value: '{#APPLICATION_NAME}'
+                - tag: component
+                  value: replication
+          graph_prototypes:
+            - uuid: 7ba55867e7db485c97efefa29b39cc13
+              name: 'Application [{#APPLICATION_NAME}]: Replication lag'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.replication.process.flush_lag["{#APPLICATION_NAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.replication.process.replay_lag["{#APPLICATION_NAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'CP PostgreSQL by Zabbix agent 2'
+                    key: 'pgsql.replication.process.write_lag["{#APPLICATION_NAME}"]'
+      tags:
+        - tag: class
+          value: database
+        - tag: subclass
+          value: sql
+        - tag: target
+          value: postgresql
+      macros:
+        - macro: '{$PG.CONFLICTS.MAX.WARN}'
+          value: '0'
+          description: 'Maximum number of recovery conflicts for trigger expression.'
+          config:
+            type: TEXT
+            priority: '9'
+            section_name: Thresholds
+            label: 'Maximum number of recovery conflicts'
+            description: 'Maximum number of recovery conflicts for trigger expression. No less than 0.'
+            regex: '^-?([0-9]+|(([0-9]+)\.([0-9]+)))$'
+        - macro: '{$PG.CONNSTRING.AGENT2}'
+          value: 'tcp://localhost:5432'
+          description: 'URI or named session of the PostgreSQL instance.'
+          config:
+            type: TEXT
+            priority: '1'
+            label: 'PostgreSQL connection string'
+            description: 'URI or named session of the PostgreSQL instance.'
+            required: 'YES'
+        - macro: '{$PG.CONN_TOTAL_PCT.MAX.WARN}'
+          value: '90'
+          description: 'Maximum percentage of current connections for trigger expression.'
+          config:
+            type: TEXT
+            priority: '8'
+            section_name: Thresholds
+            label: 'Maximum percentage of current connections'
+            description: 'Maximum percentage of current connections for trigger expression. In the range from 0 to 100 inclusive.'
+            regex: '^-?([0-9]+|(([0-9]+)\.([0-9]+)))$'
+        - macro: '{$PG.DATABASE}'
+          value: postgres
+          description: 'Default PostgreSQL database for the connection.'
+          config:
+            type: TEXT
+            priority: '4'
+            label: 'Default PostgreSQL database for the connection'
+            required: 'YES'
+        - macro: '{$PG.DEADLOCKS.MAX.WARN}'
+          value: '0'
+          description: 'Maximum number of detected deadlocks for trigger expression.'
+          config:
+            type: TEXT
+            priority: '7'
+            section_name: Thresholds
+            label: 'Maximum number of detected deadlocks'
+            description: 'Maximum number of detected deadlocks for trigger expression. No less than 0.'
+            regex: '^-?([0-9]+|(([0-9]+)\.([0-9]+)))$'
+        - macro: '{$PG.LLD.FILTER.APPLICATION}'
+          value: .+
+          description: 'Filter of discoverable applications.'
+          config:
+            type: TEXT
+            priority: '6'
+            section_name: Filters
+            label: 'Applications LLD filter'
+            description: 'Filter of discoverable applications.'
+        - macro: '{$PG.LLD.FILTER.DBNAME}'
+          value: .+
+          description: 'Filter of discoverable databases.'
+          config:
+            type: TEXT
+            priority: '5'
+            section_name: Filters
+            label: 'Database name LLD filter'
+            description: 'Filter of discoverable databases.'
+        - macro: '{$PG.PASSWORD}'
+          type: SECRET_TEXT
+          description: 'PostgreSQL user password.'
+          config:
+            type: TEXT
+            priority: '3'
+            label: 'PostgreSQL user password'
+            required: 'YES'
+        - macro: '{$PG.QUERY_ETIME.MAX.WARN}'
+          value: '30'
+          description: 'Execution time limit for count of slow queries.'
+          config:
+            type: TEXT
+            priority: '10'
+            section_name: Thresholds
+            label: 'Slow queries execution time threshold'
+            description: 'Execution time threshold for queries to be considered slow. No less than 0.'
+            regex: '^-?([0-9]+|(([0-9]+)\.([0-9]+)))$'
+        - macro: '{$PG.SLOW_QUERIES.MAX.WARN}'
+          value: '5'
+          description: 'Slow queries count threshold for a trigger.'
+          config:
+            type: TEXT
+            priority: '11'
+            section_name: Thresholds
+            label: 'Slow queries count threshold'
+            description: 'Slow queries count threshold for a trigger. No less than 0.'
+            regex: '^-?([0-9]+|(([0-9]+)\.([0-9]+)))$'
+        - macro: '{$PG.USER}'
+          value: zbx_monitor
+          description: 'PostgreSQL username.'
+          config:
+            type: TEXT
+            priority: '2'
+            label: 'PostgreSQL username'
+            required: 'YES'
+      valuemaps:
+        - uuid: b0672d0e66f449f59f42cbeaf1c4121c
+          name: 'PostgreSQL checksum failure status'
+          mappings:
+            - value: '-2'
+              newvalue: 'null'
+        - uuid: c5328b6238094526a14bcdbcd7b0180c
+          name: 'PostgreSQL recovery role'
+          mappings:
+            - value: '0'
+              newvalue: Master
+            - value: '1'
+              newvalue: Standby
+        - uuid: 6c0572226eea45f5a53e30f10f570934
+          name: 'PostgreSQL replication status'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+            - value: '2'
+              newvalue: Master
+        - uuid: 38358ca8569d49a39b8fed3b0e9b5037
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+  hosts:
+    - host: api
+      name: api
+      description: 'API FastAPI da loja. Agente em sidecar com o netns da api (172.20.10.21).'
+      templates:
+        - name: 'CP Loja'
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'CP Servidores'
+      interfaces:
+        - ip: 172.20.10.21
+          interface_ref: if1
+      items:
+        - name: 'API: porta 8000 aceita conexões (TCP)'
+          key: 'net.tcp.service[http,,8000]'
+          delay: 15s
+          interface_ref: if1
+          triggers:
+            - expression: 'last(/api/net.tcp.service[http,,8000])=0'
+              name: 'API fora do ar: porta 8000 sem resposta'
+              priority: HIGH
+    - host: cliente-carga
+      name: cliente-carga
+      description: 'Cliente de carga da filial (so ICMP).'
+      templates:
+        - name: 'CP ICMP Ping'
+      groups:
+        - name: 'CP Filial'
+      interfaces:
+        - ip: 172.20.20.20
+          interface_ref: if1
+    - host: db
+      name: db
+      description: 'PostgreSQL da loja. Agente no contêiner ns-db (dono do netns; sobrevive ao stop do db).'
+      templates:
+        - name: 'CP PostgreSQL by Zabbix agent 2'
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'CP Servidores'
+      interfaces:
+        - ip: 172.20.10.22
+          interface_ref: if1
+      macros:
+        - macro: '{$PG.CONNSTRING.AGENT2}'
+          value: 'tcp://localhost:5432'
+        - macro: '{$PG.DATABASE}'
+          value: loja
+        - macro: '{$PG.PASSWORD}'
+          value: ZbxMonitor2026
+        - macro: '{$PG.USER}'
+          value: zbx_monitor
+    - host: dns
+      name: dns
+      description: 'DNS interno (CoreDNS). Agente no contêiner ns-dns (dono do netns; sobrevive ao stop do dns).'
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'CP Servidores'
+      interfaces:
+        - ip: 172.20.10.10
+          interface_ref: if1
+    - host: filial-local
+      name: filial-local
+      description: 'Monitorado PELO PROXY da filial (bonus). Continua coletando durante queda da WAN.'
+      monitored_by: PROXY
+      proxy:
+        name: proxy-filial
+      groups:
+        - name: 'CP Filial'
+      interfaces:
+        - ip: 172.20.20.40
+          interface_ref: if1
+      items:
+        - name: 'ICMP: gateway da filial (172.20.20.1)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.1]'
+          delay: 10s
+        - name: 'ICMP: cliente-carga (172.20.20.20)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.20]'
+          delay: 10s
+        - name: 'ICMP: sonda (172.20.20.30)'
+          type: SIMPLE
+          key: 'icmpping[172.20.20.30]'
+          delay: 10s
+        - name: 'HTTP: loja vista da filial (172.20.10.20:80)'
+          type: SIMPLE
+          key: 'net.tcp.service[http,172.20.10.20,80]'
+          delay: 10s
+          triggers:
+            - expression: 'max(/filial-local/net.tcp.service[http,172.20.10.20,80],#3)=0'
+              name: 'CP filial: loja inacessivel a partir da filial'
+              priority: HIGH
+              dependencies:
+                - name: 'Enlace WAN fora'
+                  expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+    - host: r-filial
+      name: r-filial
+      description: 'Roteador da filial. SNMPv3 em 10.0.0.2 (pela WAN); ICMP.'
+      templates:
+        - name: 'CP ICMP Ping'
+        - name: 'CP Interfaces SNMP'
+      groups:
+        - name: 'CP Roteadores'
+      interfaces:
+        - type: SNMP
+          ip: 10.0.0.2
+          port: '161'
+          details:
+            version: SNMPV3
+            securityname: '{$SNMPV3_USER}'
+            securitylevel: AUTHPRIV
+            authprotocol: SHA1
+            authpassphrase: '{$SNMPV3_AUTH_PASS}'
+            privprotocol: AES128
+            privpassphrase: '{$SNMPV3_PRIV_PASS}'
+          interface_ref: if1
+      macros:
+        - macro: '{$CP.IF.ALERTA_LINK:"eth1"}'
+          value: '0'
+        - macro: '{$SNMPV3_AUTH_PASS}'
+          value: CafePlanaltoAuth2026
+        - macro: '{$SNMPV3_PRIV_PASS}'
+          value: CafePlanaltoPriv2026
+        - macro: '{$SNMPV3_USER}'
+          value: zabbix
+    - host: r-matriz
+      name: r-matriz
+      description: 'Roteador da matriz. SNMPv3 (authPriv) na gerencia 172.20.99.1; ICMP.'
+      templates:
+        - name: 'CP ICMP Ping'
+        - name: 'CP Interfaces SNMP'
+      groups:
+        - name: 'CP Roteadores'
+      interfaces:
+        - type: SNMP
+          ip: 172.20.99.1
+          port: '161'
+          details:
+            version: SNMPV3
+            securityname: '{$SNMPV3_USER}'
+            securitylevel: AUTHPRIV
+            authprotocol: SHA1
+            authpassphrase: '{$SNMPV3_AUTH_PASS}'
+            privprotocol: AES128
+            privpassphrase: '{$SNMPV3_PRIV_PASS}'
+          interface_ref: if1
+      macros:
+        - macro: '{$CP.IF.ALERTA_LINK:"eth1"}'
+          value: '0'
+        - macro: '{$SNMPV3_AUTH_PASS}'
+          value: CafePlanaltoAuth2026
+        - macro: '{$SNMPV3_PRIV_PASS}'
+          value: CafePlanaltoPriv2026
+        - macro: '{$SNMPV3_USER}'
+          value: zabbix
+    - host: sonda
+      name: sonda
+      description: 'Sonda da filial (so ICMP).'
+      templates:
+        - name: 'CP ICMP Ping'
+      groups:
+        - name: 'CP Filial'
+      interfaces:
+        - ip: 172.20.20.30
+          interface_ref: if1
+    - host: web
+      name: web
+      description: 'Nginx da loja. Agente em sidecar com o netns do web (172.20.10.20).'
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'Nginx by Zabbix agent'
+      groups:
+        - name: 'CP Servidores'
+      interfaces:
+        - ip: 172.20.10.20
+          interface_ref: if1
+      httptests:
+        - name: Loja
+          delay: 30s
+          steps:
+            - name: Catalogo
+              url: 'http://loja.cafeplanalto.lab/api/produtos'
+              posts: ''
+              timeout: 5s
+              required: Arabica
+              status_codes: '200'
+            - name: Pedido
+              url: 'http://loja.cafeplanalto.lab/api/pedidos'
+              posts: '{"produto_id": 1, "quantidade": 1}'
+              headers:
+                - name: Content-Type
+                  value: application/json
+              timeout: 5s
+              required: valor_reais
+              status_codes: '201'
+      macros:
+        - macro: '{$NGINX.STUB_STATUS.HOST}'
+          value: localhost
+        - macro: '{$NGINX.STUB_STATUS.PATH}'
+          value: /nginx_status
+        - macro: '{$NGINX.STUB_STATUS.PORT}'
+          value: '80'
+    - host: zabbix-server
+      name: zabbix-server
+      description: 'Servidor de monitoramento (gerencia 172.20.99.10). Host proprio para itens internos (proxy, fila).'
+      groups:
+        - name: 'CP Servidores'
+      interfaces:
+        - ip: 172.20.99.10
+          interface_ref: if1
+      items:
+        - name: 'Proxy proxy-filial: último acesso (timestamp)'
+          type: INTERNAL
+          key: 'zabbix[proxy,proxy-filial,lastaccess]'
+          delay: 10s
+          triggers:
+            - expression: 'fuzzytime(/zabbix-server/zabbix[proxy,proxy-filial,lastaccess],60s)=0'
+              name: 'Proxy da filial sem comunicação'
+              priority: HIGH
+              dependencies:
+                - name: 'Enlace WAN fora'
+                  expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+                - name: 'Filial inacessível com enlace WAN ativo (provável problema de roteamento)'
+                  expression: 'max(/cliente-carga/icmpping,#2)=0 and max(/sonda/icmpping,#2)=0 and last(/r-matriz/cp.if.oper[eth1])=1 and last(/r-filial/icmpping)=1'
+  triggers:
+    - expression: 'last(/api/zabbix[host,agent,available])=0'
+      name: 'Host indisponível: agente Zabbix sem resposta'
+      priority: HIGH
+    - expression: 'last(/db/zabbix[host,agent,available])=0'
+      name: 'Host indisponível: agente Zabbix sem resposta'
+      priority: HIGH
+    - expression: 'last(/dns/zabbix[host,agent,available])=0'
+      name: 'Host indisponível: agente Zabbix sem resposta'
+      priority: HIGH
+    - expression: 'last(/web/zabbix[host,agent,available])=0'
+      name: 'Host indisponível: agente Zabbix sem resposta'
+      priority: HIGH
+    - expression: 'avg(/r-filial/icmppingsec,1m)>0.2'
+      name: 'Latência alta no enlace WAN'
+      priority: AVERAGE
+      dependencies:
+        - name: 'Enlace WAN fora'
+          expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+    - expression: 'last(/web/web.test.fail[Loja])<>0 or last(/web/web.test.rspcode[Loja,Catalogo])<>200'
+      name: 'Loja fora: cenario web falhou'
+      priority: DISASTER
+    - expression: 'min(/web/web.test.time[Loja,Catalogo,resp],#2)>0.5 or min(/web/web.test.time[Loja,Pedido,resp],#2)>0.5'
+      name: 'Loja lenta: tempo de resposta acima de 0,5 s'
+      priority: AVERAGE
+    - expression: 'last(/web/net.tcp.service[http,"{$NGINX.STUB_STATUS.HOST}","{$NGINX.STUB_STATUS.PORT}"])=0'
+      name: 'Nginx: serviço parado'
+      priority: AVERAGE
+    - expression: '(max(/r-filial/icmppingloss,2m)>0 or avg(/r-filial/icmppingloss,2m)>2) and min(/r-filial/icmpping,2m)=1'
+      name: 'Perda de pacotes no enlace WAN'
+      priority: WARNING
+      dependencies:
+        - name: 'Enlace WAN fora'
+          expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+  images:
+    - name: Cloud_(64)
+      imagetype: '1'
+      encodedImage: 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
+    - name: Server_(64)
+      imagetype: '1'
+      encodedImage: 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
+    - name: Router_(64)
+      imagetype: '1'
+      encodedImage: iVBORw0KGgoAAAANSUhEUgAAAEAAAAA7CAYAAADLjIzcAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAG7AAABuwBHnU4NQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAABAeSURBVGje7VsJcBzllX7dPYekOTS6x7qsW7KOkbFkbMk2EtgWNksUOxSElc1iB1Nhq6L17oZNLdkUkKWSKqildrOkYHdhKwtlyGInMRgCLLFj2UKWZVu2RrdGGo3OGd3SaO6ePvZ1z6HRWDYGfAEeqasPdU//3/e+973394wInufh2/wib9WN//DRiSdfeu0349/d/3T9t5IAqYxSqBTKZILkFN9KAoQXQRDf3hS4XQiQfBMJ+K/f/q6uo9uUOzIx+tb7r/+76bZVAHmDCEiOT/ybhDjN8zxPld7mKXDr3/sb6wHX+t53CPjGEgB3UuAOAXcIuN0JIG8oAV8LD4A7KXCHAPLGDIGArwkB5B0F3CAFXGN23cjpMGUYHNyKUtzLsdyDLMe2sCx/iGc87+l0OsftooDrToDFMlPGcfReluMflVISLcOyeJQXfncAz+3gCNLR2qZ/TxEpt3s8zC0vMdeFAKvVmsUwfB3DMXuBYPN5ETL+CE+ceWHt3xePgQKXPQq5HGRxEnjo/nsebGhqOl69adOFW2GCX5oAm80WT1DUIxzL7uV4qOCB84H1xVsE78cfAO5fls4hcYyp2oRNLMueP3GqsQ/Xh4Ch366pqTHdrh4QhYOsxWWvRCqtwbV0CRQfAtwHGAJQfX/w70OAiTBl8Pm4/wIL1AsffvLpGUydQzztPrx79+7ZW+0BFC5bcdmDg/wejlkZAAorgfR/0MJxLOi7++HMxU4ozM2EwpzVIJVIfMkRCj5cKcK1PFTifiVLyn51+OixjwUyaLv1g3379rlvJgHlAmhcHsVFGzwaAH4FaS86nPDZOT109BmhIDsdNpWXQGtnH5xpbYeqDWtBrYwCtUoJcqkkBPzKJOIGKoyvxeO1VIRy8c133v29l+UOjQ8aGp577jnuRqRAlh+0sOSHn8xfbmhB+ZtGzXDizAVYtNlhQ2khbFxXDE0X9HjcAnfr1kBW6ipo6+qHFG08pCcngXF4HPKz0kGjVvhVceVU8h9VozL244H92vSs8dfeeOsdGuhDBw8caL8ujdCzv3hx2yfHT76JN/35SuAhmMFBvQLDMNB8sR3+5T8PwWfn9bDxriIR3Icnm8A8OQXfuW8TJCfFQ0t7N1AUCeuRiFHzFDS0tEFMTDSMTU3Dn5svghffB/uE5aQGzZJfphTfUUhB0/0HkiX0//bq6+0v//o/fvLSK6+kfpkqQAQ+HK1/+qe7KInkaFRUZPe+Pd/n8rKzisNPRtMTl5k5K3x6+ix0DQxCeXEBJMbHouzbwDw1I0o+TqOBlrYu8Zqy4jyYnJmDc/oeWJUYh36QAUOoiqm5eSjISAOhT+jsH8JqEA8JMRqIipRDlFyKhHDB+7EsJxIU3A4cX34Ojz+nvCxzSFdU+tTEzFz5R6eadh9741/fu6rBPf/88+LGn040FJAU9SjSkaDv7E7o6u1rLsjNlkZERCgD8u8yDMLbRz+G1vYeKC3KhaS4GDh19hJYJqehcn0pJCPANsx3AVQ5Ap9fWESFdEIcRvuuIh8RE9OzkJ+Rgm9IQPfgMKgUUZAQpwHT2ASCYMDl9sDAiAXiY6PFGHKoewSGa863LayFfd6/HTjOcwTPcRnIQq1lYkLroV0ElmjTxTOnG6urq9nPVcDf/fTnuyiSOEpJKJBQlChZiqLcWavTjEnJaQWNLZeozPQUKF2bDfpLA3D2UiesRVDlxWugrccAxpFxKCvKB020ChpRDU6XC72gCHHycBFJicPo5q5OgU6DCWbnrbAGq4LD6YSBYQtkpiaJYxgYMaNHxGFeEjBqmYY8JEogU4sE8VxABVdSRsjflp83h9tHWNZ76Fcv/qKJD/s+QJCAHz/z3G5KJv1DCPjgMj7n4lLKFMwnpb+RmdLbodKyEx5fOAjtp0cxf72wBaM/Z7XB6XOXcLCxUK4rhKExM/RhhAWji9VEw3l9t+jMRXlZ6AOTMI7pUpCZLhJlxJTITtWCFwc8apmC1egjdqwmc4t2PL4KJmfnsXpEikQsgWW/eJow3BDLc29TQLz165d/aQiaIDomyfK8lMSZGYntmW+9tCTFa8hu3ijjh6P5REcK35J4HN4kXoXye7NAlUHB0f87DVZ0/0d2bgWpTILGdh5iY9SwDhXRPTAEBtMIlJfkg0wqhbZuA2gT4iAVzbF7wAQRmO8ZCHgQU0Auk+K9YmAEox+H18dp1NBlHMayGQk2hwua2npRNW5YxOVq3SaEBjmkbBMkZKiVin/SxGiOhDyWI4iKigq507EYR4UBFxbhmFJGgJyVg3IxiWCak4m6wy8wDsYBP8jbBq88+COQ/mAEhszjcAqlf1dhPmSlpUAjOr0No7i5vBSsGMm2ngHRAGPUarjYZYAYTJX0ZC30GEchMkIOqasSsDSaIU6tgpSkOOgwDIuEpKM5DgxPIFFyyE1fBf1IlNtNLwFbodtcqYxKse/QoDkrFWLZlSwrg3a7PcLr9sSHRz9ICGpX6ZVj0yAVDYiXRkpGp+ah0LCJI1xSGLNZYGtNDKzJ7YJPGpohWqWAyrISMQX6h0ahAnsCGQ6gpa1HBJqmTYT2XiMaYCRkpiRBn2kU1LidjQD1fSbR2PIyU2AQUwPNHXT5GaJvONEgS7LTIF6jvLxEhvcm/jIqOKmgPDRzn6n6DJQPbXMJrVZLqtQaeXRszD0ymVwdmv+BJYGNhQgiGgwRXVDgXgtGWTfET+USBf2b+f0SM1+17iViTc4Z0K0ZhxNNErxJDJbAArFBGh6fQBDZYh4KKZGRogVlVARGfwSjHQ+rEmKRkEGMuAwyUhOhH5VAoV4LMtPAPD0Hbg+NJTMZorGL9LXKl1UAcZvnlo6z4poF4YkD6X/o4uuNCPQCZnpb9ZZXRQIEMk6ePMmZjP0To6bBD5XRaolKpS6U4iuchDheBe2R7ZDr0cGgvAvUXCxEcWpCF9VMGIZ38RQ1R5gn70fjyoPo6HfhUpcUSgtK0Ojc0N43CLno6tFKBeixnAq5npmWDHpUgkBMQVaaGHGHiwZdXibMYgmdWcBqgSQkYUkUwidGVQTqA+uL9NJ+oES6USk07RFLLRBLH5MFukO839S26nteW1YFBCMUvICmaU1iYqKudP2Gf0xMWlUlkUgIAbzET4JL4gQrvtEx1TuQ7M2ABO8qeCTxKJjnarGBMYNc4uC2V31ERsidGDkFvP7O4yjZB8DudKEB9iPQdAQfC2exURIMMC8zFTp6TWK5K0HgoxNTMLdgg0KUuioqcmVnv0IFcDgcYLPbxTQgSV8186Xy0rawMF6m88V//lnJslYYieCam5vdKpVqenBw8Myf/vjBAf2Fcz9yOuxDoeaoJtSQJlFBuWeDP4eESY3PUzieRKImyCMfP4vNUjF/ru0ZGCySw8sFP4GRSCPs3Hy32C1e6OgVO0QJDuy8vg97gnSxKlzEuYLg/JvXFYpKuawNvsLzBo/HA+aJSZjGRov2MmJa8KFpEWykOPE6JE/wfuKyyZC/SWDwb46ioqLRnq6Od9vbLjbdu/3+J3LyC/ahk6oEMiiCgmpyI7STXeABGV5H+a/3rV2eKBxMNPGGq5836j6DqTQj8T95PwPj/+6H2jXfxR7BAo3nO7BMYjeZEIOzxX6sHFrYVnlXMNIrzQGWpuH+uQjrBYtlEuati6JRYycLhACY4HBNiFQRuC08qyH8JkD4GipJRkaGHHF6VpwOC2rAFY0nzGNaOJsbT73Ycan1WNXW7U9nZGZtQyVQghrKqLVAKUlw0feizIigoHjUBcdJwM56iE3N+6Fl+H1+m2sHpHjyiZMdl0BXkA2VGOUWfS8aYAzUbC4TBxgAHjrhWul5A2LE9nsSxswWkRDR5BA83nQJqB81wfkmRtgo+8Dj5S6H/QyWxAg803PVByICEUiCG3vpycXFRdsHR39fn5dXUF15T9WPk7TafFENeGMZ9SAoNC4kYh6vmcMrZThIqfgeUlxbHR5CbsgG08IkV3V3KaZAHxkpl2HE14nPBQI5HWhcrvYobQYnUX1GI3hcHoy4L78JwmeAYpnzR5nzuz4HS2TYFhaGho2G/56bmTqG53uXmeA1PGEhc3JypOgRQplMva+mpq6s7O4n1Gp1TKBKBNpokuSBZsfggmcaNHQSNJLHoWrhL8BD08DQHl4pAU9ysjaC+9z+fqm3t2Kr3dXTC1Mzs8vMTVwH9ilqqX8RxiKuSfDSHuvEyND7U5bxY4ijF+871traakfsLPFFvivsNw6yrKxMjjeKi4qKyq/d9VB9UUnJTrkcYxk2hwiSIqH8Try0b7FY6DGzGVvnCFkAPLeCs7vcbujo7IF+05AY4SXAV3b5ABEoQ3pu2tI4MTr0W3zvDhz+iEKhWGhoaKD9aQ7El/mytEAEpgVls9kUuKnNzMmprK3d9bdZWVm6q4EXj0kC276B9nR1u6fnrRJ8U0lo1BkE391rgNY2PXjR2akwcAEiVlIBjol3WOe7JkaG36Zp1zkEP+j1emcKCwtdR44c4UJnhMRX+bZ4IC1QCdHYL6Rt3b5999ZtNU8mJCQkXgv4QG/BMAx//kKre8HmwLTgiZHxcWhobIJ5bIREgFSYrFdUgW/f63aZZydHf+ey2/+MwA24WPAeDpQ8w68AlviqX5cPpIVOp4vAG8VjKuTUPfbYUxUbK7+jUCrkQelLQlODDIIPVcv8/DxzoP7vmVHLZMTyyIYBvSzylFBCbIvzk5/a5+cEg+tCUkedTqd1YGDAG5D7VR+IXIfP4gj0BkHGCiQhOTU1tfwv6x6rL9GVlGFXTVwp+ssNlIKKrTtop4eRhQJd2g5XASX4gtdjt55bnJ05zLK0Ho+bUO6z7e3tbt+04eoAiev9DxNCWqA/yFwuVzSSsbqqquqB7z38yJOr09OTPw+8IKYN995PuzxeWTDK1NKsNCwdeNbjGnAtTB/20vRZTEED3m8Sh+C8ktxvCgEBNTz88MNkd3d3JAJLkMlkOX+1b9/jOx94YHesRhO1EvjAjG19dQ0SQMvIZZGnQkxPcHdmmnEu/pHxuE/g+LsQ+Bga8uLnyf2mERBKBLbUUuwVlCjLZDTHtX+Nr81btmzENCFDCQi81ldtpx1ugYAVXB54J+9xfsa4HR/iMT2ebsJ8n8WIe65F7jedgNC0CMw0ccAZGyoq7nvqhz88UFRYmBGQfigBNqdbFjQ/32M6luS8HeC2CwbXitf04bgnsClzYE1n+a8AgrhZ/zQV6B2wAYpUKpWJGMHcurq67+/Zs+chVIYqnADxyxMIXkpwI1KW/gh4tvmLuPttR0CoGjAtJNiRqTAtUnFSojt48OATO3bs2IRpIUECPEiAnARuIZJgGgiObcBr9DjOwS/i7rctAeFpgZuxmBqZxcXFW+rr6/cdfOZZjW1+1iDhvMdRAW3X0sx8LQkITQssmVG4m4QRzkbQKXjYjlI3oruP4Cx0cWhoiL4ecr/tCAhvqdELFKgG4aM45MK7mJ+f7w7v3b+RBIS01IIiSCSCv9HAA6//B2Pn9YwmdDU9AAAAAElFTkSuQmCC
+    - name: Switch_(64)
+      imagetype: '1'
+      encodedImage: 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
+    - name: Workstation_(64)
+      imagetype: '1'
+      encodedImage: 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
+    - name: Zabbix_server_2D_(64)
+      imagetype: '1'
+      encodedImage: iVBORw0KGgoAAAANSUhEUgAAAEAAAAAJCAYAAACCPip6AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAG7AAABuwBHnU4NQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAARxSURBVEjHpVZLbxtVFP5mPPHYTuJHxo/YzjvOqyD+QQoSQoIFUpHCColNxa7qriuWXXRJV11UpK3KY1HRJUhIRQJVEAFNEERWSkJUEoc4ThzH7/F7OOeOxw9aNulxrnPnzL3nnvOd75xrCcB7NF53uVzuN+YXVz6o6Pg/SSwtKZtu70CvTpI7s+63JPXtsx6bjSZgiD9TjFbfOsN607fGnAUCmlEslA/xkvLklzVta2vrscfjqQ4NDX3Hru3FYrGJUqmEk+Nj3CVv375xA9JAN07Z4UBtbw93vv4GP46PwWazUVDdIFVVRbVaJV8NMfi9oihi3mq1xPsRTUM8HofP6+1zaIDO4XXNZrMNloTBwUFhj+dsJxgM4tlegsYhAS6dO/hiLou/tuOYnp7GxMQEMplMQmEfFhYWsLm5CYfTiTNyOHXtWjd7FEz49m1k792DPTSKVCqFmZkZMGCWRKNRHBwcdIJwkh1iFAhhpNNpjI2NCR3vjUYiyOVynb1utxu1Wg26rncAmJ+fF/YqlQpmZ2eFXcY7PB7FiD8g1lhMk9rDTkCOjoZQr9dwfJzuvLPJMl57dQnZXAGf31ltk8oQoJIfTQbgIWXpCh2oa5rmbNChvRK8fh1nt26hkUzCHo7i9PQUc3NzIsuWcLY4axYojUZDBMxrObg9Yg8jns/nRfCcdWaGtZbBKpfLHXus4+A58N3dXZBfaFG5hEY0BP0+s9CkNgD8oblC/rgUGQ2JgBjxtOvOfFctFWHUq+SzyR5KxBmB4yP/HjIAT2i0SPEPOR1rtLPI4rt8GfrGBvT1dfGskLVgOIKD5FGnsPk7Wyg+R7d0NttlEX2OTzMYJxAKZcq01O0z2WIR/yX1r3Rm797USRpeKp1nfx+KcV7R9ZpZ0rKcp39eKq+nSpsSMtVpjLPWqpmLXBcvwhYI4Gx1tc+I06FC8/mIavWOjhqKyKClY3aEQiGhs3oAP/+0toZQMNChO8vw8LBgUK19LtM2QmVSJGCYqna7HeFwGPGnfyIa8lJJzIh1yaMjvHLhAh48+Eqw5UUiK3ZMjofx8R/f4v2PPoX+5SdCTzYnCQSzV9HzW6xkCgsAyDk7NQnPygqSV68+ZzRDtA5TMA5qjL1BsKO9jnD98zPTnnsGz5NURtwDeH3v3t7ysQAtFApiz9TUlCgJZomTSoUHi8PhgkrJiFE5erweUQJpYtnkxDi+/+ExAW+gTrfOAPn1KDIN99EjVHSz93BjZaDp7HcYgCFWcF0LNhDy7kuXBMVHb97sj/6zL4QzXJucXaN9RVndmp22hLPImWZgtre34ff7RaatfVYP4DmD2buX7TOb2O7Ozg5dgQGhz+cL1Lmz1A8MWl/EKc0lyUZnqJDpPmYfVAclkUxz8LJso55D52kyZOfvpDdBXlxcNNeqaoOBfXd5efk+OScNqurQmyW9HGy2Gi+i1MnCnPqbJKnk/LnuoiaBZ1OUc9VvwO9vVfR64mV+A6RSR+rG+s9+AjRBN1Nrf3//w38BYgwGDi4aONgAAAAASUVORK5CYII=
+  maps:
+    - name: 'Café Planalto - Topologia'
+      width: '1000'
+      height: '560'
+      label_type: '0'
+      label_location: '0'
+      highlight: '1'
+      expandproblem: '1'
+      markelements: '1'
+      show_unack: '0'
+      severity_min: '0'
+      show_suppressed: '0'
+      grid_size: '50'
+      grid_show: '1'
+      grid_align: '1'
+      label_format: '0'
+      label_type_host: '2'
+      label_type_hostgroup: '2'
+      label_type_trigger: '2'
+      label_type_map: '2'
+      label_type_image: '2'
+      label_string_host: ''
+      label_string_hostgroup: ''
+      label_string_trigger: ''
+      label_string_map: ''
+      label_string_image: ''
+      expand_macros: '1'
+      background: {  }
+      iconmap: {  }
+      urls: {  }
+      selements:
+        - elementtype: '4'
+          label: |
+            WAN 10.0.0.0/30
+            enlace matriz-filial
+          label_location: '0'
+          x: '540'
+          'y': '100'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '3'
+          icon_off:
+            name: Cloud_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: r-matriz
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '300'
+          'y': '110'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '18'
+          icon_off:
+            name: Router_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: r-filial
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '800'
+          'y': '110'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '2'
+          icon_off:
+            name: Router_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '4'
+          label: |
+            sw-servicos
+            172.20.10.0/24
+          label_location: '0'
+          x: '150'
+          'y': '260'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '4'
+          icon_off:
+            name: Switch_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '4'
+          label: |
+            sw-gerencia
+            172.20.99.0/24
+          label_location: '0'
+          x: '420'
+          'y': '260'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '5'
+          icon_off:
+            name: Switch_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '4'
+          label: |
+            sw-filial
+            172.20.20.0/24
+          label_location: '0'
+          x: '800'
+          'y': '260'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '6'
+          icon_off:
+            name: Switch_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: dns
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '40'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '7'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: web
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '130'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '8'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: api
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '220'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '9'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: db
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '310'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '10'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: zabbix-server
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '420'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '11'
+          icon_off:
+            name: Zabbix_server_2D_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '4'
+          label: |
+            zabbix-web
+            172.20.99.11
+          label_location: '0'
+          x: '510'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '12'
+          icon_off:
+            name: Workstation_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '4'
+          label: |
+            zabbix-db
+            172.20.99.12
+          label_location: '0'
+          x: '600'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '13'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: cliente-carga
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '690'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '14'
+          icon_off:
+            name: Workstation_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: sonda
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+          label_location: '0'
+          x: '780'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '15'
+          icon_off:
+            name: Workstation_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+        - elementtype: '0'
+          elements:
+            - host: filial-local
+          label: |
+            {HOST.NAME}
+            {HOST.CONN}
+            (proxy-filial)
+          label_location: '0'
+          x: '870'
+          'y': '380'
+          elementsubtype: '0'
+          areatype: '0'
+          width: '200'
+          height: '200'
+          viewtype: '0'
+          use_iconmap: '0'
+          selementid: '16'
+          icon_off:
+            name: Server_(64)
+          icon_on: {  }
+          icon_disabled: {  }
+          icon_maintenance: {  }
+          urls: {  }
+          evaltype: '0'
+          zindex: '0'
+      shapes:
+        - type: '0'
+          x: '0'
+          'y': '0'
+          width: '1000'
+          height: '30'
+          text: 'Café Planalto - Topologia (cores: vermelho = problema ativo)'
+          font: '9'
+          font_size: '14'
+          font_color: '000000'
+          text_halign: '0'
+          text_valign: '0'
+          border_type: '0'
+          border_width: '0'
+          border_color: '000000'
+          background_color: ''
+          zindex: '0'
+        - type: '0'
+          x: '20'
+          'y': '340'
+          width: '940'
+          height: '200'
+          text: 'LAN Serviços 172.20.10.0/24'
+          font: '9'
+          font_size: '11'
+          font_color: '000000'
+          text_halign: '0'
+          text_valign: '0'
+          border_type: '1'
+          border_width: '1'
+          border_color: AAAAAA
+          background_color: ''
+          zindex: '0'
+      lines: {  }
+      links:
+        - selementid1: '18'
+          selementid2: '3'
+          label: |
+            WAN In {?last(/r-matriz/cp.if.in[eth1])}
+            WAN Out {?last(/r-matriz/cp.if.out[eth1])}
+          color: 4CAF50
+          indicator_type: TRIGGER
+          linktriggers:
+            - drawtype: BOLD_LINE
+              color: FF0000
+              trigger:
+                description: 'Enlace WAN fora'
+                expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+        - selementid1: '3'
+          selementid2: '2'
+          label: |
+            WAN In {?last(/r-matriz/cp.if.in[eth1])}
+            WAN Out {?last(/r-matriz/cp.if.out[eth1])}
+          color: 4CAF50
+          indicator_type: TRIGGER
+          linktriggers:
+            - drawtype: BOLD_LINE
+              color: FF0000
+              trigger:
+                description: 'Enlace WAN fora'
+                expression: 'last(/r-matriz/cp.if.oper[eth1])<>1'
+        - selementid1: '18'
+          selementid2: '4'
+          label: |
+            eth2 In {?last(/r-matriz/cp.if.in[eth2])}
+            eth2 Out {?last(/r-matriz/cp.if.out[eth2])}
+          color: 4CAF50
+        - selementid1: '18'
+          selementid2: '5'
+          label: |
+            eth3 In {?last(/r-matriz/cp.if.in[eth3])}
+            eth3 Out {?last(/r-matriz/cp.if.out[eth3])}
+          color: 4CAF50
+        - selementid1: '2'
+          selementid2: '6'
+          label: |
+            eth2 In {?last(/r-filial/cp.if.in[eth2])}
+            eth2 Out {?last(/r-filial/cp.if.out[eth2])}
+          color: 4CAF50
+          indicator_type: TRIGGER
+          linktriggers:
+            - drawtype: BOLD_LINE
+              color: FF8000
+              trigger:
+                description: 'Filial inacessível com enlace WAN ativo (provável problema de roteamento)'
+                expression: 'max(/cliente-carga/icmpping,#2)=0 and max(/sonda/icmpping,#2)=0 and last(/r-matriz/cp.if.oper[eth1])=1 and last(/r-filial/icmpping)=1'
+        - selementid1: '4'
+          selementid2: '7'
+          color: 4CAF50
+        - selementid1: '4'
+          selementid2: '8'
+          color: 4CAF50
+        - selementid1: '4'
+          selementid2: '9'
+          color: 4CAF50
+        - selementid1: '4'
+          selementid2: '10'
+          color: 4CAF50
+        - selementid1: '5'
+          selementid2: '11'
+          color: 4CAF50
+        - selementid1: '5'
+          selementid2: '12'
+          color: 4CAF50
+        - selementid1: '5'
+          selementid2: '13'
+          color: 4CAF50
+        - selementid1: '6'
+          selementid2: '14'
+          color: 4CAF50
+        - selementid1: '6'
+          selementid2: '15'
+          color: 4CAF50
+        - selementid1: '6'
+          selementid2: '16'
+          color: 4CAF50

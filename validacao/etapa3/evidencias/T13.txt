@@ -1,0 +1,36 @@
+# Teste T13 - Falha 5: caos latencia_ms=800 na API (Loja lenta)
+# Inicio (date -Is): 2026-11-19T01:37:15-03:00
+
+$ estado antes: docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0}[exit=0]
+
+$ INJECAO: docker exec clab-cafeplanalto-prometheus curl -s -X POST -H 'Content-Type: application/json' -d '{"latencia_ms":800}' http://172.20.10.21:8000/admin/caos
+# T0 = 2026-11-19T01:37:15-03:00
+{"latencia_ms":800,"taxa_erro":0.0}[exit=0]
+
+$ estado depois da injecao
+{"latencia_ms":800,"taxa_erro":0.0}[exit=0]
+
+$ poll janela 120 s (padrao 'Loja lenta')
+[t=0.4s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['21']
+[t=0.4s] problemas NOVOS ativos: 0
+[t=49.0s] problemas NOVOS ativos: 1
+      eventid=25 suppressed=0 :: Loja lenta: tempo de resposta acima de 0,5 s
+[t=49.0s] DETECTADO (primeiro problema nao suprimido que casa com o padrao): Loja lenta: tempo de resposta acima de 0,5 s
+[t=120.8s] LIMITE de 120s atingido
+RESUMO modo=janela detectado_s=49.0 novos_nao_suprimidos=1 novos_suprimidos=0 novos_total=1 fim_t=120.9s
+[exit=0]
+
+$ DESLIGAR: docker exec clab-cafeplanalto-prometheus curl -s -X POST -H 'Content-Type: application/json' -d '{"latencia_ms":0}' http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0}[exit=0]
+# T1 = 2026-11-19T01:39:16-03:00
+$ estado depois de desligar
+{"latencia_ms":0,"taxa_erro":0.0}[exit=0]
+
+$ poll resolver 150 s ('Loja lenta')
+[t=0.3s] linha de base (eventids ja ativos antes da injecao, ignorados nos contadores): ['21', '25']
+[t=0.4s] problemas NOVOS ativos: 0
+[t=17.4s] RESOLVIDO: nenhum problema com o padrao segue ativo
+RESUMO modo=resolver detectado_s=None novos_nao_suprimidos=0 novos_suprimidos=0 novos_total=0 fim_t=17.5s
+[exit=0]
+# Fim (date -Is): 2026-11-19T01:39:33-03:00

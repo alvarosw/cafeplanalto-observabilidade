@@ -56,7 +56,11 @@ Os IPs 172.20.10.10 (DNS) e 172.20.10.22 (banco) pertencem a um **nó "dono do n
 - `docker start clab-cafeplanalto-dns` reconecta o serviço ao mesmo netns, com o mesmo IP e as mesmas rotas, sem reaplicar nada.
 - `ping 172.20.10.22` continua respondendo com o `db` parado: o host está vivo, o serviço é que caiu. Esse é o comportamento desejado.
 
-Nas próximas etapas, `ns-dns` e `ns-db` também rodarão o agente de monitoramento do host (Zabbix Agent 2 e node_exporter), que precisa de IP estável independente do serviço. Os nós `dns` e `db` não têm links nem `exec:` de rede; só `exec:` de `/etc/hosts` e `resolv.conf`, que são por contêiner.
+Desde a etapa 3a, `ns-dns` e `ns-db` rodam o Zabbix Agent 2 (imagem `cafeplanalto/zabbix-agent`), que precisa de IP estável independente do serviço. O node_exporter entra na etapa 4. Os nós `dns` e `db` não têm links nem `exec:` de rede; só `exec:` de `/etc/hosts` e `resolv.conf`, que são por contêiner.
+
+**Agentes sidecar (etapa 3a):** `zbx-agent-web` e `zbx-agent-api` usam `network-mode: container:web` e `container:api`. Compartilham o IP 172.20.10.20/.21 e alcançam o nginx e a API por `localhost`. Os agentes têm `ZBX_SERVER_HOST=172.20.99.10` e `ZBX_ENABLEPERSISTENTBUFFER=1` (exigido pela imagem oficial 8.0).
+
+**Imagens Zabbix como root (etapa 3a):** o `exec:` precisa de root (`ip addr`). Cada `images/zabbix-*/entrypoint.sh` espera o IP da topologia (`CP_ESPERA_IP`) e então chama o entrypoint oficial via `su-exec zabbix`, para o serviço rodar sem root. O entrypoint oficial 8.0 só reconhece o papel do contêiner se o binário for `argv[1]`, por isso o `su-exec` envolve o entrypoint e não o binário.
 
 ## Rotas estáticas
 
@@ -81,4 +85,6 @@ A rota padrão dos hosts continua pela eth0 (gerência fora de banda) apenas par
 - Imagens próprias ficam em `images/<nome>/Dockerfile` e recebem a tag `cafeplanalto/<nome>:latest`; `make build` constrói todas e `make up` chama `make build`.
 - Toda imagem própria inclui `iproute2` (comando `ip`) para que o `exec:` da topologia funcione.
 - SNMP (lab): v2c community `cafeplanalto` somente leitura, aceita apenas de 172.20.0.0/16; v3 usuário `zabbix`, authPriv SHA/AES, somente leitura. As senhas de laboratório estão em `images/roteador/Dockerfile` (linha `createUser`, gravada em `/var/lib/net-snmp/snmpd.conf`, que o snmpd converte no usuário na primeira inicialização). O `images/roteador/snmpd.conf` só contém `rouser zabbix priv` (nível de acesso), sem senhas.
-- Segredos reais (SMTP etc.) ficam em `.env` (fora do Git); `.env.example` documenta as variáveis.
+- Segredos reais (SMTP etc.) ficam em `.env` (fora do Git, e `.env.*` também é ignorado); `.env.example` documenta as variáveis. Sem `.env`, `make up` funciona e só pula o e-mail do Zabbix.
+
+**Zabbix (etapa 3b):** o host `zabbix-server` (172.20.99.10, sem template) existe só para os itens internos do Zabbix, como `zabbix[proxy,proxy-filial,lastaccess]`, porque o server processa item interno só em host ativo. O host "Zabbix server" padrão continua desativado. A configuração da etapa está em `zabbix/config/3b/` (cenário web, triggers, dependências, mapa, notificação e dashboard).

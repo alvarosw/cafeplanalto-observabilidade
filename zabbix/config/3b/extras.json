@@ -1,0 +1,60 @@
+{
+  "_comentario": "Etapa 3b. Itens, cenario web e triggers de host. Aplicados pela API de forma idempotente (ver provisionar.py: aplicar_extras). Expressoes usam nomes de host do laboratorio.",
+  "httptests": [
+    {
+      "host": "web",
+      "name": "Loja",
+      "delay": "30s",
+      "retries": 1,
+      "agent": "Zabbix",
+      "steps": [
+        {"no": 1, "name": "Catalogo", "url": "http://loja.cafeplanalto.lab/api/produtos",
+         "status_codes": "200", "required": "Arabica", "timeout": "5s"},
+        {"no": 2, "name": "Pedido", "url": "http://loja.cafeplanalto.lab/api/pedidos",
+         "posts": "{\"produto_id\": 1, \"quantidade\": 1}",
+         "headers": [{"name": "Content-Type", "value": "application/json"}],
+         "status_codes": "201", "required": "valor_reais", "timeout": "5s"}
+      ]
+    }
+  ],
+  "items": [
+    {"host": "zabbix-server", "name": "Proxy proxy-filial: último acesso (timestamp)",
+     "key": "zabbix[proxy,proxy-filial,lastaccess]", "type": "INTERNAL", "value_type": "UNSIGNED",
+     "delay": "10s"},
+    {"host": "api", "name": "API: porta 8000 aceita conexões (TCP)",
+     "key": "net.tcp.service[http,,8000]", "type": "AGENT", "value_type": "UNSIGNED", "delay": "15s"}
+  ],
+  "triggers": [
+    {"host": "r-matriz", "description": "Enlace WAN fora",
+     "expression": "last(/r-matriz/cp.if.oper[eth1])<>1", "priority": "HIGH"},
+    {"host": "r-matriz", "description": "Filial inacessível com enlace WAN ativo (provável problema de roteamento)",
+     "expression": "max(/cliente-carga/icmpping,#2)=0 and max(/sonda/icmpping,#2)=0 and last(/r-matriz/cp.if.oper[eth1])=1 and last(/r-filial/icmpping)=1",
+     "priority": "HIGH"},
+    {"host": "r-filial", "description": "SNMP do roteador da filial sem resposta",
+     "expression": "nodata(/r-filial/cp.if.oper[eth1],120s)=1", "priority": "AVERAGE"},
+    {"host": "r-filial", "description": "Latência alta no enlace WAN",
+     "expression": "avg(/r-filial/icmppingsec,1m)>0.2", "priority": "AVERAGE"},
+    {"host": "r-filial", "description": "Perda de pacotes no enlace WAN",
+     "expression": "(max(/r-filial/icmppingloss,2m)>0 or avg(/r-filial/icmppingloss,2m)>2) and min(/r-filial/icmpping,2m)=1", "priority": "WARNING"},
+    {"host": "zabbix-server", "description": "Proxy da filial sem comunicação",
+     "expression": "fuzzytime(/zabbix-server/zabbix[proxy,proxy-filial,lastaccess],60s)=0", "priority": "HIGH"},
+    {"host": "web", "description": "Loja fora: cenario web falhou",
+     "expression": "last(/web/web.test.fail[Loja])<>0 or last(/web/web.test.rspcode[Loja,Catalogo])<>200",
+     "priority": "DISASTER"},
+    {"host": "web", "description": "Loja lenta: tempo de resposta acima de 0,5 s",
+     "expression": "min(/web/web.test.time[Loja,Catalogo,resp],#2)>0.5 or min(/web/web.test.time[Loja,Pedido,resp],#2)>0.5", "priority": "AVERAGE"},
+    {"host": "web", "description": "Nginx: serviço parado",
+     "expression": "last(/web/net.tcp.service[http,\"{$NGINX.STUB_STATUS.HOST}\",\"{$NGINX.STUB_STATUS.PORT}\"])=0",
+     "priority": "AVERAGE"},
+    {"host": "api", "description": "API fora do ar: porta 8000 sem resposta",
+     "expression": "last(/api/net.tcp.service[http,,8000])=0", "priority": "HIGH"},
+    {"host": "dns", "description": "Host indisponível: agente Zabbix sem resposta",
+     "expression": "last(/dns/zabbix[host,agent,available])=0", "priority": "HIGH"},
+    {"host": "web", "description": "Host indisponível: agente Zabbix sem resposta",
+     "expression": "last(/web/zabbix[host,agent,available])=0", "priority": "HIGH"},
+    {"host": "api", "description": "Host indisponível: agente Zabbix sem resposta",
+     "expression": "last(/api/zabbix[host,agent,available])=0", "priority": "HIGH"},
+    {"host": "db", "description": "Host indisponível: agente Zabbix sem resposta",
+     "expression": "last(/db/zabbix[host,agent,available])=0", "priority": "HIGH"}
+  ]
+}
