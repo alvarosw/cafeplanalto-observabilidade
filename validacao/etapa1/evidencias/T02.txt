@@ -1,0 +1,79 @@
+# Teste T02 - I1 (comparacao com trim de espaco final do iproute2) - IP eth1 e duas rotas (172.20.0.0/16 e 10.0.0.0/30 via gw) em todos os hosts com netns proprio; dns e db com IP compartilhado do ns-*
+# Inicio (date -Is): 2026-11-18T21:12:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ printf "%-16s %-16s %-18s %-40s %-40s %s\n" HOST ESPERADO_IP OBTIDO_IP ROTA_172.20 ROTA_10.0.0 RESULTADO; ok=0; fail=0; while read h ip gw; do c=clab-cafeplanalto-$h; obt=$(docker exec $c ip -4 -o addr show dev eth1 | awk "{print \$4}"); r1=$(docker exec $c ip route show 172.20.0.0/16 | sed "s/ *$//"); r2=$(docker exec $c ip route show 10.0.0.0/30 | sed "s/ *$//"); if [ "$obt" = "$ip/24" ] && [ "$r1" = "172.20.0.0/16 via $gw dev eth1" ] && [ "$r2" = "10.0.0.0/30 via $gw dev eth1" ]; then res=PASSOU; ok=$((ok+1)); else res=FALHOU; fail=$((fail+1)); fi; printf "%-16s %-16s %-18s %-40s %-40s %s\n" $h $ip "$obt" "$r1" "$r2" $res; done <<LISTA
+ns-dns 172.20.10.10 172.20.10.1
+ns-db 172.20.10.22 172.20.10.1
+web 172.20.10.20 172.20.10.1
+api 172.20.10.21 172.20.10.1
+zabbix-server 172.20.99.10 172.20.99.1
+zabbix-web 172.20.99.11 172.20.99.1
+zabbix-db 172.20.99.12 172.20.99.1
+prometheus 172.20.99.20 172.20.99.1
+alertmanager 172.20.99.21 172.20.99.1
+grafana 172.20.99.22 172.20.99.1
+loki 172.20.99.23 172.20.99.1
+cliente-carga 172.20.20.20 172.20.20.1
+sonda 172.20.20.30 172.20.20.1
+LISTA
+echo "hosts com netns proprio OK=$ok FALHOU=$fail"
+HOST             ESPERADO_IP      OBTIDO_IP          ROTA_172.20                              ROTA_10.0.0                              RESULTADO
+ns-dns           172.20.10.10     172.20.10.10/24    172.20.0.0/16 via 172.20.10.1 dev eth1   10.0.0.0/30 via 172.20.10.1 dev eth1     PASSOU
+ns-db            172.20.10.22     172.20.10.22/24    172.20.0.0/16 via 172.20.10.1 dev eth1   10.0.0.0/30 via 172.20.10.1 dev eth1     PASSOU
+web              172.20.10.20     172.20.10.20/24    172.20.0.0/16 via 172.20.10.1 dev eth1   10.0.0.0/30 via 172.20.10.1 dev eth1     PASSOU
+api              172.20.10.21     172.20.10.21/24    172.20.0.0/16 via 172.20.10.1 dev eth1   10.0.0.0/30 via 172.20.10.1 dev eth1     PASSOU
+zabbix-server    172.20.99.10     172.20.99.10/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+zabbix-web       172.20.99.11     172.20.99.11/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+zabbix-db        172.20.99.12     172.20.99.12/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+prometheus       172.20.99.20     172.20.99.20/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+alertmanager     172.20.99.21     172.20.99.21/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+grafana          172.20.99.22     172.20.99.22/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+loki             172.20.99.23     172.20.99.23/24    172.20.0.0/16 via 172.20.99.1 dev eth1   10.0.0.0/30 via 172.20.99.1 dev eth1     PASSOU
+cliente-carga    172.20.20.20     172.20.20.20/24    172.20.0.0/16 via 172.20.20.1 dev eth1   10.0.0.0/30 via 172.20.20.1 dev eth1     PASSOU
+sonda            172.20.20.30     172.20.20.30/24    172.20.0.0/16 via 172.20.20.1 dev eth1   10.0.0.0/30 via 172.20.20.1 dev eth1     PASSOU
+hosts com netns proprio OK=13 FALHOU=0
+[exit=0]
+
+$ echo "== dns (netns compartilhado com ns-dns): ip -br addr"; docker exec clab-cafeplanalto-dns ip -br addr; echo "== ns-dns: ip -br addr"; docker exec clab-cafeplanalto-ns-dns ip -br addr; echo "diff dns vs ns-dns (vazio = identico):"; diff <(docker exec clab-cafeplanalto-dns ip -br addr) <(docker exec clab-cafeplanalto-ns-dns ip -br addr) && echo IGUAL; echo "dns eth1 IP: $(docker exec clab-cafeplanalto-dns ip -4 -o addr show dev eth1 | awk "{print \$4}")"; echo "dns rotas:"; docker exec clab-cafeplanalto-dns ip route; echo "== db (netns compartilhado com ns-db): ip -br addr"; docker exec clab-cafeplanalto-db ip -br addr; echo "== ns-db: ip -br addr"; docker exec clab-cafeplanalto-ns-db ip -br addr; echo "diff db vs ns-db (vazio = identico):"; diff <(docker exec clab-cafeplanalto-db ip -br addr) <(docker exec clab-cafeplanalto-ns-db ip -br addr) && echo IGUAL; echo "db rotas:"; docker exec clab-cafeplanalto-db ip route; echo "== verificacao dns/db:"; for x in "dns 172.20.10.10 172.20.10.1" "db 172.20.10.22 172.20.10.1"; do set -- $x; obt=$(docker exec clab-cafeplanalto-$1 ip -4 -o addr show dev eth1 | awk "{print \$4}"); r1=$(docker exec clab-cafeplanalto-$1 ip route show 172.20.0.0/16 | sed "s/ *$//"); r2=$(docker exec clab-cafeplanalto-$1 ip route show 10.0.0.0/30 | sed "s/ *$//"); [ "$obt" = "$2/24" ] && [ "$r1" = "172.20.0.0/16 via $3 dev eth1" ] && [ "$r2" = "10.0.0.0/30 via $3 dev eth1" ] && echo "PASSOU $1 ip=$obt rotas ok" || echo "FALHOU $1 ip=$obt r1=[$r1] r2=[$r2]"; done
+== dns (netns compartilhado com ns-dns): ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if874       UP             172.30.0.3/24 fe80::b404:aeff:fe93:fb00/64 
+eth1@if878       UP             172.20.10.10/24 fe80::a8c1:abff:fe7a:17b5/64 
+== ns-dns: ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if874       UP             172.30.0.3/24 fe80::b404:aeff:fe93:fb00/64 
+eth1@if878       UP             172.20.10.10/24 fe80::a8c1:abff:fe7a:17b5/64 
+diff dns vs ns-dns (vazio = identico):
+IGUAL
+dns eth1 IP: 172.20.10.10/24
+dns rotas:
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.10 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.3 
+== db (netns compartilhado com ns-db): ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if833       UP             172.30.0.6/24 fe80::24e0:36ff:fedf:7549/64 
+eth1@if839       UP             172.20.10.22/24 fe80::a8c1:abff:fec4:b847/64 
+== ns-db: ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if833       UP             172.30.0.6/24 fe80::24e0:36ff:fedf:7549/64 
+eth1@if839       UP             172.20.10.22/24 fe80::a8c1:abff:fec4:b847/64 
+diff db vs ns-db (vazio = identico):
+IGUAL
+db rotas:
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.22 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.6 
+== verificacao dns/db:
+PASSOU dns ip=172.20.10.10/24 rotas ok
+PASSOU db ip=172.20.10.22/24 rotas ok
+[exit=0]
+
+# NOTA: Execucao 1 (comparacao sem trim) gerou FALHOU por espaco final na saida do iproute2; ver evidencias/T02-exec1-comparacao-sem-trim.txt. Mesmas rotas, erro de comparacao do validador.
+
+# Fim (date -Is): 2026-11-18T21:12:49-03:00

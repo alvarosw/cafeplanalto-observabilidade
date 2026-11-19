@@ -1,0 +1,111 @@
+# Teste T15 - Falha 7 - docker stop clab-cafeplanalto-dns: dig loja falha; ping 172.20.10.10 continua; docker start: dig volta em ate 10 s; dns mantem 172.20.10.10 em eth1 e rotas; /etc/hosts sem 172.30; resolv.conf aponta 172.20.10.10
+# Inicio (date -Is): 2026-11-18T21:23:29-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE dig loja de cliente-carga:"; docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab; echo "== dns antes: ip -br addr e rotas"; docker exec clab-cafeplanalto-dns ip -br addr; docker exec clab-cafeplanalto-dns ip route; echo "== dns resolv.conf antes:"; docker exec clab-cafeplanalto-dns cat /etc/resolv.conf
+== BASELINE dig loja de cliente-carga:
+172.20.10.20
+== dns antes: ip -br addr e rotas
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if874       UP             172.30.0.3/24 fe80::b404:aeff:fe93:fb00/64 
+eth1@if878       UP             172.20.10.10/24 fe80::a8c1:abff:fe7a:17b5/64 
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.10 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.3 
+== dns resolv.conf antes:
+nameserver 172.20.10.10
+search cafeplanalto.lab
+[exit=0]
+
+$ echo "== docker stop dns"; docker stop clab-cafeplanalto-dns; echo "stop_exit=$?"; sleep 2; docker ps -a --filter name=clab-cafeplanalto-dns --format "{{.Names}} {{.Status}}"
+== docker stop dns
+clab-cafeplanalto-dns
+stop_exit=0
+clab-cafeplanalto-dns Exited (0) 2 seconds ago
+[exit=0]
+
+$ echo "== dig loja de cliente-carga com dns PARADO (ESPERADO falha):"; docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab +time=2 +tries=1; echo "dig_exit=$?"; echo "== ping 172.20.10.10 de cliente-carga com dns PARADO (ESPERADO OK, ns-dns vivo):"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.10; echo "ping_exit=$?"; echo "== ns-dns ip -br addr (host vivo):"; docker exec clab-cafeplanalto-ns-dns ip -br addr
+== dig loja de cliente-carga com dns PARADO (ESPERADO falha):
+;; communications error to 172.20.10.10#53: connection refused
+
+; <<>> DiG 9.18.49 <<>> loja.cafeplanalto.lab +time=2 +tries=1
+;; global options: +cmd
+;; no servers could be reached
+dig_exit=9
+== ping 172.20.10.10 de cliente-carga com dns PARADO (ESPERADO OK, ns-dns vivo):
+PING 172.20.10.10 (172.20.10.10) 56(84) bytes of data.
+64 bytes from 172.20.10.10: icmp_seq=1 ttl=62 time=0.073 ms
+64 bytes from 172.20.10.10: icmp_seq=2 ttl=62 time=0.184 ms
+
+--- 172.20.10.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1025ms
+rtt min/avg/max/mdev = 0.073/0.128/0.184/0.055 ms
+ping_exit=0
+== ns-dns ip -br addr (host vivo):
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if874       UP             172.30.0.3/24 fe80::b404:aeff:fe93:fb00/64 
+eth1@if878       UP             172.20.10.10/24 fe80::a8c1:abff:fe7a:17b5/64 
+[exit=0]
+
+$ echo "== docker start dns (medicao de ate 10 s para dig voltar)"; T0=$(date +%s.%N); docker start clab-cafeplanalto-dns; echo "start_exit=$?"; r=""; ok=0; while [ $(awk -v a=$T0 -v b=$(date +%s.%N) "BEGIN{print (b-a<15)}") = 1 ]; do r=$(docker exec clab-cafeplanalto-cliente-carga dig +short +time=1 +tries=1 loja.cafeplanalto.lab 2>/dev/null | tail -1); if [ "$r" = "172.20.10.20" ]; then ok=1; break; fi; sleep 0.5; done; T1=$(date +%s.%N); echo "tempo_ate_dig_responder_s=$(awk -v a=$T0 -v b=$T1 "BEGIN{printf \"%.1f\", b-a}") resposta=[$r] ok=$ok"; if [ $ok = 1 ] && [ $(awk -v a=$T0 -v b=$T1 "BEGIN{print (b-a<=10)}") = 1 ]; then echo "VEREDITO_TEMPO=dentro de 10 s"; else echo "VEREDITO_TEMPO=FORA de 10 s ou sem resposta"; fi
+== docker start dns (medicao de ate 10 s para dig voltar)
+clab-cafeplanalto-dns
+start_exit=0
+tempo_ate_dig_responder_s=0.4 resposta=[172.20.10.20] ok=1
+VEREDITO_TEMPO=dentro de 10 s
+[exit=0]
+
+$ echo "== dns apos start: ip -br addr (ESPERADO eth1 172.20.10.10/24):"; docker exec clab-cafeplanalto-dns ip -br addr; echo "== dns ip route (ESPERADO 172.20.0.0/16 e 10.0.0.0/30 via 172.20.10.1):"; docker exec clab-cafeplanalto-dns ip route; echo "== /etc/hosts do dns (grep 172.30; ESPERADO VAZIO):"; docker exec clab-cafeplanalto-dns sh -c "grep 172.30 /etc/hosts || echo VAZIO"; echo "== resolv.conf do dns (ESPERADO nameserver 172.20.10.10):"; docker exec clab-cafeplanalto-dns cat /etc/resolv.conf
+== dns apos start: ip -br addr (ESPERADO eth1 172.20.10.10/24):
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if874       UP             172.30.0.3/24 fe80::b404:aeff:fe93:fb00/64 
+eth1@if878       UP             172.20.10.10/24 fe80::a8c1:abff:fe7a:17b5/64 
+== dns ip route (ESPERADO 172.20.0.0/16 e 10.0.0.0/30 via 172.20.10.1):
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.10 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.3 
+== /etc/hosts do dns (grep 172.30; ESPERADO VAZIO):
+VAZIO
+== resolv.conf do dns (ESPERADO nameserver 172.20.10.10):
+nameserver 172.20.10.10
+search cafeplanalto.lab
+[exit=0]
+
+$ echo "== dig loja de cliente-carga apos start:"; docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab +time=2 +tries=1; echo "dig_exit=$?"; echo "== ping 172.20.10.10 apos start:"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.10 | tail -2
+== dig loja de cliente-carga apos start:
+
+; <<>> DiG 9.18.49 <<>> loja.cafeplanalto.lab +time=2 +tries=1
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 208
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 5bbbc005bae27df8 (echoed)
+;; QUESTION SECTION:
+;loja.cafeplanalto.lab.		IN	A
+
+;; ANSWER SECTION:
+loja.cafeplanalto.lab.	300	IN	A	172.20.10.20
+
+;; AUTHORITY SECTION:
+cafeplanalto.lab.	300	IN	NS	dns.cafeplanalto.lab.
+
+;; Query time: 3 msec
+;; SERVER: 172.20.10.10#53(172.20.10.10) (UDP)
+;; WHEN: Thu Nov 19 00:23:33 UTC 2026
+;; MSG SIZE  rcvd: 149
+
+dig_exit=0
+== ping 172.20.10.10 apos start:
+2 packets transmitted, 2 received, 0% packet loss, time 1032ms
+rtt min/avg/max/mdev = 0.068/0.123/0.178/0.055 ms
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:23:34-03:00

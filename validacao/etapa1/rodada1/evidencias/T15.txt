@@ -1,0 +1,101 @@
+# Teste T15 - README: pre-requisitos, instalacao, make up/down e comandos existentes no Makefile (I3)
+# Inicio (date -Is): 2026-11-18T20:57:31-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== Secoes do README:"; grep -n "^## \|^### " README.md
+== Secoes do README:
+10:## Pré-requisitos
+23:## Uso
+37:## Entrando nos nós
+50:## Endereçamento (resumo)
+63:## Estrutura
+74:## Em construção
+[exit=0]
+
+$ echo "== Pre-requisitos e instalacao do containerlab citados:"; sed -n "/## Pré-requisitos/,/## Uso/p" README.md
+== Pre-requisitos e instalacao do containerlab citados:
+## Pré-requisitos
+
+- Linux com Docker Engine (testado com Docker 29) e acesso ao grupo `docker`.
+- Containerlab 0.83 ou superior. Instalação oficial:
+
+  ```sh
+  bash -c "$(curl -sL https://get.containerlab.dev)"
+  ```
+
+- `make`, `python3` (opcional, só para validar o YAML) e `sudo` sem senha
+  para o Containerlab e para criar as bridges do host.
+- Módulo do kernel `sch_netem` (usado pelo `tc netem` nos testes de WAN).
+
+## Uso
+[exit=0]
+
+$ echo "== Comandos da tabela de Uso do README:"; grep -n "^| \`make" README.md
+== Comandos da tabela de Uso do README:
+29:| `make up` | Constrói as imagens, cria as bridges (`sw-servicos`, `sw-gerencia`, `sw-filial`) e sobe o lab |
+30:| `make down` | Destrói o lab e remove as bridges |
+31:| `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
+32:| `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
+33:| `make build` | Só reconstrói as imagens em `images/*` |
+[exit=0]
+
+$ echo "== Alvos existentes no Makefile:"; grep -n -E "^[a-z-]+:" Makefile; echo "== Dry-run (make -n) de cada comando citado no README:"; for t in up down status test-rede build; do echo "-- make $t"; make -n $t >/dev/null 2>&1 && echo "   alvo existe e e valido (make -n exit 0)" || echo "   ERRO no alvo $t"; done; echo "== make help:"; make help
+== Alvos existentes no Makefile:
+11:help:
+15:build:
+22:bridges:
+29:up: build bridges
+33:down:
+37:status:
+40:test-rede:
+== Dry-run (make -n) de cada comando citado no README:
+-- make up
+   alvo existe e e valido (make -n exit 0)
+-- make down
+   alvo existe e e valido (make -n exit 0)
+-- make status
+   alvo existe e e valido (make -n exit 0)
+-- make test-rede
+   alvo existe e e valido (make -n exit 0)
+-- make build
+   alvo existe e e valido (make -n exit 0)
+== make help:
+Alvos: build | bridges | up | down | status | test-rede
+[exit=0]
+
+$ echo "== Estrutura citada no README existe?"; for p in topology/cafeplanalto.clab.yml images/roteador images/dns images/host scripts/test-rede.sh docs/arquitetura.md .env.example; do [ -e "$p" ] && echo "OK $p" || echo "FALTA $p"; done
+== Estrutura citada no README existe?
+OK topology/cafeplanalto.clab.yml
+OK images/roteador
+OK images/dns
+OK images/host
+OK scripts/test-rede.sh
+OK docs/arquitetura.md
+OK .env.example
+[exit=0]
+
+$ echo "== make test-rede (checagem citada no README):"; make test-rede; echo "exit=$?"
+== make test-rede (checagem citada no README):
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+exit=0
+[exit=0]
+
+$ echo "== Verificacao de que README cita comandos inexistentes?"; grep -o "make [a-z-]*" README.md | sort -u
+== Verificacao de que README cita comandos inexistentes?
+make build
+make down
+make status
+make test-rede
+make up
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:57:32-03:00

@@ -1,0 +1,67 @@
+# Teste T16 - Falha 4 (rede) - docker stop clab-cafeplanalto-db: ping 172.20.10.22 continua OK; docker start: db com 172.20.10.22, /etc/hosts limpo, resolv.conf correto
+# Inicio (date -Is): 2026-11-18T21:23:34-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE db antes: ip -br addr, rotas, resolv.conf"; docker exec clab-cafeplanalto-db ip -br addr; docker exec clab-cafeplanalto-db ip route; docker exec clab-cafeplanalto-db cat /etc/resolv.conf
+== BASELINE db antes: ip -br addr, rotas, resolv.conf
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if833       UP             172.30.0.6/24 fe80::24e0:36ff:fedf:7549/64 
+eth1@if839       UP             172.20.10.22/24 fe80::a8c1:abff:fec4:b847/64 
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.22 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.6 
+nameserver 172.20.10.10
+search cafeplanalto.lab
+[exit=0]
+
+$ echo "== docker stop db"; docker stop clab-cafeplanalto-db; echo "stop_exit=$?"; sleep 2; docker ps -a --filter name=clab-cafeplanalto-db --format "{{.Names}} {{.Status}}"; echo "== ping 172.20.10.22 de cliente-carga com db PARADO (ESPERADO OK):"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.22; echo "ping_exit=$?"; echo "== ping 172.20.10.22 de web (ESPERADO OK):"; docker exec clab-cafeplanalto-web ping -c2 -W2 172.20.10.22 | tail -2
+== docker stop db
+clab-cafeplanalto-db
+stop_exit=0
+clab-cafeplanalto-db Exited (137) 2 seconds ago
+== ping 172.20.10.22 de cliente-carga com db PARADO (ESPERADO OK):
+PING 172.20.10.22 (172.20.10.22) 56(84) bytes of data.
+64 bytes from 172.20.10.22: icmp_seq=1 ttl=62 time=0.068 ms
+64 bytes from 172.20.10.22: icmp_seq=2 ttl=62 time=0.149 ms
+
+--- 172.20.10.22 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1024ms
+rtt min/avg/max/mdev = 0.068/0.108/0.149/0.040 ms
+ping_exit=0
+== ping 172.20.10.22 de web (ESPERADO OK):
+2 packets transmitted, 2 received, 0% packet loss, time 1009ms
+rtt min/avg/max/mdev = 0.056/0.097/0.139/0.041 ms
+[exit=0]
+
+$ echo "== docker start db"; docker start clab-cafeplanalto-db; echo "start_exit=$?"; sleep 3; echo "== db apos start: ip -br addr (ESPERADO eth1 172.20.10.22/24):"; docker exec clab-cafeplanalto-db ip -br addr; echo "== db ip route (ESPERADO 172.20.0.0/16 e 10.0.0.0/30 via 172.20.10.1):"; docker exec clab-cafeplanalto-db ip route; echo "== /etc/hosts do db (grep 172.30; ESPERADO VAZIO):"; docker exec clab-cafeplanalto-db sh -c "grep 172.30 /etc/hosts || echo VAZIO"; echo "== resolv.conf do db (ESPERADO nameserver 172.20.10.10):"; docker exec clab-cafeplanalto-db cat /etc/resolv.conf
+== docker start db
+clab-cafeplanalto-db
+start_exit=0
+== db apos start: ip -br addr (ESPERADO eth1 172.20.10.22/24):
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if833       UP             172.30.0.6/24 fe80::24e0:36ff:fedf:7549/64 
+eth1@if839       UP             172.20.10.22/24 fe80::a8c1:abff:fec4:b847/64 
+== db ip route (ESPERADO 172.20.0.0/16 e 10.0.0.0/30 via 172.20.10.1):
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.22 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.6 
+== /etc/hosts do db (grep 172.30; ESPERADO VAZIO):
+VAZIO
+== resolv.conf do db (ESPERADO nameserver 172.20.10.10):
+nameserver 172.20.10.10
+search cafeplanalto.lab
+[exit=0]
+
+$ echo "== ping 172.20.10.22 de cliente-carga apos start:"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.22 | tail -2; echo "== dig loja apos start (dns):"; docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab
+== ping 172.20.10.22 de cliente-carga apos start:
+2 packets transmitted, 2 received, 0% packet loss, time 1025ms
+rtt min/avg/max/mdev = 0.134/0.152/0.171/0.018 ms
+== dig loja apos start (dns):
+172.20.10.20
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:23:54-03:00

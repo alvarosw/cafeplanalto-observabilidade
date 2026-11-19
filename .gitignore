@@ -1,0 +1,9 @@
+# Diretorio gerado pelo Containerlab (estado do lab)
+clab-cafeplanalto/
+
+# Segredos reais (use .env.example como modelo)
+.env
+
+# Lixo de edicao e validacao
+*.bak
+validacao/**/tmp

@@ -1,0 +1,79 @@
+# Teste T11 - Falha 1 do catalogo: r-filial eth1 down e volta (I1/I3)
+# Inicio (date -Is): 2026-11-18T20:55:13-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE:"; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.20 >/dev/null && echo "cliente->web OK"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30 >/dev/null && echo "prometheus->sonda OK"; docker exec clab-cafeplanalto-r-filial ip route
+== BASELINE:
+cliente->web OK
+prometheus->sonda OK
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.8 
+[exit=0]
+
+$ echo "== INJECAO: r-filial eth1 down"; docker exec clab-cafeplanalto-r-filial ip link set eth1 down; echo "set_down_exit=$?"; sleep 5; echo "== ip link show eth1 (r-filial):"; docker exec clab-cafeplanalto-r-filial ip link show eth1; echo "== ip route (r-filial):"; docker exec clab-cafeplanalto-r-filial ip route
+== INJECAO: r-filial eth1 down
+set_down_exit=0
+== ip link show eth1 (r-filial):
+487: eth1@if488: <BROADCAST,MULTICAST> mtu 9500 qdisc noqueue state DOWN mode DEFAULT group default 
+    link/ether aa:c1:ab:f6:22:e2 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+    altname clab-o-52626370e4ad9402
+== ip route (r-filial):
+default via 172.30.0.1 dev eth0 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.8 
+[exit=0]
+
+$ echo "== cliente-carga -> 172.20.10.20 (ESPERADO FALHA):"; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.20; echo "exit=$?"; echo "== prometheus -> 172.20.20.30 (ESPERADO FALHA):"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; echo "exit=$?"
+== cliente-carga -> 172.20.10.20 (ESPERADO FALHA):
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+
+--- 172.20.10.20 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+exit=1
+== prometheus -> 172.20.20.30 (ESPERADO FALHA):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+
+--- 172.20.20.30 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+exit=1
+[exit=0]
+
+$ echo "== RESTAURACAO: r-filial eth1 up"; docker exec clab-cafeplanalto-r-filial ip link set eth1 up; echo "set_up_exit=$?"; sleep 5; echo "== ip link show eth1 (r-filial):"; docker exec clab-cafeplanalto-r-filial ip link show eth1; echo "== ip route (r-filial) apos 5 s:"; docker exec clab-cafeplanalto-r-filial ip route; echo "== cliente-carga -> 172.20.10.20:"; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.20; echo "exit=$?"; echo "== prometheus -> 172.20.20.30:"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; echo "exit=$?"
+== RESTAURACAO: r-filial eth1 up
+set_up_exit=0
+== ip link show eth1 (r-filial):
+487: eth1@if488: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default 
+    link/ether aa:c1:ab:f6:22:e2 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+    altname clab-o-52626370e4ad9402
+== ip route (r-filial) apos 5 s:
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.8 
+== cliente-carga -> 172.20.10.20:
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+64 bytes from 172.20.10.20: icmp_seq=1 ttl=62 time=0.087 ms
+
+--- 172.20.10.20 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.087/0.087/0.087/0.000 ms
+exit=0
+== prometheus -> 172.20.20.30:
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+64 bytes from 172.20.20.30: icmp_seq=1 ttl=62 time=0.075 ms
+
+--- 172.20.20.30 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.075/0.075/0.075/0.000 ms
+exit=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:55:28-03:00

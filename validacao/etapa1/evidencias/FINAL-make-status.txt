@@ -1,0 +1,63 @@
+# Evidencia FINAL - make status apos a rodada 2
+# Inicio (date -Is): 2026-11-18T21:27:07-03:00
+$ make status
+sudo containerlab inspect -t topology/cafeplanalto.clab.yml
+21:27:07 INFO Parsing & checking topology file=cafeplanalto.clab.yml
+[1m╭[0m[1m─────────────────────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m────────────────[0m[1m╮[0m
+[1m│[0m[1m               Name              [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m─────────────────────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m────────────────[0m[1m┤[0m
+│ clab-cafeplanalto-alertmanager  │ linux                        │ running │ 172.30.0.8     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-api           │ linux                        │ running │ 172.30.0.5     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-cliente-carga │ linux                        │ running │ 172.30.0.9     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-db            │ linux                        │ running │ N/A            │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-dns           │ linux                        │ running │ N/A            │
+│                                 │ cafeplanalto/dns:latest      │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-grafana       │ linux                        │ running │ 172.30.0.10    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-loki          │ linux                        │ running │ 172.30.0.11    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-ns-db         │ linux                        │ running │ 172.30.0.15    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-ns-dns        │ linux                        │ running │ 172.30.0.12    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-prometheus    │ linux                        │ running │ 172.30.0.16    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-r-filial      │ linux                        │ running │ 172.30.0.6     │
+│                                 │ cafeplanalto/roteador:latest │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-r-matriz      │ linux                        │ running │ 172.30.0.7     │
+│                                 │ cafeplanalto/roteador:latest │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-sonda         │ linux                        │ running │ 172.30.0.14    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-web           │ linux                        │ running │ 172.30.0.2     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-db     │ linux                        │ running │ 172.30.0.3     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-server │ linux                        │ running │ 172.30.0.13    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-web    │ linux                        │ running │ 172.30.0.4     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+╰─────────────────────────────────┴──────────────────────────────┴─────────┴────────────────╯
+[exit=0]
+$ docker ps --filter name=clab-cafeplanalto- --format '{{.Names}} {{.Status}}' | wc -l
+17
+# Fim (date -Is): 2026-11-18T21:27:07-03:00

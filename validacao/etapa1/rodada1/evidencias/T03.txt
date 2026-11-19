@@ -1,0 +1,129 @@
+# Teste T03 - Traceroute do cliente-carga e da sonda (I1)
+# Inicio (date -Is): 2026-11-18T20:51:53-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ docker exec clab-cafeplanalto-cliente-carga traceroute -n 172.20.10.20
+traceroute to 172.20.10.20 (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.093 ms  0.020 ms  0.014 ms
+ 2  10.0.0.1  0.041 ms  0.018 ms  0.011 ms
+ 3  172.20.10.20  0.058 ms  0.026 ms  0.021 ms
+[exit=0]
+
+$ docker exec clab-cafeplanalto-cliente-carga traceroute -n loja.cafeplanalto.lab
+traceroute to loja.cafeplanalto.lab (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.572 ms  0.520 ms  0.488 ms
+ 2  10.0.0.1  0.458 ms  0.417 ms  0.381 ms
+ 3  * * *
+ 4  * * *
+ 5  * * *
+ 6  * * *
+ 7  * * *
+ 8  * 172.20.10.20  0.370 ms  0.208 ms
+[exit=0]
+
+$ docker exec clab-cafeplanalto-sonda traceroute -n 172.20.10.20
+traceroute to 172.20.10.20 (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.094 ms  0.021 ms  0.017 ms
+ 2  10.0.0.1  0.029 ms  0.020 ms  0.020 ms
+ 3  172.20.10.20  0.038 ms  0.025 ms  0.027 ms
+[exit=0]
+
+$ docker exec clab-cafeplanalto-sonda traceroute -n loja.cafeplanalto.lab
+traceroute to loja.cafeplanalto.lab (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.035 ms  0.018 ms  0.019 ms
+ 2  10.0.0.1  0.023 ms  0.020 ms  0.017 ms
+ 3  * * *
+ 4  * * *
+ 5  * * *
+ 6  * * *
+ 7  * * *
+ 8  * 172.20.10.20  0.246 ms  0.195 ms
+[exit=0]
+
+$ for c in cliente-carga sonda; do for d in 172.20.10.20 loja.cafeplanalto.lab; do docker exec clab-cafeplanalto-$c traceroute -n $d 2>&1 | awk -v c=$c -v d=$d "NR>1 && \$2 ~ /^[0-9.]+$/ {printf \"%s %s hop%s=%s\n\", c, d, \$1, \$2}" > /tmp/x 2>/dev/null; done; done; echo "(verificacao automatica abaixo)"; for c in cliente-carga sonda; do for d in 172.20.10.20 loja.cafeplanalto.lab; do hops=$(docker exec clab-cafeplanalto-$c traceroute -n -q1 -w2 $d 2>/dev/null | awk "NR>1{print \$2}" | tr "\n" " "); echo "$c -> $d hops: $hops"; echo "$hops" | grep -q "172.20.20.1" && echo "  contem 172.20.20.1: sim" || echo "  contem 172.20.20.1: NAO"; echo "$hops" | grep -q "10.0.0.1" && echo "  contem 10.0.0.1: sim" || echo "  contem 10.0.0.1: NAO"; done; done
+(verificacao automatica abaixo)
+cliente-carga -> 172.20.10.20 hops: 172.20.20.1 10.0.0.1 172.20.10.20 
+  contem 172.20.20.1: sim
+  contem 10.0.0.1: sim
+cliente-carga -> loja.cafeplanalto.lab hops: 172.20.20.1 10.0.0.1 * * * * * * * * * * * * * * * * 172.20.10.20 
+  contem 172.20.20.1: sim
+  contem 10.0.0.1: sim
+sonda -> 172.20.10.20 hops: 172.20.20.1 10.0.0.1 172.20.10.20 
+  contem 172.20.20.1: sim
+  contem 10.0.0.1: sim
+sonda -> loja.cafeplanalto.lab hops: 172.20.20.1 10.0.0.1 * * * * * * * * * * * * * * * * 172.20.10.20 
+  contem 172.20.20.1: sim
+  contem 10.0.0.1: sim
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:52:18-03:00
+# NOTA: Diagnostico (repeticao): traceroute por nome vs por IP, para verificar se os * sao reproduziveis.
+
+$ for i in 1 2; do echo "-- rodada $i, por IP:"; docker exec clab-cafeplanalto-cliente-carga traceroute -n -q1 -w2 172.20.10.20 | tail -n +2; echo "-- rodada $i, por nome:"; docker exec clab-cafeplanalto-cliente-carga traceroute -n -q1 -w2 loja.cafeplanalto.lab | tail -n +2; done
+-- rodada 1, por IP:
+ 1  172.20.20.1  0.058 ms
+ 2  10.0.0.1  0.031 ms
+ 3  172.20.10.20  0.037 ms
+-- rodada 1, por nome:
+ 1  172.20.20.1  0.024 ms
+ 2  10.0.0.1  0.021 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+ 7  *
+ 8  *
+ 9  *
+10  *
+11  *
+12  *
+13  *
+14  *
+15  *
+16  *
+17  *
+18  *
+19  172.20.10.20  0.306 ms
+-- rodada 2, por IP:
+ 1  172.20.20.1  0.039 ms
+ 2  10.0.0.1  0.029 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+ 7  *
+ 8  *
+ 9  *
+10  *
+11  *
+12  *
+13  *
+14  *
+15  *
+16  *
+17  *
+18  *
+19  172.20.10.20  0.316 ms
+-- rodada 2, por nome:
+ 1  172.20.20.1  0.031 ms
+ 2  10.0.0.1  0.025 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+ 7  *
+ 8  *
+ 9  *
+10  *
+11  *
+12  *
+13  *
+14  *
+15  *
+16  *
+17  *
+18  *
+19  172.20.10.20  0.395 ms
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:52:53-03:00

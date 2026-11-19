@@ -1,0 +1,72 @@
+# Teste T04 - Rotas somente via arquivo de topologia (I1)
+# Inicio (date -Is): 2026-11-18T20:52:33-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "ip route add no yml:"; grep -c "ip route add" topology/cafeplanalto.clab.yml; grep -n "ip route" topology/cafeplanalto.clab.yml
+ip route add no yml:
+29
+34:        - ip route add 172.20.20.0/24 via 10.0.0.2
+50:        - ip route add 172.20.10.0/24 via 10.0.0.1
+51:        - ip route add 172.20.99.0/24 via 10.0.0.1
+65:        - ip route add 172.20.0.0/16 via 172.20.10.1
+66:        - ip route add 10.0.0.0/30 via 172.20.10.1
+82:        - ip route add 172.20.0.0/16 via 172.20.10.1
+83:        - ip route add 10.0.0.0/30 via 172.20.10.1
+96:        - ip route add 172.20.0.0/16 via 172.20.10.1
+97:        - ip route add 10.0.0.0/30 via 172.20.10.1
+110:        - ip route add 172.20.0.0/16 via 172.20.10.1
+111:        - ip route add 10.0.0.0/30 via 172.20.10.1
+127:        - ip route add 172.20.0.0/16 via 172.20.99.1
+128:        - ip route add 10.0.0.0/30 via 172.20.99.1
+141:        - ip route add 172.20.0.0/16 via 172.20.99.1
+142:        - ip route add 10.0.0.0/30 via 172.20.99.1
+155:        - ip route add 172.20.0.0/16 via 172.20.99.1
+156:        - ip route add 10.0.0.0/30 via 172.20.99.1
+169:        - ip route add 172.20.0.0/16 via 172.20.99.1
+170:        - ip route add 10.0.0.0/30 via 172.20.99.1
+183:        - ip route add 172.20.0.0/16 via 172.20.99.1
+184:        - ip route add 10.0.0.0/30 via 172.20.99.1
+197:        - ip route add 172.20.0.0/16 via 172.20.99.1
+198:        - ip route add 10.0.0.0/30 via 172.20.99.1
+211:        - ip route add 172.20.0.0/16 via 172.20.99.1
+212:        - ip route add 10.0.0.0/30 via 172.20.99.1
+228:        - ip route add 172.20.0.0/16 via 172.20.20.1
+229:        - ip route add 10.0.0.0/30 via 172.20.20.1
+242:        - ip route add 172.20.0.0/16 via 172.20.20.1
+243:        - ip route add 10.0.0.0/30 via 172.20.20.1
+[exit=0]
+
+$ echo "Ocorrencias de comandos de rota fora do yml (Makefile, scripts, docs, imagens, README, .env.example):"; grep -rn -E "ip route|route add|route replace|ip r " Makefile scripts docs images README.md .env.example 2>/dev/null; echo "grep_exit=$?"
+Ocorrencias de comandos de rota fora do yml (Makefile, scripts, docs, imagens, README, .env.example):
+images/roteador/rotas-keeper.sh:15:#     snapshot sao reinstaladas com "ip route replace" durante JANELA segundos,
+images/roteador/rotas-keeper.sh:23:#  - Falha 2: "ip route del 172.20.20.0/24" no r-matriz, com enlace no ar.
+images/roteador/rotas-keeper.sh:46:        [ -n "$rota" ] && ip route replace $rota 2>/dev/null
+images/roteador/rotas-keeper.sh:73:        ip route show | grep ' via ' | grep -v '^default' > "$SNAP.new" 2>/dev/null
+grep_exit=0
+[exit=0]
+
+$ echo "Makefile - alvos e comandos de rede:"; cat Makefile | grep -n -E "ip |route|sysctl|nft|exec" ; echo "grep_exit=$?"
+Makefile - alvos e comandos de rede:
+24:	  ip link show $$br >/dev/null 2>&1 || sudo ip link add $$br type bridge; \
+25:	  sudo ip link set $$br up; \
+35:	@for br in $(BRIDGES); do sudo ip link del $$br 2>/dev/null || true; done
+grep_exit=0
+[exit=0]
+
+$ echo "Contagem por tipo no yml (ip addr add / ip route add / sysctl / nft):"; for k in "ip addr add" "ip route add" "sysctl -w" "nft -f"; do printf "%-14s %s\n" "$k" "$(grep -c "$k" topology/cafeplanalto.clab.yml)"; done
+Contagem por tipo no yml (ip addr add / ip route add / sysctl / nft):
+ip addr add    18
+ip route add   29
+sysctl -w      2
+nft -f         1
+[exit=0]
+
+$ echo "Rotas criadas em runtime pelo daemon rotas-keeper.sh (imagem do roteador, nao e passo manual):"; grep -n "ip route" images/roteador/rotas-keeper.sh images/roteador/entrypoint.sh
+Rotas criadas em runtime pelo daemon rotas-keeper.sh (imagem do roteador, nao e passo manual):
+images/roteador/rotas-keeper.sh:15:#     snapshot sao reinstaladas com "ip route replace" durante JANELA segundos,
+images/roteador/rotas-keeper.sh:23:#  - Falha 2: "ip route del 172.20.20.0/24" no r-matriz, com enlace no ar.
+images/roteador/rotas-keeper.sh:46:        [ -n "$rota" ] && ip route replace $rota 2>/dev/null
+images/roteador/rotas-keeper.sh:73:        ip route show | grep ' via ' | grep -v '^default' > "$SNAP.new" 2>/dev/null
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:52:33-03:00

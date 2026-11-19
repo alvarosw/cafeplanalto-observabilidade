@@ -1,0 +1,277 @@
+# Teste T05 - DNS interno: dig e resolucao de nomes (I2)
+# Inicio (date -Is): 2026-11-18T20:53:06-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab
+
+; <<>> DiG 9.18.49 <<>> loja.cafeplanalto.lab
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 15304
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 2578dd5bd8ebc49e (echoed)
+;; QUESTION SECTION:
+;loja.cafeplanalto.lab.		IN	A
+
+;; ANSWER SECTION:
+loja.cafeplanalto.lab.	300	IN	A	172.20.10.20
+
+;; AUTHORITY SECTION:
+cafeplanalto.lab.	300	IN	NS	dns.cafeplanalto.lab.
+
+;; Query time: 0 msec
+;; SERVER: 172.20.10.10#53(172.20.10.10) (UDP)
+;; WHEN: Wed Nov 18 23:53:06 UTC 2026
+;; MSG SIZE  rcvd: 149
+
+[exit=0]
+
+$ echo '== dig +short a partir de cliente-carga'; for n in dns web loja api db postgres-exporter nginx-exporter zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki tempo alloy cadvisor cliente-carga sonda zabbix-proxy r-matriz r-filial; do echo "$n -> $(docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 $n.cafeplanalto.lab A | tr '\n' ' ')"; done
+== dig +short a partir de cliente-carga
+dns -> 172.20.10.10 
+web -> 172.20.10.20 
+loja -> 172.20.10.20 
+api -> 172.20.10.21 
+db -> 172.20.10.22 
+postgres-exporter -> 172.20.10.30 
+nginx-exporter -> 172.20.10.31 
+zabbix-server -> 172.20.99.10 
+zabbix-web -> 172.20.99.11 
+zabbix-db -> 172.20.99.12 
+prometheus -> 172.20.99.20 
+alertmanager -> 172.20.99.21 
+grafana -> 172.20.99.22 
+loki -> 172.20.99.23 
+tempo -> 172.20.99.24 
+alloy -> 172.20.99.25 
+cadvisor -> 172.20.99.26 
+cliente-carga -> 172.20.20.20 
+sonda -> 172.20.20.30 
+zabbix-proxy -> 172.20.20.40 
+r-matriz -> 172.20.99.1 
+r-filial -> 10.0.0.2 
+[exit=0]
+
+$ echo '== dig +short a partir de prometheus'; for n in dns web loja api db postgres-exporter nginx-exporter zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki tempo alloy cadvisor cliente-carga sonda zabbix-proxy r-matriz r-filial; do echo "$n -> $(docker exec clab-cafeplanalto-prometheus dig +short +time=2 +tries=1 $n.cafeplanalto.lab A | tr '\n' ' ')"; done
+== dig +short a partir de prometheus
+dns -> 172.20.10.10 
+web -> 172.20.10.20 
+loja -> 172.20.10.20 
+api -> 172.20.10.21 
+db -> 172.20.10.22 
+postgres-exporter -> 172.20.10.30 
+nginx-exporter -> 172.20.10.31 
+zabbix-server -> 172.20.99.10 
+zabbix-web -> 172.20.99.11 
+zabbix-db -> 172.20.99.12 
+prometheus -> 172.20.99.20 
+alertmanager -> 172.20.99.21 
+grafana -> 172.20.99.22 
+loki -> 172.20.99.23 
+tempo -> 172.20.99.24 
+alloy -> 172.20.99.25 
+cadvisor -> 172.20.99.26 
+cliente-carga -> 172.20.20.20 
+sonda -> 172.20.20.30 
+zabbix-proxy -> 172.20.20.40 
+r-matriz -> 172.20.99.1 
+r-filial -> 10.0.0.2 
+[exit=0]
+
+$ echo "Tabela (cliente-carga e prometheus) - esperado da zona x obtido:"; for C in cliente-carga prometheus; do for n in dns web loja api db postgres-exporter nginx-exporter zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki tempo alloy cadvisor cliente-carga sonda zabbix-proxy r-matriz r-filial; do :; done; done
+Tabela (cliente-carga e prometheus) - esperado da zona x obtido:
+[exit=0]
+
+$ echo "== Resolucao de nomes curtos (search domain) a partir de cliente-carga:"; docker exec clab-cafeplanalto-cliente-carga cat /etc/resolv.conf; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 web; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 loja; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 r-matriz; echo "== Nome curto a partir de prometheus:"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 web; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 zabbix-server
+== Resolucao de nomes curtos (search domain) a partir de cliente-carga:
+nameserver 172.20.10.10
+search cafeplanalto.lab
+PING web (172.30.0.3) 56(84) bytes of data.
+64 bytes from web (172.30.0.3): icmp_seq=1 ttl=64 time=0.097 ms
+
+--- web ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.097/0.097/0.097/0.000 ms
+PING loja.cafeplanalto.lab (172.20.10.20) 56(84) bytes of data.
+64 bytes from 172.20.10.20: icmp_seq=1 ttl=62 time=0.054 ms
+
+--- loja.cafeplanalto.lab ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.054/0.054/0.054/0.000 ms
+PING r-matriz (172.30.0.12) 56(84) bytes of data.
+64 bytes from r-matriz (172.30.0.12): icmp_seq=1 ttl=64 time=0.109 ms
+
+--- r-matriz ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.109/0.109/0.109/0.000 ms
+== Nome curto a partir de prometheus:
+PING web (172.30.0.3) 56(84) bytes of data.
+64 bytes from web (172.30.0.3): icmp_seq=1 ttl=64 time=0.134 ms
+
+--- web ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.134/0.134/0.134/0.000 ms
+PING zabbix-server (172.30.0.9) 56(84) bytes of data.
+64 bytes from zabbix-server (172.30.0.9): icmp_seq=1 ttl=64 time=0.120 ms
+
+--- zabbix-server ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.120/0.120/0.120/0.000 ms
+[exit=0]
+
+$ echo "== Tabela de verificacao (esperado do contrato x obtido):"; for C in cliente-carga prometheus; do echo "-- cliente: $C"; ok=0; fail=0; while read n esp; do obt=$(docker exec clab-cafeplanalto-$C dig +short +time=2 +tries=1 $n.cafeplanalto.lab A | tail -1); if [ "$obt" = "$esp" ]; then r=PASSOU; ok=$((ok+1)); else r=FALHOU; fail=$((fail+1)); fi; printf "%-20s esperado=%-15s obtido=%-15s %s\n" $n $esp "$obt" $r; done <<EOF
+dns 172.20.10.10
+web 172.20.10.20
+loja 172.20.10.20
+api 172.20.10.21
+db 172.20.10.22
+postgres-exporter 172.20.10.30
+nginx-exporter 172.20.10.31
+zabbix-server 172.20.99.10
+zabbix-web 172.20.99.11
+zabbix-db 172.20.99.12
+prometheus 172.20.99.20
+alertmanager 172.20.99.21
+grafana 172.20.99.22
+loki 172.20.99.23
+tempo 172.20.99.24
+alloy 172.20.99.25
+cadvisor 172.20.99.26
+cliente-carga 172.20.20.20
+sonda 172.20.20.30
+zabbix-proxy 172.20.20.40
+r-matriz 172.20.99.1
+r-filial 10.0.0.2
+EOF
+echo "resumo $C: ok=$ok falha=$fail"; done
+== Tabela de verificacao (esperado do contrato x obtido):
+-- cliente: cliente-carga
+dns                  esperado=172.20.10.10    obtido=172.20.10.10    PASSOU
+web                  esperado=172.20.10.20    obtido=172.20.10.20    PASSOU
+loja                 esperado=172.20.10.20    obtido=172.20.10.20    PASSOU
+api                  esperado=172.20.10.21    obtido=172.20.10.21    PASSOU
+db                   esperado=172.20.10.22    obtido=172.20.10.22    PASSOU
+postgres-exporter    esperado=172.20.10.30    obtido=172.20.10.30    PASSOU
+nginx-exporter       esperado=172.20.10.31    obtido=172.20.10.31    PASSOU
+zabbix-server        esperado=172.20.99.10    obtido=172.20.99.10    PASSOU
+zabbix-web           esperado=172.20.99.11    obtido=172.20.99.11    PASSOU
+zabbix-db            esperado=172.20.99.12    obtido=172.20.99.12    PASSOU
+prometheus           esperado=172.20.99.20    obtido=172.20.99.20    PASSOU
+alertmanager         esperado=172.20.99.21    obtido=172.20.99.21    PASSOU
+grafana              esperado=172.20.99.22    obtido=172.20.99.22    PASSOU
+loki                 esperado=172.20.99.23    obtido=172.20.99.23    PASSOU
+tempo                esperado=172.20.99.24    obtido=172.20.99.24    PASSOU
+alloy                esperado=172.20.99.25    obtido=172.20.99.25    PASSOU
+cadvisor             esperado=172.20.99.26    obtido=172.20.99.26    PASSOU
+cliente-carga        esperado=172.20.20.20    obtido=172.20.20.20    PASSOU
+sonda                esperado=172.20.20.30    obtido=172.20.20.30    PASSOU
+zabbix-proxy         esperado=172.20.20.40    obtido=172.20.20.40    PASSOU
+r-matriz             esperado=172.20.99.1     obtido=172.20.99.1     PASSOU
+r-filial             esperado=10.0.0.2        obtido=10.0.0.2        PASSOU
+resumo cliente-carga: ok=22 falha=0
+-- cliente: prometheus
+dns                  esperado=172.20.10.10    obtido=172.20.10.10    PASSOU
+web                  esperado=172.20.10.20    obtido=172.20.10.20    PASSOU
+loja                 esperado=172.20.10.20    obtido=172.20.10.20    PASSOU
+api                  esperado=172.20.10.21    obtido=172.20.10.21    PASSOU
+db                   esperado=172.20.10.22    obtido=172.20.10.22    PASSOU
+postgres-exporter    esperado=172.20.10.30    obtido=172.20.10.30    PASSOU
+nginx-exporter       esperado=172.20.10.31    obtido=172.20.10.31    PASSOU
+zabbix-server        esperado=172.20.99.10    obtido=172.20.99.10    PASSOU
+zabbix-web           esperado=172.20.99.11    obtido=172.20.99.11    PASSOU
+zabbix-db            esperado=172.20.99.12    obtido=172.20.99.12    PASSOU
+prometheus           esperado=172.20.99.20    obtido=172.20.99.20    PASSOU
+alertmanager         esperado=172.20.99.21    obtido=172.20.99.21    PASSOU
+grafana              esperado=172.20.99.22    obtido=172.20.99.22    PASSOU
+loki                 esperado=172.20.99.23    obtido=172.20.99.23    PASSOU
+tempo                esperado=172.20.99.24    obtido=172.20.99.24    PASSOU
+alloy                esperado=172.20.99.25    obtido=172.20.99.25    PASSOU
+cadvisor             esperado=172.20.99.26    obtido=172.20.99.26    PASSOU
+cliente-carga        esperado=172.20.20.20    obtido=172.20.20.20    PASSOU
+sonda                esperado=172.20.20.30    obtido=172.20.20.30    PASSOU
+zabbix-proxy         esperado=172.20.20.40    obtido=172.20.20.40    PASSOU
+r-matriz             esperado=172.20.99.1     obtido=172.20.99.1     PASSOU
+r-filial             esperado=10.0.0.2        obtido=10.0.0.2        PASSOU
+resumo prometheus: ok=22 falha=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:53:16-03:00
+# NOTA: Diagnostico: nome curto resolve antes pelo /etc/hosts (containerlab) ou pelo DNS do lab? Ver /etc/hosts, nsswitch e dig +search (que ignora /etc/hosts).
+
+$ for C in cliente-carga prometheus; do echo "== $C /etc/hosts:"; docker exec clab-cafeplanalto-$C cat /etc/hosts; echo "== $C nsswitch hosts:"; docker exec clab-cafeplanalto-$C grep ^hosts /etc/nsswitch.conf; done
+== cliente-carga /etc/hosts:
+127.0.0.1	localhost
+::1	localhost ip6-localhost ip6-loopback
+fe00::	ip6-localnet
+ff00::	ip6-mcastprefix
+ff02::1	ip6-allnodes
+ff02::2	ip6-allrouters
+172.30.0.14	alertmanager
+172.30.0.15	api
+172.30.0.5	cliente-carga
+172.30.0.6	db
+172.30.0.16	dns
+172.30.0.11	grafana
+172.30.0.2	loki
+172.30.0.7	prometheus
+172.30.0.8	r-filial
+172.30.0.12	r-matriz
+172.30.0.13	sonda
+172.30.0.3	web
+172.30.0.10	zabbix-db
+172.30.0.9	zabbix-server
+172.30.0.4	zabbix-web
+172.30.0.5	cliente-carga
+== cliente-carga nsswitch hosts:
+hosts: files dns
+== prometheus /etc/hosts:
+127.0.0.1	localhost
+::1	localhost ip6-localhost ip6-loopback
+fe00::	ip6-localnet
+ff00::	ip6-mcastprefix
+ff02::1	ip6-allnodes
+ff02::2	ip6-allrouters
+172.30.0.14	alertmanager
+172.30.0.15	api
+172.30.0.5	cliente-carga
+172.30.0.6	db
+172.30.0.16	dns
+172.30.0.11	grafana
+172.30.0.2	loki
+172.30.0.7	prometheus
+172.30.0.8	r-filial
+172.30.0.12	r-matriz
+172.30.0.13	sonda
+172.30.0.3	web
+172.30.0.10	zabbix-db
+172.30.0.9	zabbix-server
+172.30.0.4	zabbix-web
+172.30.0.7	prometheus
+== prometheus nsswitch hosts:
+hosts: files dns
+[exit=0]
+
+$ for C in cliente-carga prometheus; do echo "== $C getent hosts web / zabbix-server / loja:"; docker exec clab-cafeplanalto-$C getent hosts web zabbix-server loja; echo "== $C dig +search +short (DNS, sem /etc/hosts):"; for n in web zabbix-server loja; do echo "$n -> $(docker exec clab-cafeplanalto-$C dig +search +short +time=2 +tries=1 $n A | tr "\n" " ")"; done; done
+== cliente-carga getent hosts web / zabbix-server / loja:
+172.30.0.3        web  web
+172.30.0.9        zabbix-server  zabbix-server
+172.20.10.20      loja.cafeplanalto.lab  loja.cafeplanalto.lab loja
+== cliente-carga dig +search +short (DNS, sem /etc/hosts):
+web -> 172.20.10.20 
+zabbix-server -> 172.20.99.10 
+loja -> 172.20.10.20 
+== prometheus getent hosts web / zabbix-server / loja:
+172.30.0.3        web  web
+172.30.0.9        zabbix-server  zabbix-server
+172.20.10.20      loja.cafeplanalto.lab  loja.cafeplanalto.lab loja
+== prometheus dig +search +short (DNS, sem /etc/hosts):
+web -> 172.20.10.20 
+zabbix-server -> 172.20.99.10 
+loja -> 172.20.10.20 
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:53:27-03:00

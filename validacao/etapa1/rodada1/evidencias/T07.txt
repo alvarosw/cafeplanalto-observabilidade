@@ -1,0 +1,130 @@
+# Teste T07 - Matriz de ping: representantes de cada LAN x roteadores (I1)
+# Inicio (date -Is): 2026-11-18T20:53:51-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ ok=PASSOU; printf "%-14s %-16s %-10s %s\n" ORIGEM DESTINO RESULTADO DETALHE; for S in web prometheus cliente-carga; do for D in 10.0.0.1 172.20.10.1 172.20.99.1 10.0.0.2 172.20.20.1; do out=$(docker exec clab-cafeplanalto-$S ping -c1 -W2 $D 2>&1); if echo "$out" | grep -q " 0% packet loss"; then r=PASSOU; else r=FALHOU; ok=FALHOU; fi; rtt=$(echo "$out" | grep -o "time=[0-9.]* ms"); printf "%-14s %-16s %-10s %s\n" $S $D $r "$rtt"; echo "--- saida bruta $S -> $D:"; echo "$out"; done; done; echo "RESULTADO GERAL T07: $ok"
+ORIGEM         DESTINO          RESULTADO  DETALHE
+web            10.0.0.1         PASSOU     time=0.062 ms
+--- saida bruta web -> 10.0.0.1:
+PING 10.0.0.1 (10.0.0.1) 56(84) bytes of data.
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.062 ms
+
+--- 10.0.0.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.062/0.062/0.062/0.000 ms
+web            172.20.10.1      PASSOU     time=0.041 ms
+--- saida bruta web -> 172.20.10.1:
+PING 172.20.10.1 (172.20.10.1) 56(84) bytes of data.
+64 bytes from 172.20.10.1: icmp_seq=1 ttl=64 time=0.041 ms
+
+--- 172.20.10.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.041/0.041/0.041/0.000 ms
+web            172.20.99.1      PASSOU     time=0.111 ms
+--- saida bruta web -> 172.20.99.1:
+PING 172.20.99.1 (172.20.99.1) 56(84) bytes of data.
+64 bytes from 172.20.99.1: icmp_seq=1 ttl=64 time=0.111 ms
+
+--- 172.20.99.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.111/0.111/0.111/0.000 ms
+web            10.0.0.2         PASSOU     time=0.061 ms
+--- saida bruta web -> 10.0.0.2:
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=63 time=0.061 ms
+
+--- 10.0.0.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.061/0.061/0.061/0.000 ms
+web            172.20.20.1      PASSOU     time=0.063 ms
+--- saida bruta web -> 172.20.20.1:
+PING 172.20.20.1 (172.20.20.1) 56(84) bytes of data.
+64 bytes from 172.20.20.1: icmp_seq=1 ttl=63 time=0.063 ms
+
+--- 172.20.20.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.063/0.063/0.063/0.000 ms
+prometheus     10.0.0.1         PASSOU     time=0.048 ms
+--- saida bruta prometheus -> 10.0.0.1:
+PING 10.0.0.1 (10.0.0.1) 56(84) bytes of data.
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.048 ms
+
+--- 10.0.0.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.048/0.048/0.048/0.000 ms
+prometheus     172.20.10.1      PASSOU     time=0.050 ms
+--- saida bruta prometheus -> 172.20.10.1:
+PING 172.20.10.1 (172.20.10.1) 56(84) bytes of data.
+64 bytes from 172.20.10.1: icmp_seq=1 ttl=64 time=0.050 ms
+
+--- 172.20.10.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.050/0.050/0.050/0.000 ms
+prometheus     172.20.99.1      PASSOU     time=0.052 ms
+--- saida bruta prometheus -> 172.20.99.1:
+PING 172.20.99.1 (172.20.99.1) 56(84) bytes of data.
+64 bytes from 172.20.99.1: icmp_seq=1 ttl=64 time=0.052 ms
+
+--- 172.20.99.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.052/0.052/0.052/0.000 ms
+prometheus     10.0.0.2         PASSOU     time=0.059 ms
+--- saida bruta prometheus -> 10.0.0.2:
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=63 time=0.059 ms
+
+--- 10.0.0.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.059/0.059/0.059/0.000 ms
+prometheus     172.20.20.1      PASSOU     time=0.069 ms
+--- saida bruta prometheus -> 172.20.20.1:
+PING 172.20.20.1 (172.20.20.1) 56(84) bytes of data.
+64 bytes from 172.20.20.1: icmp_seq=1 ttl=63 time=0.069 ms
+
+--- 172.20.20.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.069/0.069/0.069/0.000 ms
+cliente-carga  10.0.0.1         PASSOU     time=0.052 ms
+--- saida bruta cliente-carga -> 10.0.0.1:
+PING 10.0.0.1 (10.0.0.1) 56(84) bytes of data.
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=63 time=0.052 ms
+
+--- 10.0.0.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.052/0.052/0.052/0.000 ms
+cliente-carga  172.20.10.1      PASSOU     time=0.059 ms
+--- saida bruta cliente-carga -> 172.20.10.1:
+PING 172.20.10.1 (172.20.10.1) 56(84) bytes of data.
+64 bytes from 172.20.10.1: icmp_seq=1 ttl=63 time=0.059 ms
+
+--- 172.20.10.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.059/0.059/0.059/0.000 ms
+cliente-carga  172.20.99.1      PASSOU     time=0.074 ms
+--- saida bruta cliente-carga -> 172.20.99.1:
+PING 172.20.99.1 (172.20.99.1) 56(84) bytes of data.
+64 bytes from 172.20.99.1: icmp_seq=1 ttl=63 time=0.074 ms
+
+--- 172.20.99.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.074/0.074/0.074/0.000 ms
+cliente-carga  10.0.0.2         PASSOU     time=0.052 ms
+--- saida bruta cliente-carga -> 10.0.0.2:
+PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
+64 bytes from 10.0.0.2: icmp_seq=1 ttl=64 time=0.052 ms
+
+--- 10.0.0.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.052/0.052/0.052/0.000 ms
+cliente-carga  172.20.20.1      PASSOU     time=0.052 ms
+--- saida bruta cliente-carga -> 172.20.20.1:
+PING 172.20.20.1 (172.20.20.1) 56(84) bytes of data.
+64 bytes from 172.20.20.1: icmp_seq=1 ttl=64 time=0.052 ms
+
+--- 172.20.20.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.052/0.052/0.052/0.000 ms
+RESULTADO GERAL T07: PASSOU
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:53:52-03:00

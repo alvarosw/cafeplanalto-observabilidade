@@ -1,0 +1,120 @@
+# Teste T10 - Bonus nftables - ruleset do r-matriz; SSH(22) e SNMP(161) aceitos de prometheus e bloqueados de web e cliente-carga; contadores antes/depois (delta); forwarding cliente-carga->web OK
+# Inicio (date -Is): 2026-11-18T21:19:35-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== reinstalacao temporaria net-snmp-tools no prometheus (para o SNMP aceito):"; docker exec clab-cafeplanalto-prometheus apk add --no-cache net-snmp-tools >/dev/null 2>&1; echo "apk_add_exit=$?"
+== reinstalacao temporaria net-snmp-tools no prometheus (para o SNMP aceito):
+apk_add_exit=0
+[exit=0]
+
+$ echo "== ruleset ANTES:"; docker exec clab-cafeplanalto-r-matriz nft list ruleset; echo "== ip_forward:"; docker exec clab-cafeplanalto-r-matriz cat /proc/sys/net/ipv4/ip_forward
+== ruleset ANTES:
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy accept;
+		ct state established,related accept
+		iif "lo" accept
+		meta l4proto icmp accept
+		ip saddr 172.20.99.0/24 tcp dport 22 accept
+		ip saddr 172.20.99.0/24 udp dport 161 accept
+		tcp dport 22 counter packets 8 bytes 480 drop
+		udp dport 161 counter packets 2 bytes 68 drop
+	}
+}
+== ip_forward:
+1
+[exit=0]
+
+$ T=$(docker exec clab-cafeplanalto-r-matriz nft list ruleset); echo "$T" | awk "/tcp dport 22 counter/{print \"ANTES tcp22 drop packets=\" \$6}"; echo "$T" | awk "/udp dport 161 counter/{print \"ANTES udp161 drop packets=\" \$6}"
+ANTES tcp22 drop packets=8
+ANTES udp161 drop packets=2
+[exit=0]
+
+$ echo "== SSH (TCP 22) de PROMETHEUS -> ESPERADO aceito:"; nc_out=$(docker exec clab-cafeplanalto-prometheus nc -zv -w2 172.20.99.1 22 2>&1); echo "$nc_out"; echo "$nc_out" | grep -q open && echo "PASSOU aceito" || echo "FALHOU nao aceito"
+== SSH (TCP 22) de PROMETHEUS -> ESPERADO aceito:
+172.20.99.1 (172.20.99.1:22) open
+PASSOU aceito
+[exit=0]
+
+$ for D in 172.20.10.1 172.20.99.1; do echo "== SSH de WEB -> $D:22 (ESPERADO bloqueado)"; docker exec clab-cafeplanalto-web nc -zv -w2 $D 22; echo "exit=$?"; done; for D in 10.0.0.1 172.20.99.1; do echo "== SSH de CLIENTE-CARGA -> $D:22 (ESPERADO bloqueado)"; docker exec clab-cafeplanalto-cliente-carga nc -zv -w2 $D 22; echo "exit=$?"; done
+== SSH de WEB -> 172.20.10.1:22 (ESPERADO bloqueado)
+nc: 172.20.10.1 (172.20.10.1:22): Operation timed out
+exit=1
+== SSH de WEB -> 172.20.99.1:22 (ESPERADO bloqueado)
+nc: 172.20.99.1 (172.20.99.1:22): Operation timed out
+exit=1
+== SSH de CLIENTE-CARGA -> 10.0.0.1:22 (ESPERADO bloqueado)
+nc: 10.0.0.1 (10.0.0.1:22): Operation timed out
+exit=1
+== SSH de CLIENTE-CARGA -> 172.20.99.1:22 (ESPERADO bloqueado)
+nc: 172.20.99.1 (172.20.99.1:22): Operation timed out
+exit=1
+[exit=0]
+
+$ echo "== SNMP (UDP 161) de PROMETHEUS -> ESPERADO aceito:"; docker exec clab-cafeplanalto-prometheus snmpget -v2c -c cafeplanalto -On -t2 -r0 172.20.99.1 1.3.6.1.2.1.1.5.0; echo "exit=$?"
+== SNMP (UDP 161) de PROMETHEUS -> ESPERADO aceito:
+.1.3.6.1.2.1.1.5.0 = STRING: r-matriz
+exit=0
+[exit=0]
+
+$ echo "== UDP 161 de WEB e CLIENTE-CARGA (1 datagrama cada; devem ser descartados pelo r-matriz):"; docker exec clab-cafeplanalto-web sh -c "echo teste | nc -u -w1 172.20.99.1 161"; echo "web exit=$?"; docker exec clab-cafeplanalto-cliente-carga sh -c "echo teste | nc -u -w1 172.20.99.1 161"; echo "cliente-carga exit=$?"
+== UDP 161 de WEB e CLIENTE-CARGA (1 datagrama cada; devem ser descartados pelo r-matriz):
+web exit=0
+cliente-carga exit=0
+[exit=0]
+
+$ echo "== contadores DEPOIS:"; T=$(docker exec clab-cafeplanalto-r-matriz nft list ruleset); echo "$T" | grep counter; echo "$T" | awk "/tcp dport 22 counter/{print \"DEPOIS tcp22 drop packets=\" \$6}"; echo "$T" | awk "/udp dport 161 counter/{print \"DEPOIS udp161 drop packets=\" \$6}"
+== contadores DEPOIS:
+		tcp dport 22 counter packets 16 bytes 960 drop
+		udp dport 161 counter packets 4 bytes 136 drop
+DEPOIS tcp22 drop packets=16
+DEPOIS udp161 drop packets=4
+[exit=0]
+
+$ T=$(docker exec clab-cafeplanalto-r-matriz nft list ruleset); A22=$(echo "$T" | awk "/tcp dport 22 counter/{print \$6}"); A161=$(echo "$T" | awk "/udp dport 161 counter/{print \$6}"); echo "delta tcp22 drop=$((A22-0)) (valor absoluto apos 2 execucoes; ver ANTES/DEPOIS acima)"; echo "verificacao: tcp22 drop_total=$A22 (>=4: 2 SYN por tentativa x 2 tentativas de web + cliente-carga), udp161 drop_total=$A161 (>=2: 1 datagrama de web + 1 de cliente-carga)"
+delta tcp22 drop=16 (valor absoluto apos 2 execucoes; ver ANTES/DEPOIS acima)
+verificacao: tcp22 drop_total=16 (>=4: 2 SYN por tentativa x 2 tentativas de web + cliente-carga), udp161 drop_total=4 (>=2: 1 datagrama de web + 1 de cliente-carga)
+[exit=0]
+
+$ echo "== forwarding entre LANs (nao afetado pelo firewall):"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.20; echo "exit=$?"; docker exec clab-cafeplanalto-web ping -c2 -W2 172.20.20.20; echo "exit=$?"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.10.20; echo "exit=$?"
+== forwarding entre LANs (nao afetado pelo firewall):
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+64 bytes from 172.20.10.20: icmp_seq=1 ttl=62 time=0.074 ms
+64 bytes from 172.20.10.20: icmp_seq=2 ttl=62 time=0.178 ms
+
+--- 172.20.10.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1014ms
+rtt min/avg/max/mdev = 0.074/0.126/0.178/0.052 ms
+exit=0
+PING 172.20.20.20 (172.20.20.20) 56(84) bytes of data.
+64 bytes from 172.20.20.20: icmp_seq=1 ttl=62 time=0.086 ms
+64 bytes from 172.20.20.20: icmp_seq=2 ttl=62 time=0.165 ms
+
+--- 172.20.20.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.086/0.125/0.165/0.039 ms
+exit=0
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+64 bytes from 172.20.10.20: icmp_seq=1 ttl=63 time=0.054 ms
+64 bytes from 172.20.10.20: icmp_seq=2 ttl=63 time=0.051 ms
+
+--- 172.20.10.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1012ms
+rtt min/avg/max/mdev = 0.051/0.052/0.054/0.001 ms
+exit=0
+[exit=0]
+
+$ echo "== REMOCAO das ferramentas SNMP temporarias do prometheus (apk del):"; docker exec clab-cafeplanalto-prometheus apk del net-snmp-tools; echo "apk_del_exit=$?"; docker exec clab-cafeplanalto-prometheus sh -c "which snmpget snmpwalk || echo snmp-tools-removidas"
+== REMOCAO das ferramentas SNMP temporarias do prometheus (apk del):
+WARNING: opening from cache https://dl-cdn.alpinelinux.org/alpine/v3.20/main: No such file or directory
+WARNING: opening from cache https://dl-cdn.alpinelinux.org/alpine/v3.20/community: No such file or directory
+(1/3) Purging net-snmp-tools (5.9.4-r0)
+(2/3) Purging net-snmp-agent-libs (5.9.4-r0)
+(3/3) Purging net-snmp-libs (5.9.4-r0)
+Executing busybox-1.36.1-r31.trigger
+OK: 24 MiB in 53 packages
+apk_del_exit=0
+snmp-tools-removidas
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:19:53-03:00

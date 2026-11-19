@@ -1,0 +1,131 @@
+# Teste T18 - README - pre-requisitos, instalacao do containerlab, make up/down/status/test-rede, explicacao ns-*; comandos citados existem no Makefile; make test-rede executado
+# Inicio (date -Is): 2026-11-18T21:26:31-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== secoes do README:"; grep -n "^## \|^### " README.md
+== secoes do README:
+10:## Pré-requisitos
+23:## Uso
+37:## Entrando nos nós
+50:## Endereçamento (resumo)
+63:## Serviços com IP próprio: dns e db
+76:## Roteadores
+84:## Estrutura
+95:## Em construção
+[exit=0]
+
+$ echo "== pre-requisitos e uso (trecho):"; sed -n "/^## Pré-requisitos/,/^## Entrando/p" README.md
+== pre-requisitos e uso (trecho):
+## Pré-requisitos
+
+- Linux com Docker Engine (testado com Docker 29) e acesso ao grupo `docker`.
+- Containerlab 0.83 ou superior. Instalação oficial:
+
+  ```sh
+  bash -c "$(curl -sL https://get.containerlab.dev)"
+  ```
+
+- `make`, `python3` (opcional, só para validar o YAML) e `sudo` sem senha
+  para o Containerlab e para criar as bridges do host.
+- Módulo do kernel `sch_netem` (usado pelo `tc netem` nos testes de WAN).
+
+## Uso
+
+A partir da raiz do repositório:
+
+| Comando | O que faz |
+|---|---|
+| `make up` | Constrói as imagens, cria as bridges (`sw-servicos`, `sw-gerencia`, `sw-filial`) e sobe o lab |
+| `make down` | Destrói o lab e remove as bridges |
+| `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
+| `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
+| `make build` | Só reconstrói as imagens em `images/*` |
+
+`make up` funciona a partir de um estado limpo (sem passos manuais).
+
+## Entrando nos nós
+[exit=0]
+
+$ echo "== comando oficial de instalacao citado no README:"; grep -n "get.containerlab.dev" README.md; echo "== containerlab instalado:"; containerlab version 2>&1 | grep -E "version:|commit:"; echo "== docker server:"; docker version --format "{{.Server.Version}}"; echo "== sudo sem senha:"; sudo -n true && echo "sudo sem senha OK"; echo "== modulo sch_netem:"; (lsmod | grep sch_netem) || echo "sch_netem nao carregado (ver modinfo)"; modinfo sch_netem 2>&1 | head -2
+== comando oficial de instalacao citado no README:
+16:  bash -c "$(curl -sL https://get.containerlab.dev)"
+== containerlab instalado:
+    version: 0.83.0
+     commit: fb20edd45
+== docker server:
+29.8.1
+== sudo sem senha:
+sudo sem senha OK
+== modulo sch_netem:
+sch_netem              24576  0
+bash: line 1: modinfo: command not found
+[exit=0]
+
+$ echo "== comandos make citados no README existem no Makefile?"; for t in $(grep -oE "make [a-z-]+" README.md | awk "{print \$2}" | sort -u); do if grep -qE "^$t:" Makefile; then echo "OK    make $t"; else echo "FALTA make $t"; fi; done; echo "== make help:"; make help
+== comandos make citados no README existem no Makefile?
+OK    make build
+OK    make down
+OK    make status
+OK    make test-rede
+OK    make up
+== make help:
+Alvos: build | bridges | up | down | status | test-rede
+[exit=0]
+
+$ echo "== make status (exit):"; make status >/dev/null 2>&1; echo "exit=$?"; echo "== alvos no README x Makefile (up/down/status/test-rede/build):"; grep -n "make up\|make down\|make status\|make test-rede\|make build" README.md
+== make status (exit):
+exit=0
+== alvos no README x Makefile (up/down/status/test-rede/build):
+29:| `make up` | Constrói as imagens, cria as bridges (`sw-servicos`, `sw-gerencia`, `sw-filial`) e sobe o lab |
+30:| `make down` | Destrói o lab e remove as bridges |
+31:| `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
+32:| `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
+33:| `make build` | Só reconstrói as imagens em `images/*` |
+35:`make up` funciona a partir de um estado limpo (sem passos manuais).
+91:scripts/test-rede.sh             checagem rápida (make test-rede)
+[exit=0]
+
+$ echo "== ns-* e network-mode no README:"; grep -n "ns-dns\|ns-db\|network-mode" README.md | head -12; echo "== contêineres citados no README existem:"; for c in r-matriz r-filial web cliente-carga dns db ns-dns ns-db; do docker inspect clab-cafeplanalto-$c >/dev/null 2>&1 && echo "OK    clab-cafeplanalto-$c" || echo "FALTA clab-cafeplanalto-$c"; done
+== ns-* e network-mode no README:
+55:| LAN Serviços | 172.20.10.0/24 (gw .1) | dns .10 (ns-dns), web .20, api .21, db .22 (ns-db) |
+65:Os IPs 172.20.10.10 e 172.20.10.22 pertencem aos nós `ns-dns` e `ns-db`, que são os
+67:(`network-mode: container:ns-*`). Assim, parar e iniciar o serviço não perde o IP
+99:- Zabbix Agent 2 e node_exporter em `ns-dns` e `ns-db`: próximas etapas.
+== contêineres citados no README existem:
+OK    clab-cafeplanalto-r-matriz
+OK    clab-cafeplanalto-r-filial
+OK    clab-cafeplanalto-web
+OK    clab-cafeplanalto-cliente-carga
+OK    clab-cafeplanalto-dns
+OK    clab-cafeplanalto-db
+OK    clab-cafeplanalto-ns-dns
+OK    clab-cafeplanalto-ns-db
+[exit=0]
+
+$ echo "== estrutura citada no README existe?"; for p in topology/cafeplanalto.clab.yml images/roteador images/dns images/host scripts/test-rede.sh docs/arquitetura.md .env.example; do [ -e $p ] && echo "OK    $p" || echo "FALTA $p"; done
+== estrutura citada no README existe?
+OK    topology/cafeplanalto.clab.yml
+OK    images/roteador
+OK    images/dns
+OK    images/host
+OK    scripts/test-rede.sh
+OK    docs/arquitetura.md
+OK    .env.example
+[exit=0]
+
+$ echo "== make test-rede:"; make test-rede; echo "exit=$?"
+== make test-rede:
+./scripts/test-rede.sh
+[ OK ] servicos -> filial (web -> cliente-carga)
+[ OK ] gerencia -> servicos (prometheus -> web)
+[ OK ] filial -> gerencia (cliente-carga -> grafana)
+[ OK ] WAN (cliente-carga -> r-matriz 10.0.0.1)
+[ OK ] DNS loja.cafeplanalto.lab -> 172.20.10.20
+[ OK ] DNS prometheus.cafeplanalto.lab
+[ OK ] traceroute filial -> web passa por 10.0.0.1
+
+Todos os testes passaram.
+exit=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:26:32-03:00

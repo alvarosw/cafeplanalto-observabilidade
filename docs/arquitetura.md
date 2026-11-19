@@ -1,0 +1,84 @@
+# Arquitetura e decisões de projeto — Café Planalto
+
+Documento de referência de todas as etapas. Qualquer mudança aqui deve ser refletida na topologia, no DNS e no relatório.
+
+## Plataforma
+
+- Host Linux nativo (Debian 13, x86_64) com Docker Engine e Containerlab 0.83.
+- Laboratório: `topology/cafeplanalto.clab.yml`, nome `cafeplanalto` → contêineres `clab-cafeplanalto-<nó>`.
+- Sobe com `make up` e destrói com `make down` (a partir da raiz do repositório).
+
+## Segmentos
+
+| Segmento | Rede | Switch (bridge no host) |
+|---|---|---|
+| WAN matriz-filial | 10.0.0.0/30 | enlace ponto a ponto (veth) r-matriz:eth1 ↔ r-filial:eth1 |
+| LAN Serviços (matriz) | 172.20.10.0/24 | `sw-servicos` |
+| LAN Gerência (matriz) | 172.20.99.0/24 | `sw-gerencia` |
+| LAN Filial | 172.20.20.0/24 | `sw-filial` |
+| Gerência fora de banda | 172.30.0.0/24 | `clab-mgmt` (eth0 de todos os nós; só administração e internet) |
+
+## Endereçamento (eth1 de cada host, gateway .1 da LAN)
+
+| Host | IP | LAN | Observação |
+|---|---|---|---|
+| r-matriz | 10.0.0.1 (eth1), 172.20.10.1 (eth2), 172.20.99.1 (eth3) | WAN/Serviços/Gerência | Alpine + net-snmp + nftables + sshd + rotas-keeper |
+| r-filial | 10.0.0.2 (eth1), 172.20.20.1 (eth2) | WAN/Filial | Alpine + net-snmp + sshd + rotas-keeper |
+| ns-dns | 172.20.10.10 | Serviços | **Dono do netns de rede do DNS** (ver seção abaixo) |
+| dns | 172.20.10.10 (compartilhado com ns-dns) | Serviços | CoreDNS, zona `cafeplanalto.lab`; `network-mode: container:ns-dns` |
+| web | 172.20.10.20 | Serviços | Nginx (`loja.cafeplanalto.lab`) |
+| api | 172.20.10.21 | Serviços | FastAPI |
+| ns-db | 172.20.10.22 | Serviços | **Dono do netns de rede do banco** (ver seção abaixo) |
+| db | 172.20.10.22 (compartilhado com ns-db) | Serviços | PostgreSQL; `network-mode: container:ns-db` |
+| postgres-exporter | 172.20.10.30 | Serviços | (etapa 4) |
+| nginx-exporter | 172.20.10.31 | Serviços | (etapa 4) |
+| zabbix-server | 172.20.99.10 | Gerência | |
+| zabbix-web | 172.20.99.11 | Gerência | |
+| zabbix-db | 172.20.99.12 | Gerência | |
+| prometheus | 172.20.99.20 | Gerência | |
+| alertmanager | 172.20.99.21 | Gerência | |
+| grafana | 172.20.99.22 | Gerência | |
+| loki | 172.20.99.23 | Gerência | |
+| tempo | 172.20.99.24 | Gerência | bônus traces (etapa 5) |
+| alloy | 172.20.99.25 | Gerência | coletor de logs (etapa 5) |
+| cadvisor | 172.20.99.26 | Gerência | (etapa 4) |
+| cliente-carga | 172.20.20.20 | Filial | k6 |
+| sonda | 172.20.20.30 | Filial | blackbox exporter |
+| zabbix-proxy | 172.20.20.40 | Filial | bônus (etapa 3) |
+
+## Namespace de rede dos serviços (dns e db)
+
+Os IPs 172.20.10.10 (DNS) e 172.20.10.22 (banco) pertencem a um **nó "dono do namespace"**, `ns-dns` e `ns-db`. O contêiner de serviço (`dns`, `db`) roda com `network-mode: container:ns-*`, ou seja, compartilha o netns desse dono.
+
+**Por quê:** o netns (e com ele a veth, o IP e as rotas) morre junto com o último processo do contêiner. Se o serviço fosse o próprio dono do netns, um `docker stop` apagaria a interface, e o containerlab só aplica `exec:` no deploy, então um `docker start` não recuperaria o IP nem as rotas. Com o dono separado:
+
+- `docker stop clab-cafeplanalto-dns` derruba o **serviço** (DNS deixa de responder), mas o host 172.20.10.10 continua existindo (o `ns-dns` está vivo).
+- `docker start clab-cafeplanalto-dns` reconecta o serviço ao mesmo netns, com o mesmo IP e as mesmas rotas, sem reaplicar nada.
+- `ping 172.20.10.22` continua respondendo com o `db` parado: o host está vivo, o serviço é que caiu. Esse é o comportamento desejado.
+
+Nas próximas etapas, `ns-dns` e `ns-db` também rodarão o agente de monitoramento do host (Zabbix Agent 2 e node_exporter), que precisa de IP estável independente do serviço. Os nós `dns` e `db` não têm links nem `exec:` de rede; só `exec:` de `/etc/hosts` e `resolv.conf`, que são por contêiner.
+
+## Rotas estáticas
+
+| Equipamento | Destino | Próximo salto |
+|---|---|---|
+| r-matriz | 172.20.20.0/24 | 10.0.0.2 |
+| r-filial | 172.20.10.0/24 | 10.0.0.1 |
+| r-filial | 172.20.99.0/24 | 10.0.0.1 |
+| hosts de cada LAN (inclusive ns-*, dns, db) | 172.20.0.0/16 e 10.0.0.0/30 | gateway .1 da própria LAN |
+
+Os roteadores **não têm rota padrão**: o `exec:` executa `ip route del default`, para que o tráfego sem rota falhe localmente (`Network unreachable`) e não vaze para a gerência 172.30.0.1.
+
+A rota padrão dos hosts continua pela eth0 (gerência fora de banda) apenas para acesso à internet. Toda coleta de monitoramento usa endereços 172.20.x.x/10.0.0.x, portanto passa pela eth1 e pelos roteadores.
+
+**Reinstalação de rotas após queda de enlace (roteadores):** o Linux remove as rotas estáticas cujo próximo salto está num enlace que cai e não as reinstala na volta. O processo `rotas-keeper.sh` reinstala as rotas somente na transição down→up do enlace, a partir de um snapshot que só é atualizado com todas as interfaces de dados no ar. Assim uma rota apagada à mão (falha 2 do catálogo) permanece ausente até alguém recolocá-la. Detalhes no cabeçalho do script.
+
+## Convenções
+
+- Todas as rotas, IPs e `ip_forward` são aplicados por `exec:` no arquivo de topologia (nunca à mão).
+- Todo nó (roteadores, ns-*, dns, db e hosts) usa o DNS interno: `/etc/resolv.conf` → `nameserver 172.20.10.10`, `search cafeplanalto.lab` (gravado por `exec:`).
+- **`/etc/hosts` sem a gerência:** o Containerlab insere em cada contêiner linhas `172.30.0.x <nome-do-nó>`. Elas fariam `ping web` sair pela eth0, violando a regra de coleta. Todo nó remove essas linhas por `exec:` (âncora `limpa_hosts`), mantendo `localhost` e as linhas IPv6 padrão. O arquivo é por contêiner e foi verificado após `docker stop`/`docker start` de dns e db.
+- Imagens próprias ficam em `images/<nome>/Dockerfile` e recebem a tag `cafeplanalto/<nome>:latest`; `make build` constrói todas e `make up` chama `make build`.
+- Toda imagem própria inclui `iproute2` (comando `ip`) para que o `exec:` da topologia funcione.
+- SNMP (lab): v2c community `cafeplanalto` somente leitura, aceita apenas de 172.20.0.0/16; v3 usuário `zabbix`, authPriv SHA/AES, somente leitura. As senhas de laboratório estão em `images/roteador/Dockerfile` (linha `createUser`, gravada em `/var/lib/net-snmp/snmpd.conf`, que o snmpd converte no usuário na primeira inicialização). O `images/roteador/snmpd.conf` só contém `rouser zabbix priv` (nível de acesso), sem senhas.
+- Segredos reais (SMTP etc.) ficam em `.env` (fora do Git); `.env.example` documenta as variáveis.

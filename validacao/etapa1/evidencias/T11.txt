@@ -1,0 +1,83 @@
+# Teste T11 - Falha 1 - r-filial ip link set eth1 down (5 s): cliente-carga->172.20.10.20 e prometheus->172.20.20.30 falham; up (5 s): rotas do r-filial voltam e conectividade OK
+# Inicio (date -Is): 2026-11-18T21:20:36-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE rotas r-filial:"; docker exec clab-cafeplanalto-r-filial ip route; echo "== baseline cliente-carga->172.20.10.20:"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.20 | tail -2; echo "== baseline prometheus->172.20.20.30:"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30 | tail -2
+== BASELINE rotas r-filial:
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.10 
+== baseline cliente-carga->172.20.10.20:
+2 packets transmitted, 2 received, 0% packet loss, time 1018ms
+rtt min/avg/max/mdev = 0.086/0.112/0.139/0.026 ms
+== baseline prometheus->172.20.20.30:
+2 packets transmitted, 2 received, 0% packet loss, time 1028ms
+rtt min/avg/max/mdev = 0.065/0.109/0.153/0.044 ms
+[exit=0]
+
+$ echo "== r-filial: ip link set eth1 down"; docker exec clab-cafeplanalto-r-filial ip link set eth1 down; echo "exit=$?"; sleep 5; echo "== eth1 r-filial apos 5 s:"; docker exec clab-cafeplanalto-r-filial ip -br link show eth1; echo "== rotas r-filial com enlace DOWN:"; docker exec clab-cafeplanalto-r-filial ip route
+== r-filial: ip link set eth1 down
+exit=0
+== eth1 r-filial apos 5 s:
+eth1@if856       DOWN           aa:c1:ab:51:ef:6d <BROADCAST,MULTICAST> 
+== rotas r-filial com enlace DOWN:
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.10 
+[exit=0]
+
+$ echo "== cliente-carga -> 172.20.10.20 (ESPERADO falha):"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.20; echo "exit=$?"; echo "== prometheus -> 172.20.20.30 (ESPERADO falha):"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30; echo "exit=$?"
+== cliente-carga -> 172.20.10.20 (ESPERADO falha):
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+From 172.20.20.1 icmp_seq=1 Destination Net Unreachable
+From 172.20.20.1 icmp_seq=2 Destination Net Unreachable
+
+--- 172.20.10.20 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1001ms
+
+exit=1
+== prometheus -> 172.20.20.30 (ESPERADO falha):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+
+--- 172.20.20.30 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1009ms
+
+exit=1
+[exit=0]
+
+$ echo "== r-filial: ip link set eth1 up"; docker exec clab-cafeplanalto-r-filial ip link set eth1 up; echo "exit=$?"; sleep 5; echo "== eth1 r-filial apos 5 s:"; docker exec clab-cafeplanalto-r-filial ip -br link show eth1; echo "== rotas r-filial apos UP (ESPERADO 172.20.10.0/24 e 172.20.99.0/24 via 10.0.0.1 de volta):"; docker exec clab-cafeplanalto-r-filial ip route
+== r-filial: ip link set eth1 up
+exit=0
+== eth1 r-filial apos 5 s:
+eth1@if856       UP             aa:c1:ab:51:ef:6d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+== rotas r-filial apos UP (ESPERADO 172.20.10.0/24 e 172.20.99.0/24 via 10.0.0.1 de volta):
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.10 
+[exit=0]
+
+$ echo "== cliente-carga -> 172.20.10.20 (ESPERADO OK):"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.20; echo "exit=$?"; echo "== prometheus -> 172.20.20.30 (ESPERADO OK):"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30; echo "exit=$?"
+== cliente-carga -> 172.20.10.20 (ESPERADO OK):
+PING 172.20.10.20 (172.20.10.20) 56(84) bytes of data.
+64 bytes from 172.20.10.20: icmp_seq=1 ttl=62 time=0.098 ms
+64 bytes from 172.20.10.20: icmp_seq=2 ttl=62 time=0.174 ms
+
+--- 172.20.10.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1013ms
+rtt min/avg/max/mdev = 0.098/0.136/0.174/0.038 ms
+exit=0
+== prometheus -> 172.20.20.30 (ESPERADO OK):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+64 bytes from 172.20.20.30: icmp_seq=1 ttl=62 time=0.077 ms
+64 bytes from 172.20.20.30: icmp_seq=2 ttl=62 time=0.172 ms
+
+--- 172.20.20.30 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.077/0.124/0.172/0.047 ms
+exit=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:20:54-03:00

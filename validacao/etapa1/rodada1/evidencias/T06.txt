@@ -1,0 +1,85 @@
+# Teste T06 - Regra de coleta: ip route get via eth1 (I1)
+# Inicio (date -Is): 2026-11-18T20:53:39-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Sonda tem 172.20.20.30 como endereco proprio: 'ip route get' retorna local/lo (esperado). Para a sonda usa-se como alvo o cliente-carga (172.20.20.20) e 172.20.99.20 no lugar.
+
+$ for H in zabbix-server prometheus; do for T in 172.20.20.30 10.0.0.2 172.20.10.21; do echo "== $H -> $T"; docker exec clab-cafeplanalto-$H ip route get $T; done; done
+== zabbix-server -> 172.20.20.30
+172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== zabbix-server -> 10.0.0.2
+10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== zabbix-server -> 172.20.10.21
+172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== prometheus -> 172.20.20.30
+172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+== prometheus -> 10.0.0.2
+10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+== prometheus -> 172.20.10.21
+172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+[exit=0]
+
+$ for T in 172.20.20.20 10.0.0.2 172.20.10.21 172.20.99.20; do echo "== sonda -> $T"; docker exec clab-cafeplanalto-sonda ip route get $T; done; echo "== sonda -> 172.20.20.30 (proprio IP, referencia)"; docker exec clab-cafeplanalto-sonda ip route get 172.20.20.30
+== sonda -> 172.20.20.20
+172.20.20.20 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 10.0.0.2
+10.0.0.2 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 172.20.10.21
+172.20.10.21 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 172.20.99.20
+172.20.99.20 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 172.20.20.30 (proprio IP, referencia)
+local 172.20.20.30 dev lo src 172.20.20.30 uid 0 
+    cache <local> 
+[exit=0]
+
+$ echo "VERIFICACAO automatica (dev deve ser eth1; nenhuma saida por eth0):"; ok=PASSOU; for H in zabbix-server prometheus sonda; do for T in 172.20.20.30 172.20.20.20 10.0.0.2 172.20.10.21 172.20.99.20; do [ "$H" = sonda ] && [ "$T" = 172.20.20.30 ] && continue; out=$(docker exec clab-cafeplanalto-$H ip route get $T); if echo "$out" | grep -q " dev eth1 " && ! echo "$out" | grep -q " dev eth0"; then r=OK; else r=FALHA; ok=FALHOU; fi; echo "$H -> $T : $r ($(echo $out | head -c 120))"; done; done; echo "RESULTADO GERAL T06: $ok"
+VERIFICACAO automatica (dev deve ser eth1; nenhuma saida por eth0):
+zabbix-server -> 172.20.20.30 : OK (172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 cache)
+zabbix-server -> 172.20.20.20 : OK (172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 cache)
+zabbix-server -> 10.0.0.2 : OK (10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 cache)
+zabbix-server -> 172.20.10.21 : OK (172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 cache)
+zabbix-server -> 172.20.99.20 : OK (172.20.99.20 dev eth1 src 172.20.99.10 uid 0 cache)
+prometheus -> 172.20.20.30 : OK (172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 cache)
+prometheus -> 172.20.20.20 : OK (172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 cache)
+prometheus -> 10.0.0.2 : OK (10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 cache)
+prometheus -> 172.20.10.21 : OK (172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 cache)
+prometheus -> 172.20.99.20 : FALHA (local 172.20.99.20 dev lo src 172.20.99.20 uid 0 cache <local>)
+sonda -> 172.20.20.20 : OK (172.20.20.20 dev eth1 src 172.20.20.30 uid 0 cache)
+sonda -> 10.0.0.2 : OK (10.0.0.2 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 cache)
+sonda -> 172.20.10.21 : OK (172.20.10.21 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 cache)
+sonda -> 172.20.99.20 : OK (172.20.99.20 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 cache)
+RESULTADO GERAL T06: FALHOU
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:53:41-03:00
+# NOTA: A linha 'prometheus -> 172.20.99.20 : FALHA' acima foi erro do validador: 172.20.99.20 e o proprio IP do prometheus (retorno local/lo, esperado). Verificacao corrigida abaixo, excluindo os enderecos proprios de cada host.
+
+$ ok=PASSOU; for H in zabbix-server prometheus sonda; do case $H in zabbix-server) TG="172.20.20.30 172.20.20.20 10.0.0.2 172.20.10.21 172.20.99.20";; prometheus) TG="172.20.20.30 172.20.20.20 10.0.0.2 172.20.10.21";; sonda) TG="172.20.20.20 10.0.0.2 172.20.10.21 172.20.99.20";; esac; for T in $TG; do out=$(docker exec clab-cafeplanalto-$H ip route get $T); if echo "$out" | grep -q " dev eth1 " && ! echo "$out" | grep -q " dev eth0"; then r=OK; else r=FALHA; ok=FALHOU; fi; echo "$H -> $T : $r"; done; done; echo "RESULTADO GERAL T06 (corrigido): $ok"
+zabbix-server -> 172.20.20.30 : OK
+zabbix-server -> 172.20.20.20 : OK
+zabbix-server -> 10.0.0.2 : OK
+zabbix-server -> 172.20.10.21 : OK
+zabbix-server -> 172.20.99.20 : OK
+prometheus -> 172.20.20.30 : OK
+prometheus -> 172.20.20.20 : OK
+prometheus -> 10.0.0.2 : OK
+prometheus -> 172.20.10.21 : OK
+sonda -> 172.20.20.20 : OK
+sonda -> 10.0.0.2 : OK
+sonda -> 172.20.10.21 : OK
+sonda -> 172.20.99.20 : OK
+RESULTADO GERAL T06 (corrigido): PASSOU
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:53:47-03:00

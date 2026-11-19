@@ -1,0 +1,16 @@
+# Zona interna do laboratorio
+cafeplanalto.lab:53 {
+    file /etc/coredns/db.cafeplanalto.lab
+    log
+    errors
+}
+
+# Demais consultas sao encaminhadas (requer saida para a internet via mgmt)
+.:53 {
+    forward . 8.8.8.8 1.1.1.1
+    cache 30
+    log
+    errors
+    health :8080
+    prometheus :9153
+}

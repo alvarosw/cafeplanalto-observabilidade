@@ -1,0 +1,50 @@
+# Teste T12 - Falha 2 - r-matriz ip route del 172.20.20.0/24 (15 s): rota continua ausente; eth1 UP nos dois roteadores; r-matriz->172.20.20.20 Network unreachable; prometheus->172.20.20.30 falha; restaura com ip route add
+# Inicio (date -Is): 2026-11-18T21:20:54-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE rota 172.20.20.0/24 no r-matriz:"; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "== ip route del 172.20.20.0/24 no r-matriz:"; docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24; echo "exit=$?"
+== BASELINE rota 172.20.20.0/24 no r-matriz:
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+== ip route del 172.20.20.0/24 no r-matriz:
+exit=0
+[exit=0]
+
+$ echo "== aguardando 15 s..."; sleep 15; echo "== rota 172.20.20.0/24 no r-matriz apos 15 s (ESPERADO ausente, vazio):"; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "[fim da saida]"; echo "== eth1 nos roteadores (ESPERADO UP):"; docker exec clab-cafeplanalto-r-matriz ip -br link show eth1; docker exec clab-cafeplanalto-r-filial ip -br link show eth1; echo "== tabela r-matriz:"; docker exec clab-cafeplanalto-r-matriz ip route
+== aguardando 15 s...
+== rota 172.20.20.0/24 no r-matriz apos 15 s (ESPERADO ausente, vazio):
+[fim da saida]
+== eth1 nos roteadores (ESPERADO UP):
+eth1@if855       UP             aa:c1:ab:00:f9:c7 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth1@if856       UP             aa:c1:ab:51:ef:6d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+== tabela r-matriz:
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.1 
+172.20.10.0/24 dev eth2 proto kernel scope link src 172.20.10.1 
+172.20.99.0/24 dev eth3 proto kernel scope link src 172.20.99.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.4 
+[exit=0]
+
+$ echo "== r-matriz ping 172.20.20.20 (ESPERADO Network unreachable):"; docker exec clab-cafeplanalto-r-matriz ping -c1 -W2 172.20.20.20; echo "exit=$?"; echo "== prometheus -> 172.20.20.30 (ESPERADO falha):"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30; echo "exit=$?"
+== r-matriz ping 172.20.20.20 (ESPERADO Network unreachable):
+ping: connect: Network unreachable
+exit=2
+== prometheus -> 172.20.20.30 (ESPERADO falha):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+From 172.20.99.1 icmp_seq=1 Destination Net Unreachable
+From 172.20.99.1 icmp_seq=2 Destination Net Unreachable
+
+--- 172.20.20.30 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1006ms
+
+exit=1
+[exit=0]
+
+$ echo "== restauracao: ip route add 172.20.20.0/24 via 10.0.0.2"; docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2; echo "exit=$?"; sleep 3; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "== prometheus -> 172.20.20.30 apos restauracao:"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30 | tail -2
+== restauracao: ip route add 172.20.20.0/24 via 10.0.0.2
+exit=0
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+== prometheus -> 172.20.20.30 apos restauracao:
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.080/0.151/0.223/0.071 ms
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:21:15-03:00

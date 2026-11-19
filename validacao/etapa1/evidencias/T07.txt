@@ -1,0 +1,54 @@
+# Teste T07 - Conectividade - matriz de ping entre web, ns-db, prometheus, cliente-carga e IPs dos roteadores (1 pacote, timeout 2 s)
+# Inicio (date -Is): 2026-11-18T21:17:45-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ ok=0; fail=0; printf "%-14s %-18s %-10s %s\n" ORIGEM DESTINO RESULTADO RTT; for S in web ns-db prometheus cliente-carga; do for D in 172.20.10.20 172.20.10.22 172.20.99.20 172.20.20.20 10.0.0.1 172.20.10.1 172.20.99.1 10.0.0.2 172.20.20.1; do out=$(docker exec clab-cafeplanalto-$S ping -c1 -W2 $D 2>&1); if echo "$out" | grep -q " 0% packet loss"; then r=PASSOU; ok=$((ok+1)); else r=FALHOU; fail=$((fail+1)); fi; rtt=$(echo "$out" | grep -o "time=[0-9.]* ms"); printf "%-14s %-18s %-10s %s\n" $S $D $r "$rtt"; done; done; echo "TOTAL OK=$ok FALHOU=$fail"
+ORIGEM         DESTINO            RESULTADO  RTT
+web            172.20.10.20       PASSOU     time=0.039 ms
+web            172.20.10.22       PASSOU     time=0.088 ms
+web            172.20.99.20       PASSOU     time=0.072 ms
+web            172.20.20.20       PASSOU     time=0.176 ms
+web            10.0.0.1           PASSOU     time=0.047 ms
+web            172.20.10.1        PASSOU     time=0.043 ms
+web            172.20.99.1        PASSOU     time=0.050 ms
+web            10.0.0.2           PASSOU     time=0.047 ms
+web            172.20.20.1        PASSOU     time=0.054 ms
+ns-db          172.20.10.20       PASSOU     time=0.051 ms
+ns-db          172.20.10.22       PASSOU     time=0.028 ms
+ns-db          172.20.99.20       PASSOU     time=0.109 ms
+ns-db          172.20.20.20       PASSOU     time=0.066 ms
+ns-db          10.0.0.1           PASSOU     time=0.053 ms
+ns-db          172.20.10.1        PASSOU     time=0.045 ms
+ns-db          172.20.99.1        PASSOU     time=0.047 ms
+ns-db          10.0.0.2           PASSOU     time=0.058 ms
+ns-db          172.20.20.1        PASSOU     time=0.065 ms
+prometheus     172.20.10.20       PASSOU     time=0.064 ms
+prometheus     172.20.10.22       PASSOU     time=0.123 ms
+prometheus     172.20.99.20       PASSOU     time=0.035 ms
+prometheus     172.20.20.20       PASSOU     time=0.063 ms
+prometheus     10.0.0.1           PASSOU     time=0.049 ms
+prometheus     172.20.10.1        PASSOU     time=0.051 ms
+prometheus     172.20.99.1        PASSOU     time=0.046 ms
+prometheus     10.0.0.2           PASSOU     time=0.059 ms
+prometheus     172.20.20.1        PASSOU     time=0.063 ms
+cliente-carga  172.20.10.20       PASSOU     time=0.082 ms
+cliente-carga  172.20.10.22       PASSOU     time=0.072 ms
+cliente-carga  172.20.99.20       PASSOU     time=0.062 ms
+cliente-carga  172.20.20.20       PASSOU     time=0.035 ms
+cliente-carga  10.0.0.1           PASSOU     time=0.061 ms
+cliente-carga  172.20.10.1        PASSOU     time=0.053 ms
+cliente-carga  172.20.99.1        PASSOU     time=0.063 ms
+cliente-carga  10.0.0.2           PASSOU     time=0.045 ms
+cliente-carga  172.20.20.1        PASSOU     time=0.039 ms
+TOTAL OK=36 FALHOU=0
+[exit=0]
+
+$ echo "ping de cada origem para o proprio IP (sanidade, ignorado na matriz):"; for x in "web 172.20.10.20" "ns-db 172.20.10.22" "prometheus 172.20.99.20" "cliente-carga 172.20.20.20"; do set -- $x; docker exec clab-cafeplanalto-$1 ping -c1 -W2 $2 >/dev/null 2>&1 && echo "$1 self-ping OK" || echo "$1 self-ping FALHOU"; done
+ping de cada origem para o proprio IP (sanidade, ignorado na matriz):
+web self-ping OK
+ns-db self-ping OK
+prometheus self-ping OK
+cliente-carga self-ping OK
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:17:47-03:00

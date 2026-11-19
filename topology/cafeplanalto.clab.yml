@@ -1,0 +1,339 @@
+# Cafe Planalto - topologia do laboratorio (Containerlab)
+# Contrato de enderecos, rotas e nomes: docs/arquitetura.md
+# Subir: make up | Derrubar: make down | Status: make status
+#
+# PADRAO "DONO DO NAMESPACE DE REDE" (dns e db):
+#   ns-dns e ns-db possuem as veths, os IPs (172.20.10.10 e 172.20.10.22) e as rotas.
+#   dns e db sao os contêineres de SERVICO e usam network-mode: container:ns-*.
+#   Assim, docker stop/start do servico nao derruba o IP nem a interface do host.
+#   Sem isso, o netns morreria com o contêiner e o containerlab nao reaplicaria exec:.
+#
+# Etapa 1: os hosts usam imagens placeholder (cafeplanalto/host:latest). Os blocos
+# de exec: de rede ja sao os definitivos. Hosts das etapas futuras nao estao aqui.
+name: cafeplanalto
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.30.0.0/24
+
+topology:
+  nodes:
+    # ============================================================
+    # ROTEADORES
+    # ============================================================
+    r-matriz:
+      kind: linux
+      image: cafeplanalto/roteador:latest
+      privileged: true
+      labels:
+        papel: roteador
+        site: matriz
+      env:
+        SNMP_LOCATION: "Matriz Cafe Planalto"
+      exec:
+        # remove as linhas de /etc/hosts com a gerencia 172.30.0.x (inseridas pelo containerlab)
+        - &limpa_hosts sh -c "grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts"
+        - sysctl -w net.ipv4.ip_forward=1
+        - ip addr add 10.0.0.1/30 dev eth1
+        - ip addr add 172.20.10.1/24 dev eth2
+        - ip addr add 172.20.99.1/24 dev eth3
+        - ip route add 172.20.20.0/24 via 10.0.0.2
+        - nft -f /etc/nftables.conf
+        # roteador nao usa a gerencia como rota padrao (sem vazamento para 172.30.0.1)
+        - ip route del default
+
+    r-filial:
+      kind: linux
+      image: cafeplanalto/roteador:latest
+      privileged: true
+      labels:
+        papel: roteador
+        site: filial
+      env:
+        SNMP_LOCATION: "Filial Cafe Planalto"
+      exec:
+        - *limpa_hosts
+        - sysctl -w net.ipv4.ip_forward=1
+        - ip addr add 10.0.0.2/30 dev eth1
+        - ip addr add 172.20.20.1/24 dev eth2
+        - ip route add 172.20.10.0/24 via 10.0.0.1
+        - ip route add 172.20.99.0/24 via 10.0.0.1
+        - ip route del default
+
+    # ============================================================
+    # LAN SERVICOS - namespace de rede do DNS (IP 172.20.10.10)
+    # ============================================================
+    ns-dns:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: netns-owner
+        servico: dns
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.10/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - &resolv_ns sh -c "echo nameserver 172.20.10.10 > /etc/resolv.conf"
+        - &resolv_busca sh -c "echo search cafeplanalto.lab >> /etc/resolv.conf"
+
+    # Contêiner de servico: compartilha o netns de ns-dns (sem links, sem exec de rede)
+    dns:
+      kind: linux
+      image: cafeplanalto/dns:latest
+      network-mode: container:ns-dns
+      labels:
+        papel: dns
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # LAN SERVICOS - namespace de rede do banco (IP 172.20.10.22)
+    # ============================================================
+    ns-db:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: netns-owner
+        servico: db
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.22/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - *resolv_ns
+        - *resolv_busca
+
+    db:
+      kind: linux
+      image: cafeplanalto/host:latest
+      network-mode: container:ns-db
+      labels:
+        papel: banco
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # LAN SERVICOS - hosts comuns (gateway 172.20.10.1)
+    # ============================================================
+    web:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: servidor
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - *resolv_ns
+        - *resolv_busca
+
+    api:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: servidor
+        lan: servicos
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.10.21/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.10.1
+        - ip route add 10.0.0.0/30 via 172.20.10.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # LAN GERENCIA 172.20.99.0/24 (gateway 172.20.99.1)
+    # ============================================================
+    zabbix-server:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.10/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    zabbix-web:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.11/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    zabbix-db:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.12/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    prometheus:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    alertmanager:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.21/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    grafana:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.22/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    loki:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: monitoramento
+        lan: gerencia
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.99.23/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # LAN FILIAL 172.20.20.0/24 (gateway 172.20.20.1)
+    # ============================================================
+    cliente-carga:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: cliente
+        lan: filial
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.20.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.20.1
+        - ip route add 10.0.0.0/30 via 172.20.20.1
+        - *resolv_ns
+        - *resolv_busca
+
+    sonda:
+      kind: linux
+      image: cafeplanalto/host:latest
+      cap-add: [NET_ADMIN]
+      labels:
+        papel: sonda
+        lan: filial
+      exec:
+        - *limpa_hosts
+        - ip addr add 172.20.20.30/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.20.1
+        - ip route add 10.0.0.0/30 via 172.20.20.1
+        - *resolv_ns
+        - *resolv_busca
+
+    # ============================================================
+    # BRIDGES DO HOST (criadas por `make bridges`)
+    # ============================================================
+    sw-servicos:
+      kind: bridge
+    sw-gerencia:
+      kind: bridge
+    sw-filial:
+      kind: bridge
+
+  # Ordem importa: ethN dos roteadores segue a ordem dos links.
+  # Nomes e1..e16 das bridges sao unicos no lab (veth no host).
+  # dns e db nao aparecem em links: a rede pertence a ns-dns e ns-db.
+  links:
+    # WAN ponto a ponto 10.0.0.0/30
+    - endpoints: ["r-matriz:eth1", "r-filial:eth1"]
+
+    # Roteadores -> LANs
+    - endpoints: ["r-matriz:eth2", "sw-servicos:e1"]
+    - endpoints: ["r-matriz:eth3", "sw-gerencia:e2"]
+    - endpoints: ["r-filial:eth2", "sw-filial:e3"]
+
+    # LAN Servicos
+    - endpoints: ["ns-dns:eth1", "sw-servicos:e4"]
+    - endpoints: ["ns-db:eth1", "sw-servicos:e5"]
+    - endpoints: ["web:eth1", "sw-servicos:e6"]
+    - endpoints: ["api:eth1", "sw-servicos:e7"]
+
+    # LAN Gerencia
+    - endpoints: ["zabbix-server:eth1", "sw-gerencia:e8"]
+    - endpoints: ["zabbix-web:eth1", "sw-gerencia:e9"]
+    - endpoints: ["zabbix-db:eth1", "sw-gerencia:e10"]
+    - endpoints: ["prometheus:eth1", "sw-gerencia:e11"]
+    - endpoints: ["alertmanager:eth1", "sw-gerencia:e12"]
+    - endpoints: ["grafana:eth1", "sw-gerencia:e13"]
+    - endpoints: ["loki:eth1", "sw-gerencia:e14"]
+
+    # LAN Filial
+    - endpoints: ["cliente-carga:eth1", "sw-filial:e15"]
+    - endpoints: ["sonda:eth1", "sw-filial:e16"]

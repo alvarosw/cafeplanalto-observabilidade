@@ -1,0 +1,142 @@
+# Teste T02 - Rotas e IP da eth1 de todos os hosts (I1)
+# Inicio (date -Is): 2026-11-18T20:51:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ declare -A IP=( [dns]=172.20.10.10 [web]=172.20.10.20 [api]=172.20.10.21 [db]=172.20.10.22 [zabbix-server]=172.20.99.10 [zabbix-web]=172.20.99.11 [zabbix-db]=172.20.99.12 [prometheus]=172.20.99.20 [alertmanager]=172.20.99.21 [grafana]=172.20.99.22 [loki]=172.20.99.23 [cliente-carga]=172.20.20.20 [sonda]=172.20.20.30 ); declare -A GW=( [dns]=172.20.10.1 [web]=172.20.10.1 [api]=172.20.10.1 [db]=172.20.10.1 [zabbix-server]=172.20.99.1 [zabbix-web]=172.20.99.1 [zabbix-db]=172.20.99.1 [prometheus]=172.20.99.1 [alertmanager]=172.20.99.1 [grafana]=172.20.99.1 [loki]=172.20.99.1 [cliente-carga]=172.20.20.1 [sonda]=172.20.20.1 ); for h in dns web api db zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki cliente-carga sonda; do c=clab-cafeplanalto-$h; echo "===== $h"; docker exec $c ip -4 -o addr show | awk "{print \$2, \$4}"; docker exec $c ip route; done
+===== dns
+lo 127.0.0.1/8
+eth0 172.30.0.16/24
+eth1 172.20.10.10/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.10 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.16 
+===== web
+lo 127.0.0.1/8
+eth0 172.30.0.3/24
+eth1 172.20.10.20/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.20 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.3 
+===== api
+lo 127.0.0.1/8
+eth0 172.30.0.15/24
+eth1 172.20.10.21/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.21 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.15 
+===== db
+lo 127.0.0.1/8
+eth0 172.30.0.6/24
+eth1 172.20.10.22/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.10.1 dev eth1 
+172.20.0.0/16 via 172.20.10.1 dev eth1 
+172.20.10.0/24 dev eth1 proto kernel scope link src 172.20.10.22 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.6 
+===== zabbix-server
+lo 127.0.0.1/8
+eth0 172.30.0.9/24
+eth1 172.20.99.10/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.10 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.9 
+===== zabbix-web
+lo 127.0.0.1/8
+eth0 172.30.0.4/24
+eth1 172.20.99.11/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.11 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.4 
+===== zabbix-db
+lo 127.0.0.1/8
+eth0 172.30.0.10/24
+eth1 172.20.99.12/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.12 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.10 
+===== prometheus
+lo 127.0.0.1/8
+eth0 172.30.0.7/24
+eth1 172.20.99.20/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.20 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.7 
+===== alertmanager
+lo 127.0.0.1/8
+eth0 172.30.0.14/24
+eth1 172.20.99.21/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.21 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.14 
+===== grafana
+lo 127.0.0.1/8
+eth0 172.30.0.11/24
+eth1 172.20.99.22/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.22 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.11 
+===== loki
+lo 127.0.0.1/8
+eth0 172.30.0.2/24
+eth1 172.20.99.23/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.99.1 dev eth1 
+172.20.0.0/16 via 172.20.99.1 dev eth1 
+172.20.99.0/24 dev eth1 proto kernel scope link src 172.20.99.23 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.2 
+===== cliente-carga
+lo 127.0.0.1/8
+eth0 172.30.0.5/24
+eth1 172.20.20.20/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.20.1 dev eth1 
+172.20.0.0/16 via 172.20.20.1 dev eth1 
+172.20.20.0/24 dev eth1 proto kernel scope link src 172.20.20.20 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.5 
+===== sonda
+lo 127.0.0.1/8
+eth0 172.30.0.13/24
+eth1 172.20.20.30/24
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 via 172.20.20.1 dev eth1 
+172.20.0.0/16 via 172.20.20.1 dev eth1 
+172.20.20.0/24 dev eth1 proto kernel scope link src 172.20.20.30 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.13 
+[exit=0]
+
+$ declare -A IP=( [dns]=172.20.10.10 [web]=172.20.10.20 [api]=172.20.10.21 [db]=172.20.10.22 [zabbix-server]=172.20.99.10 [zabbix-web]=172.20.99.11 [zabbix-db]=172.20.99.12 [prometheus]=172.20.99.20 [alertmanager]=172.20.99.21 [grafana]=172.20.99.22 [loki]=172.20.99.23 [cliente-carga]=172.20.20.20 [sonda]=172.20.20.30 ); declare -A GW=( [dns]=172.20.10.1 [web]=172.20.10.1 [api]=172.20.10.1 [db]=172.20.10.1 [zabbix-server]=172.20.99.1 [zabbix-web]=172.20.99.1 [zabbix-db]=172.20.99.1 [prometheus]=172.20.99.1 [alertmanager]=172.20.99.1 [grafana]=172.20.99.1 [loki]=172.20.99.1 [cliente-carga]=172.20.20.1 [sonda]=172.20.20.1 ); printf "%-16s %-18s %-18s %-8s %s\n" HOST IP_ESPERADO IP_OBTIDO ROTAS RESULTADO; for h in dns web api db zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki cliente-carga sonda; do c=clab-cafeplanalto-$h; obt=$(docker exec $c ip -4 -o addr show dev eth1 | awk "{print \$4}"); rt=$(docker exec $c ip route); r1=$(echo "$rt" | grep -qE "^172\.20\.0\.0/16 via ${GW[$h]} dev eth1" && echo y || echo n); r2=$(echo "$rt" | grep -qE "^10\.0\.0\.0/30 via ${GW[$h]} dev eth1" && echo y || echo n); ok=PASSOU; [ "$obt" = "${IP[$h]}/24" ] && [ $r1 = y ] && [ $r2 = y ] || ok=FALHOU; printf "%-16s %-18s %-18s %-8s %s\n" $h "${IP[$h]}/24" "$obt" "$r1/$r2" $ok; done
+HOST             IP_ESPERADO        IP_OBTIDO          ROTAS    RESULTADO
+dns              172.20.10.10/24    172.20.10.10/24    y/y      PASSOU
+web              172.20.10.20/24    172.20.10.20/24    y/y      PASSOU
+api              172.20.10.21/24    172.20.10.21/24    y/y      PASSOU
+db               172.20.10.22/24    172.20.10.22/24    y/y      PASSOU
+zabbix-server    172.20.99.10/24    172.20.99.10/24    y/y      PASSOU
+zabbix-web       172.20.99.11/24    172.20.99.11/24    y/y      PASSOU
+zabbix-db        172.20.99.12/24    172.20.99.12/24    y/y      PASSOU
+prometheus       172.20.99.20/24    172.20.99.20/24    y/y      PASSOU
+alertmanager     172.20.99.21/24    172.20.99.21/24    y/y      PASSOU
+grafana          172.20.99.22/24    172.20.99.22/24    y/y      PASSOU
+loki             172.20.99.23/24    172.20.99.23/24    y/y      PASSOU
+cliente-carga    172.20.20.20/24    172.20.20.20/24    y/y      PASSOU
+sonda            172.20.20.30/24    172.20.20.30/24    y/y      PASSOU
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:51:49-03:00

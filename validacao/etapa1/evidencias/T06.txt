@@ -1,0 +1,82 @@
+# Teste T06 - Regra de coleta - ip route get de zabbix-server, prometheus e sonda para alvos em outras LANs sai por dev eth1 (nunca eth0)
+# Inicio (date -Is): 2026-11-18T21:17:44-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ for H in zabbix-server prometheus; do for T in 172.20.20.30 172.20.20.20 10.0.0.2 172.20.10.21; do echo "== $H -> $T"; docker exec clab-cafeplanalto-$H ip route get $T; done; done
+== zabbix-server -> 172.20.20.30
+172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== zabbix-server -> 172.20.20.20
+172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== zabbix-server -> 10.0.0.2
+10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== zabbix-server -> 172.20.10.21
+172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+== prometheus -> 172.20.20.30
+172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+== prometheus -> 172.20.20.20
+172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+== prometheus -> 10.0.0.2
+10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+== prometheus -> 172.20.10.21
+172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+[exit=0]
+
+$ for T in 172.20.20.20 10.0.0.2 172.20.10.21 172.20.99.20; do echo "== sonda -> $T"; docker exec clab-cafeplanalto-sonda ip route get $T; done
+== sonda -> 172.20.20.20
+172.20.20.20 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 10.0.0.2
+10.0.0.2 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 172.20.10.21
+172.20.10.21 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+== sonda -> 172.20.99.20
+172.20.99.20 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+[exit=0]
+
+$ ok=0; fail=0; for x in "zabbix-server 172.20.20.30" "zabbix-server 172.20.20.20" "zabbix-server 10.0.0.2" "zabbix-server 172.20.10.21" "prometheus 172.20.20.30" "prometheus 172.20.20.20" "prometheus 10.0.0.2" "prometheus 172.20.10.21" "sonda 172.20.20.20" "sonda 10.0.0.2" "sonda 172.20.10.21" "sonda 172.20.99.20"; do set -- $x; out=$(docker exec clab-cafeplanalto-$1 ip route get $2); if echo "$out" | grep -q " dev eth1 " && ! echo "$out" | grep -q " dev eth0 "; then ok=$((ok+1)); echo "PASSOU $1 -> $2 : $out"; else fail=$((fail+1)); echo "FALHOU $1 -> $2 : $out"; fi; done; echo "consultas por eth1: OK=$ok FALHOU=$fail (de 12)"
+PASSOU zabbix-server -> 172.20.20.30 : 172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+PASSOU zabbix-server -> 172.20.20.20 : 172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+PASSOU zabbix-server -> 10.0.0.2 : 10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+PASSOU zabbix-server -> 172.20.10.21 : 172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.10 uid 0 
+    cache 
+PASSOU prometheus -> 172.20.20.30 : 172.20.20.30 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+PASSOU prometheus -> 172.20.20.20 : 172.20.20.20 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+PASSOU prometheus -> 10.0.0.2 : 10.0.0.2 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+PASSOU prometheus -> 172.20.10.21 : 172.20.10.21 via 172.20.99.1 dev eth1 src 172.20.99.20 uid 0 
+    cache 
+PASSOU sonda -> 172.20.20.20 : 172.20.20.20 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+PASSOU sonda -> 10.0.0.2 : 10.0.0.2 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+PASSOU sonda -> 172.20.10.21 : 172.20.10.21 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+PASSOU sonda -> 172.20.99.20 : 172.20.99.20 via 172.20.20.1 dev eth1 src 172.20.20.30 uid 0 
+    cache 
+consultas por eth1: OK=12 FALHOU=0 (de 12)
+[exit=0]
+
+$ echo "referencia: rota de internet (mgmt, eth0) de prometheus para 8.8.8.8 (apenas nao-coleta):"; docker exec clab-cafeplanalto-prometheus ip route get 8.8.8.8; echo "exit=$?"
+referencia: rota de internet (mgmt, eth0) de prometheus para 8.8.8.8 (apenas nao-coleta):
+8.8.8.8 via 172.30.0.1 dev eth0 src 172.30.0.9 uid 0 
+    cache 
+exit=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:17:45-03:00

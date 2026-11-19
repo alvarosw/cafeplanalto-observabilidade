@@ -1,0 +1,19 @@
+# Teste T15b - Repeticao das falhas 7 e 4 (rede): 5 ciclos docker stop/start do dns e 3 ciclos do db; em cada ciclo: dig/ping durante a parada, IP eth1, /etc/hosts sem 172.30, resolv.conf, tempo ate dig voltar
+# Inicio (date -Is): 2026-11-18T21:24:11-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ for i in 1 2 3 4 5; do docker stop clab-cafeplanalto-dns >/dev/null; sleep 1; a=$(docker exec clab-cafeplanalto-cliente-carga dig +short +time=1 +tries=1 loja.cafeplanalto.lab 2>/dev/null | tail -1); T0=$(date +%s.%N); docker start clab-cafeplanalto-dns >/dev/null; r=""; while [ $(awk -v a=$T0 -v b=$(date +%s.%N) "BEGIN{print (b-a<15)}") = 1 ]; do r=$(docker exec clab-cafeplanalto-cliente-carga dig +short +time=1 +tries=1 loja.cafeplanalto.lab 2>/dev/null | tail -1); [ "$r" = "172.20.10.20" ] && break; sleep 0.5; done; T1=$(date +%s.%N); ip=$(docker exec clab-cafeplanalto-dns ip -4 -o addr show dev eth1 | awk "{print \$4}"); h=$(docker exec clab-cafeplanalto-dns sh -c "grep -c 172.30 /etc/hosts"); rc=$(docker exec clab-cafeplanalto-dns cat /etc/resolv.conf | grep -c "^nameserver 172.20.10.10$"); t=$(awk -v a=$T0 -v b=$T1 "BEGIN{printf \"%.1f\", b-a}"); echo "DNS ciclo $i: dig_na_parada=[${a:-vazio=falhou}] retorno_s=$t resposta=[$r] eth1=[$ip] hosts_172.30=$h resolv_ok=$rc"; done
+DNS ciclo 1: dig_na_parada=[;; no servers could be reached] retorno_s=0.4 resposta=[172.20.10.20] eth1=[172.20.10.10/24] hosts_172.30=0 resolv_ok=1
+DNS ciclo 2: dig_na_parada=[;; no servers could be reached] retorno_s=0.4 resposta=[172.20.10.20] eth1=[172.20.10.10/24] hosts_172.30=0 resolv_ok=1
+DNS ciclo 3: dig_na_parada=[;; no servers could be reached] retorno_s=0.4 resposta=[172.20.10.20] eth1=[172.20.10.10/24] hosts_172.30=0 resolv_ok=1
+DNS ciclo 4: dig_na_parada=[;; no servers could be reached] retorno_s=0.4 resposta=[172.20.10.20] eth1=[172.20.10.10/24] hosts_172.30=0 resolv_ok=1
+DNS ciclo 5: dig_na_parada=[;; no servers could be reached] retorno_s=0.4 resposta=[172.20.10.20] eth1=[172.20.10.10/24] hosts_172.30=0 resolv_ok=1
+[exit=0]
+
+$ for i in 1 2 3; do docker stop clab-cafeplanalto-db >/dev/null; sleep 1; p=$(docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.22 >/dev/null 2>&1 && echo OK || echo FALHOU); docker start clab-cafeplanalto-db >/dev/null; sleep 3; ip=$(docker exec clab-cafeplanalto-db ip -4 -o addr show dev eth1 | awk "{print \$4}"); h=$(docker exec clab-cafeplanalto-db sh -c "grep -c 172.30 /etc/hosts"); rc=$(docker exec clab-cafeplanalto-db cat /etc/resolv.conf | grep -c "^nameserver 172.20.10.10$"); echo "DB ciclo $i: ping_172.20.10.22_na_parada=$p eth1=[$ip] hosts_172.30=$h resolv_ok=$rc"; done
+DB ciclo 1: ping_172.20.10.22_na_parada=OK eth1=[172.20.10.22/24] hosts_172.30=0 resolv_ok=1
+DB ciclo 2: ping_172.20.10.22_na_parada=OK eth1=[172.20.10.22/24] hosts_172.30=0 resolv_ok=1
+DB ciclo 3: ping_172.20.10.22_na_parada=OK eth1=[172.20.10.22/24] hosts_172.30=0 resolv_ok=1
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:25:05-03:00

@@ -1,0 +1,684 @@
+# Teste T00b - I3 - build totalmente frio: make down, rm imagens, docker build --no-cache, make up cronometrado
+# Inicio (date -Is): 2026-11-18T21:07:46-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ make down; echo "make_down_exit=$?"
+sudo containerlab destroy -t topology/cafeplanalto.clab.yml --cleanup
+21:07:46 INFO Parsing & checking topology file=cafeplanalto.clab.yml
+21:07:46 INFO Parsing & checking topology file=cafeplanalto.clab.yml
+21:07:46 INFO Destroying lab name=cafeplanalto
+21:07:46 INFO Removed container name=clab-cafeplanalto-dns
+21:07:46 INFO Removed container name=clab-cafeplanalto-ns-db
+21:07:46 INFO Removed container name=clab-cafeplanalto-zabbix-web
+21:07:46 INFO Removed container name=clab-cafeplanalto-db
+21:07:46 INFO Removed container name=clab-cafeplanalto-zabbix-db
+21:07:47 INFO Removed container name=clab-cafeplanalto-api
+21:07:47 INFO Removed container name=clab-cafeplanalto-r-filial
+21:07:47 INFO Removed container name=clab-cafeplanalto-ns-dns
+21:07:47 INFO Removed container name=clab-cafeplanalto-sonda
+21:07:47 INFO Removed container name=clab-cafeplanalto-alertmanager
+21:07:47 INFO Removed container name=clab-cafeplanalto-zabbix-server
+21:07:47 INFO Removed container name=clab-cafeplanalto-grafana
+21:07:47 INFO Removed container name=clab-cafeplanalto-prometheus
+21:07:47 INFO Removed container name=clab-cafeplanalto-loki
+21:07:47 INFO Removed container name=clab-cafeplanalto-r-matriz
+21:07:47 INFO Removed container name=clab-cafeplanalto-cliente-carga
+21:07:47 INFO Removed container name=clab-cafeplanalto-web
+21:07:47 INFO Removing host entries path=/etc/hosts
+21:07:47 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-cafeplanalto.conf
+make_down_exit=0
+[exit=0]
+
+$ docker images --format "{{.Repository}}:{{.Tag}}" | grep "^cafeplanalto/" | xargs -r docker image rm; echo "rm_exit=$?"; echo "restantes=$(docker images --format "{{.Repository}}" | grep -c "^cafeplanalto/")"
+Untagged: cafeplanalto/roteador:latest
+Deleted: sha256:bea4b7a0a96f8399430a02c38e3400d60f8937a40f3cedb0f7de15238e1f0a38
+Untagged: cafeplanalto/host:latest
+Deleted: sha256:38746b4a06e0327ec265eee1ee8ab18e2526475f6cd58374f0d7ae928f372d6d
+Untagged: cafeplanalto/dns:latest
+Deleted: sha256:5f8e07b10d7be3187259279d34e151c84a1795ee713625eabb5ad89adb04a22f
+rm_exit=0
+restantes=0
+[exit=0]
+
+$ T0=$(date +%s); for img in dns host roteador; do docker build --no-cache -t cafeplanalto/$img:latest images/$img || exit 1; done; RC=$?; T1=$(date +%s); echo "build_nocache_exit=$RC"; echo "duracao_build_s=$((T1-T0))"; exit $RC
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 408B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 69B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#5 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#5 CACHED
+
+#6 [2/4] RUN apk add --no-cache coredns iproute2 bind-tools curl
+#6 0.291 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/APKINDEX.tar.gz
+#6 0.968 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/community/x86_64/APKINDEX.tar.gz
+#6 2.508 (1/34) Installing fstrm (0.6.1-r4)
+#6 2.573 (2/34) Installing krb5-conf (1.0-r2)
+#6 2.625 (3/34) Installing libcom_err (1.47.0-r5)
+#6 2.681 (4/34) Installing keyutils-libs (1.6.3-r3)
+#6 2.740 (5/34) Installing libverto (0.3.2-r2)
+#6 2.800 (6/34) Installing krb5-libs (1.21.3-r0)
+#6 3.728 (7/34) Installing json-c (0.17-r0)
+#6 3.831 (8/34) Installing nghttp2-libs (1.62.1-r0)
+#6 4.020 (9/34) Installing protobuf-c (1.5.0-r0)
+#6 4.102 (10/34) Installing libuv (1.48.0-r0)
+#6 4.382 (11/34) Installing xz-libs (5.8.3-r0)
+#6 4.733 (12/34) Installing libxml2 (2.12.10-r0)
+#6 5.840 (13/34) Installing bind-libs (9.18.49-r0)
+#6 8.071 (14/34) Installing bind-tools (9.18.49-r0)
+#6 8.409 (15/34) Installing libevent (2.1.12-r7)
+#6 8.825 (16/34) Installing unbound-libs (1.20.0-r2)
+#6 9.658 (17/34) Installing coredns (1.11.1-r9)
+#6 9.880 Executing coredns-1.11.1-r9.pre-install
+#6 41.57 (18/34) Installing ca-certificates (20261020-r0)
+#6 41.84 (19/34) Installing brotli-libs (1.1.0-r2)
+#6 42.43 (20/34) Installing c-ares (1.33.1-r0)
+#6 42.57 (21/34) Installing libunistring (1.2-r0)
+#6 43.57 (22/34) Installing libidn2 (2.3.7-r0)
+#6 43.76 (23/34) Installing libpsl (0.21.5-r1)
+#6 43.90 (24/34) Installing zstd-libs (1.5.6-r0)
+#6 44.76 (25/34) Installing libcurl (8.14.1-r2)
+#6 45.35 (26/34) Installing curl (8.14.1-r2)
+#6 45.70 (27/34) Installing libcap2 (2.78-r0)
+#6 45.78 (28/34) Installing libelf (0.191-r0)
+#6 45.89 (29/34) Installing libmnl (1.0.5-r2)
+#6 45.95 (30/34) Installing iproute2-minimal (6.9.0-r0)
+#6 46.33 (31/34) Installing libxtables (1.8.10-r3)
+#6 46.40 (32/34) Installing iproute2-tc (6.9.0-r0)
+#6 46.74 (33/34) Installing iproute2-ss (6.9.0-r0)
+#6 46.84 (34/34) Installing iproute2 (6.9.0-r0)
+#6 47.04 Executing iproute2-6.9.0-r0.post-install
+#6 47.05 Executing busybox-1.36.1-r31.trigger
+#6 47.07 Executing ca-certificates-20261020-r0.trigger
+#6 47.12 OK: 84 MiB in 48 packages
+#6 DONE 47.4s
+
+#7 [3/4] COPY Corefile /etc/coredns/Corefile
+#7 DONE 0.1s
+
+#8 [4/4] COPY db.cafeplanalto.lab /etc/coredns/db.cafeplanalto.lab
+#8 DONE 0.1s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 3.6s done
+#9 exporting manifest sha256:e9bbc6e7312e9253b221ad8f28b4bc97887b6cfb107a222c3a3d52dafabdf511 0.0s done
+#9 exporting config sha256:d8b0d9483d5e522c9edd86e0ce029071886556b0ba64838f3a6bde1e02b90bab 0.0s done
+#9 exporting attestation manifest sha256:d85fbbe7c84f2062aeed3f5d6de95f359eb376f32902295eaec2929ef4ddd9ff 0.0s done
+#9 exporting manifest list sha256:4d253e832eda205ec1bd1e2fe7ddbc5e1c090849fe3357ee8a1d403658b12606 0.0s done
+#9 naming to docker.io/cafeplanalto/dns:latest done
+#9 unpacking to docker.io/cafeplanalto/dns:latest
+#9 unpacking to docker.io/cafeplanalto/dns:latest 0.6s done
+#9 DONE 4.5s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 303B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#4 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.1s done
+#4 CACHED
+
+#5 [2/2] RUN apk add --no-cache iproute2 iputils traceroute bind-tools curl tcpdump
+#5 0.336 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/APKINDEX.tar.gz
+#5 0.872 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/community/x86_64/APKINDEX.tar.gz
+#5 2.540 (1/39) Installing fstrm (0.6.1-r4)
+#5 2.766 (2/39) Installing krb5-conf (1.0-r2)
+#5 2.819 (3/39) Installing libcom_err (1.47.0-r5)
+#5 2.877 (4/39) Installing keyutils-libs (1.6.3-r3)
+#5 2.938 (5/39) Installing libverto (0.3.2-r2)
+#5 3.001 (6/39) Installing krb5-libs (1.21.3-r0)
+#5 4.243 (7/39) Installing json-c (0.17-r0)
+#5 4.351 (8/39) Installing nghttp2-libs (1.62.1-r0)
+#5 4.534 (9/39) Installing protobuf-c (1.5.0-r0)
+#5 4.613 (10/39) Installing libuv (1.48.0-r0)
+#5 4.837 (11/39) Installing xz-libs (5.8.3-r0)
+#5 5.065 (12/39) Installing libxml2 (2.12.10-r0)
+#5 6.303 (13/39) Installing bind-libs (9.18.49-r0)
+#5 8.826 (14/39) Installing bind-tools (9.18.49-r0)
+#5 9.228 (15/39) Installing ca-certificates (20261020-r0)
+#5 9.510 (16/39) Installing brotli-libs (1.1.0-r2)
+#5 10.06 (17/39) Installing c-ares (1.33.1-r0)
+#5 10.19 (18/39) Installing libunistring (1.2-r0)
+#5 11.36 (19/39) Installing libidn2 (2.3.7-r0)
+#5 11.71 (20/39) Installing libpsl (0.21.5-r1)
+#5 11.89 (21/39) Installing zstd-libs (1.5.6-r0)
+#5 12.95 (22/39) Installing libcurl (8.14.1-r2)
+#5 13.86 (23/39) Installing curl (8.14.1-r2)
+#5 14.24 (24/39) Installing libcap2 (2.78-r0)
+#5 14.32 (25/39) Installing libelf (0.191-r0)
+#5 14.45 (26/39) Installing libmnl (1.0.5-r2)
+#5 14.52 (27/39) Installing iproute2-minimal (6.9.0-r0)
+#5 15.01 (28/39) Installing libxtables (1.8.10-r3)
+#5 15.10 (29/39) Installing iproute2-tc (6.9.0-r0)
+#5 15.52 (30/39) Installing iproute2-ss (6.9.0-r0)
+#5 15.64 (31/39) Installing iproute2 (6.9.0-r0)
+#5 15.86 Executing iproute2-6.9.0-r0.post-install
+#5 15.87 (32/39) Installing iputils-arping (20240117-r0)
+#5 15.94 (33/39) Installing iputils-clockdiff (20240117-r0)
+#5 15.99 (34/39) Installing iputils-ping (20240117-r0)
+#5 16.09 (35/39) Installing iputils-tracepath (20240117-r0)
+#5 16.15 (36/39) Installing iputils (20240117-r0)
+#5 16.22 (37/39) Installing libpcap (1.10.4-r1)
+#5 16.53 (38/39) Installing tcpdump (4.99.4-r1)
+#5 17.04 (39/39) Installing traceroute (2.1.5-r0)
+#5 17.13 Executing busybox-1.36.1-r31.trigger
+#5 17.15 Executing ca-certificates-20261020-r0.trigger
+#5 17.22 OK: 24 MiB in 53 packages
+#5 DONE 17.7s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 1.0s done
+#6 exporting manifest sha256:1c65325786ac994f16a10f53c2e67c365f9731494b5cf8612cbde6a0ffaeecee 0.0s done
+#6 exporting config sha256:98ebbac755b7772bdde5dd65a58e6b8a772713392b6f00f49317f1f86d9482f2 0.0s done
+#6 exporting attestation manifest sha256:5453e18f028d6cffcbb7a5d6900fd02b23752a362b562d4c4cd615dee4c85372 0.0s done
+#6 exporting manifest list sha256:0741caaeebe8045dd053a18fb80e430857ae7aebea15044fca292e7043943e21 0.0s done
+#6 naming to docker.io/cafeplanalto/host:latest done
+#6 unpacking to docker.io/cafeplanalto/host:latest
+#6 unpacking to docker.io/cafeplanalto/host:latest 0.2s done
+#6 DONE 1.4s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.21kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#5 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#5 CACHED
+
+#4 [internal] load build context
+#4 transferring context: 142B done
+#4 DONE 0.0s
+
+#6 [2/9] RUN apk add --no-cache       iproute2 iproute2-tc       net-snmp net-snmp-tools       nftables       openssh-server       iputils traceroute tcpdump bind-tools curl
+#6 0.338 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/APKINDEX.tar.gz
+#6 3.811 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/community/x86_64/APKINDEX.tar.gz
+#6 25.63 (1/53) Installing fstrm (0.6.1-r4)
+#6 25.77 (2/53) Installing krb5-conf (1.0-r2)
+#6 25.82 (3/53) Installing libcom_err (1.47.0-r5)
+#6 25.91 (4/53) Installing keyutils-libs (1.6.3-r3)
+#6 26.01 (5/53) Installing libverto (0.3.2-r2)
+#6 26.12 (6/53) Installing krb5-libs (1.21.3-r0)
+#6 32.16 (7/53) Installing json-c (0.17-r0)
+#6 32.32 (8/53) Installing nghttp2-libs (1.62.1-r0)
+#6 32.76 (9/53) Installing protobuf-c (1.5.0-r0)
+#6 33.04 (10/53) Installing libuv (1.48.0-r0)
+#6 33.94 (11/53) Installing xz-libs (5.8.3-r0)
+#6 34.86 (12/53) Installing libxml2 (2.12.10-r0)
+#6 39.22 (13/53) Installing bind-libs (9.18.49-r0)
+#6 53.29 (14/53) Installing bind-tools (9.18.49-r0)
+#6 56.06 (15/53) Installing ca-certificates (20261020-r0)
+#6 57.68 (16/53) Installing brotli-libs (1.1.0-r2)
+#6 62.10 (17/53) Installing c-ares (1.33.1-r0)
+#6 62.83 (18/53) Installing libunistring (1.2-r0)
+#6 70.98 (19/53) Installing libidn2 (2.3.7-r0)
+#6 71.78 (20/53) Installing libpsl (0.21.5-r1)
+#6 72.32 (21/53) Installing zstd-libs (1.5.6-r0)
+#6 76.21 (22/53) Installing libcurl (8.14.1-r2)
+#6 80.39 (23/53) Installing curl (8.14.1-r2)
+#6 82.28 (24/53) Installing libcap2 (2.78-r0)
+#6 82.71 (25/53) Installing libelf (0.191-r0)
+#6 83.60 (26/53) Installing libmnl (1.0.5-r2)
+#6 83.77 (27/53) Installing iproute2-minimal (6.9.0-r0)
+#6 86.62 (28/53) Installing libxtables (1.8.10-r3)
+#6 86.77 (29/53) Installing iproute2-tc (6.9.0-r0)
+#6 88.95 (30/53) Installing iproute2-ss (6.9.0-r0)
+#6 89.33 (31/53) Installing iproute2 (6.9.0-r0)
+#6 90.51 Executing iproute2-6.9.0-r0.post-install
+#6 90.52 (32/53) Installing iputils-arping (20240117-r0)
+#6 90.66 (33/53) Installing iputils-clockdiff (20240117-r0)
+#6 90.82 (34/53) Installing iputils-ping (20240117-r0)
+#6 91.29 (35/53) Installing iputils-tracepath (20240117-r0)
+#6 91.41 (36/53) Installing iputils (20240117-r0)
+#6 91.46 (37/53) Installing net-snmp-libs (5.9.4-r0)
+#6 96.80 (38/53) Installing net-snmp-agent-libs (5.9.4-r0)
+#6 103.8 (39/53) Installing net-snmp (5.9.4-r0)
+#6 104.2 (40/53) Installing net-snmp-tools (5.9.4-r0)
+#6 105.2 (41/53) Installing gmp (6.3.0-r1)
+#6 108.0 (42/53) Installing jansson (2.14-r4)
+#6 108.6 (43/53) Installing libnftnl (1.2.6-r0)
+#6 109.9 (44/53) Installing ncurses-terminfo-base (6.4_p20240420-r2)
+#6 110.2 (45/53) Installing libncursesw (6.4_p20240420-r2)
+#6 111.0 (46/53) Installing readline (8.2.10-r0)
+#6 111.9 (47/53) Installing nftables (1.0.9-r2)
+#6 117.4 (48/53) Installing openssh-keygen (9.7_p1-r6)
+#6 119.5 (49/53) Installing openssh-server-common (9.7_p1-r6)
+#6 119.6 (50/53) Installing openssh-server (9.7_p1-r6)
+#6 122.7 (51/53) Installing libpcap (1.10.4-r1)
+#6 124.6 (52/53) Installing tcpdump (4.99.4-r1)
+#6 130.6 (53/53) Installing traceroute (2.1.5-r0)
+#6 130.9 Executing busybox-1.36.1-r31.trigger
+#6 130.9 Executing ca-certificates-20261020-r0.trigger
+#6 131.0 OK: 32 MiB in 67 packages
+#6 DONE 131.1s
+
+#7 [3/9] RUN echo 'root:CafePlanalto2026' | chpasswd  && printf '\nPermitRootLogin yes\nPasswordAuthentication yes\n' >> /etc/ssh/sshd_config
+#7 0.452 chpasswd: password for 'root' changed
+#7 DONE 0.5s
+
+#8 [4/9] RUN mkdir -p /var/lib/net-snmp  && echo 'createUser zabbix SHA CafePlanaltoAuth2026 AES CafePlanaltoPriv2026' > /var/lib/net-snmp/snmpd.conf
+#8 DONE 0.4s
+
+#9 [5/9] COPY snmpd.conf /etc/snmp/snmpd.conf.tpl
+#9 DONE 0.1s
+
+#10 [6/9] COPY nftables-r-matriz.conf /etc/nftables.conf
+#10 DONE 0.0s
+
+#11 [7/9] COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+#11 DONE 0.1s
+
+#12 [8/9] COPY rotas-keeper.sh /usr/local/bin/rotas-keeper.sh
+#12 DONE 0.1s
+
+#13 [9/9] RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/rotas-keeper.sh
+#13 DONE 0.4s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.6s done
+#14 exporting manifest sha256:8d75055b43d1c8d707ac9e0d8cccce779926354bafe9e6329cd721ea849c9377 0.0s done
+#14 exporting config sha256:b72abf05ab96ffd2e6538e2004a242e0fc44efaca2885275a9f57ec7af70189a 0.0s done
+#14 exporting attestation manifest sha256:240e35b24f96bde3d4069e716e45f5edfc2cbb9186df9e0da86e9be9e3a6fcf3 0.0s done
+#14 exporting manifest list sha256:26022f8ee2f5db0085986334899bdbbb97fb06f42a5d7e86f6677906801b312b 0.0s done
+#14 naming to docker.io/cafeplanalto/roteador:latest
+#14 naming to docker.io/cafeplanalto/roteador:latest done
+#14 unpacking to docker.io/cafeplanalto/roteador:latest
+#14 unpacking to docker.io/cafeplanalto/roteador:latest 0.5s done
+#14 DONE 2.3s
+build_nocache_exit=0
+duracao_build_s=208
+[exit=0]
+
+$ T0=$(date +%s); make up; RC=$?; T1=$(date +%s); echo "make_up_exit=$RC"; echo "duracao_up_s=$((T1-T0))"; exit $RC
+>> docker build cafeplanalto/dns:latest
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 408B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 69B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#5 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#5 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#5 DONE 0.0s
+
+#6 [3/4] COPY Corefile /etc/coredns/Corefile
+#6 CACHED
+
+#7 [2/4] RUN apk add --no-cache coredns iproute2 bind-tools curl
+#7 CACHED
+
+#8 [4/4] COPY db.cafeplanalto.lab /etc/coredns/db.cafeplanalto.lab
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:e9bbc6e7312e9253b221ad8f28b4bc97887b6cfb107a222c3a3d52dafabdf511 done
+#9 exporting config sha256:d8b0d9483d5e522c9edd86e0ce029071886556b0ba64838f3a6bde1e02b90bab done
+#9 exporting attestation manifest sha256:027769aa57d0a68ebe2404ff3f7dd6dffa9e2e345dd872c7bd95d100892f7384 0.0s done
+#9 exporting manifest list sha256:3a9e3aa70aaf6876fd0687bf9db85e1766c52907ee7b02fcc72489c95e14ce4c 0.0s done
+#9 naming to docker.io/cafeplanalto/dns:latest
+#9 naming to docker.io/cafeplanalto/dns:latest done
+#9 unpacking to docker.io/cafeplanalto/dns:latest 0.0s done
+#9 DONE 0.2s
+>> docker build cafeplanalto/host:latest
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 303B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#4 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] RUN apk add --no-cache iproute2 iputils traceroute bind-tools curl tcpdump
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:1c65325786ac994f16a10f53c2e67c365f9731494b5cf8612cbde6a0ffaeecee done
+#6 exporting config sha256:98ebbac755b7772bdde5dd65a58e6b8a772713392b6f00f49317f1f86d9482f2 done
+#6 exporting attestation manifest sha256:d9b114840bd937d8d505c39048f86e5273a2baf02340242fd41c07eb10c869ce 0.0s done
+#6 exporting manifest list sha256:36b4ca8e9ca173714b7dc500dec1308f48d56e0f10af77b2c2e23d55e1ef03bc 0.0s done
+#6 naming to docker.io/cafeplanalto/host:latest done
+#6 unpacking to docker.io/cafeplanalto/host:latest done
+#6 DONE 0.1s
+>> docker build cafeplanalto/roteador:latest
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.21kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.20
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#5 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 142B done
+#4 DONE 0.0s
+
+#6 [3/9] RUN echo 'root:CafePlanalto2026' | chpasswd  && printf '\nPermitRootLogin yes\nPasswordAuthentication yes\n' >> /etc/ssh/sshd_config
+#6 CACHED
+
+#7 [4/9] RUN mkdir -p /var/lib/net-snmp  && echo 'createUser zabbix SHA CafePlanaltoAuth2026 AES CafePlanaltoPriv2026' > /var/lib/net-snmp/snmpd.conf
+#7 CACHED
+
+#8 [5/9] COPY snmpd.conf /etc/snmp/snmpd.conf.tpl
+#8 CACHED
+
+#9 [6/9] COPY nftables-r-matriz.conf /etc/nftables.conf
+#9 CACHED
+
+#10 [7/9] COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+#10 CACHED
+
+#11 [8/9] COPY rotas-keeper.sh /usr/local/bin/rotas-keeper.sh
+#11 CACHED
+
+#12 [2/9] RUN apk add --no-cache       iproute2 iproute2-tc       net-snmp net-snmp-tools       nftables       openssh-server       iputils traceroute tcpdump bind-tools curl
+#12 CACHED
+
+#13 [9/9] RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/rotas-keeper.sh
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:8d75055b43d1c8d707ac9e0d8cccce779926354bafe9e6329cd721ea849c9377 done
+#14 exporting config sha256:b72abf05ab96ffd2e6538e2004a242e0fc44efaca2885275a9f57ec7af70189a done
+#14 exporting attestation manifest sha256:b38d61cbcd5ba885dbb63d7eebb468c6eb87816d70a7f562ea804106ada6ea6c 0.0s done
+#14 exporting manifest list sha256:4a46d620996fbd1b81cac96f566b1a030906e1d2ec857c57658bc2b7548de726 0.0s done
+#14 naming to docker.io/cafeplanalto/roteador:latest
+#14 naming to docker.io/cafeplanalto/roteador:latest done
+#14 unpacking to docker.io/cafeplanalto/roteador:latest 0.0s done
+#14 DONE 0.2s
+sudo containerlab deploy -t topology/cafeplanalto.clab.yml --reconfigure
+21:11:20 INFO Containerlab started version=0.83.0
+21:11:20 INFO Parsing & checking topology file=cafeplanalto.clab.yml
+21:11:20 INFO Removing directory path=/home/albus/development/ifba/redes/topology/clab-cafeplanalto
+21:11:20 INFO Creating docker network name=clab-mgmt IPv4 subnet=172.30.0.0/24 IPv6 subnet="" MTU=0
+21:11:21 INFO Creating lab directory path=/home/albus/development/ifba/redes/topology/clab-cafeplanalto
+21:11:21 INFO Creating container name=loki
+21:11:21 INFO Creating container name=prometheus
+21:11:21 INFO Creating container name=zabbix-web
+21:11:21 INFO Creating container name=ns-db
+21:11:22 INFO Creating container name=api
+21:11:22 INFO Creating container name=sonda
+21:11:22 INFO Creating container name=web
+21:11:22 INFO Creating container name=r-matriz
+21:11:23 INFO Creating container name=r-filial
+21:11:23 INFO Creating container name=zabbix-server
+21:11:23 INFO Creating container name=grafana
+21:11:23 INFO Creating container name=alertmanager
+21:11:23 INFO Created link: r-matriz:eth1 ▪┄┄▪ r-filial:eth1
+21:11:24 INFO Creating container name=ns-dns
+21:11:24 INFO Creating container name=cliente-carga
+21:11:24 INFO Creating container name=zabbix-db
+21:11:24 INFO Created link: r-matriz:eth3 ▪┄┄▪ sw-gerencia:e2
+21:11:24 INFO Created link: zabbix-server:eth1 ▪┄┄▪ sw-gerencia:e8
+21:11:25 INFO Created link: zabbix-web:eth1 ▪┄┄▪ sw-gerencia:e9
+21:11:25 INFO Created link: zabbix-db:eth1 ▪┄┄▪ sw-gerencia:e10
+21:11:25 INFO Created link: prometheus:eth1 ▪┄┄▪ sw-gerencia:e11
+21:11:25 INFO Created link: alertmanager:eth1 ▪┄┄▪ sw-gerencia:e12
+21:11:25 INFO Created link: grafana:eth1 ▪┄┄▪ sw-gerencia:e13
+21:11:25 INFO Created link: loki:eth1 ▪┄┄▪ sw-gerencia:e14
+21:11:25 INFO Creating container name=db
+21:11:25 INFO Created link: r-filial:eth2 ▪┄┄▪ sw-filial:e3
+21:11:25 INFO Created link: cliente-carga:eth1 ▪┄┄▪ sw-filial:e15
+21:11:25 INFO Created link: sonda:eth1 ▪┄┄▪ sw-filial:e16
+21:11:25 INFO Created link: r-matriz:eth2 ▪┄┄▪ sw-servicos:e1
+21:11:25 INFO Created link: ns-dns:eth1 ▪┄┄▪ sw-servicos:e4
+21:11:25 INFO Created link: ns-db:eth1 ▪┄┄▪ sw-servicos:e5
+21:11:25 INFO Created link: web:eth1 ▪┄┄▪ sw-servicos:e6
+21:11:25 INFO Created link: api:eth1 ▪┄┄▪ sw-servicos:e7
+21:11:25 INFO Creating container name=dns
+21:11:25 INFO Executed command node=prometheus command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=prometheus command="ip addr add 172.20.99.20/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=ns-db command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=loki command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=prometheus command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=ns-db command="ip addr add 172.20.10.22/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=loki command="ip addr add 172.20.99.23/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=prometheus command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="ip addr add 172.20.99.11/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=ns-db command="ip route add 172.20.0.0/16 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=prometheus command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=loki command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=ns-db command="ip route add 10.0.0.0/30 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=prometheus command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=loki command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=ns-db command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=loki command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=ns-db command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=zabbix-web command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=loki command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=web command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=web command="ip addr add 172.20.10.20/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=web command="ip route add 172.20.0.0/16 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=sonda command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=api command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=sonda command="ip addr add 172.20.20.30/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=web command="ip route add 10.0.0.0/30 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="sysctl -w net.ipv4.ip_forward=1"
+  stdout=
+  │ net.ipv4.ip_forward = 1
+
+21:11:25 INFO Executed command node=api command="ip addr add 172.20.10.21/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=sonda command="ip route add 172.20.0.0/16 via 172.20.20.1" stdout=""
+21:11:25 INFO Executed command node=web command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="ip addr add 10.0.0.1/30 dev eth1" stdout=""
+21:11:25 INFO Executed command node=api command="ip route add 172.20.0.0/16 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=sonda command="ip route add 10.0.0.0/30 via 172.20.20.1" stdout=""
+21:11:25 INFO Executed command node=web command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="ip addr add 172.20.10.1/24 dev eth2" stdout=""
+21:11:25 INFO Executed command node=api command="ip route add 10.0.0.0/30 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=sonda command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="ip addr add 172.20.99.1/24 dev eth3" stdout=""
+21:11:25 INFO Executed command node=api command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=sonda command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="ip route add 172.20.20.0/24 via 10.0.0.2" stdout=""
+21:11:25 INFO Executed command node=api command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="nft -f /etc/nftables.conf" stdout=""
+21:11:25 INFO Executed command node=r-matriz command="ip route del default" stdout=""
+21:11:25 INFO Executed command node=r-filial command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=zabbix-server command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=r-filial command="sysctl -w net.ipv4.ip_forward=1"
+  stdout=
+  │ net.ipv4.ip_forward = 1
+
+21:11:25 INFO Executed command node=zabbix-server command="ip addr add 172.20.99.10/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=r-filial command="ip addr add 10.0.0.2/30 dev eth1" stdout=""
+21:11:25 INFO Executed command node=grafana command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=zabbix-server command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=r-filial command="ip addr add 172.20.20.1/24 dev eth2" stdout=""
+21:11:25 INFO Executed command node=grafana command="ip addr add 172.20.99.22/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=zabbix-server command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=r-filial command="ip route add 172.20.10.0/24 via 10.0.0.1" stdout=""
+21:11:25 INFO Executed command node=grafana command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=r-filial command="ip route add 172.20.99.0/24 via 10.0.0.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-server command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="ip addr add 172.20.99.21/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=grafana command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=r-filial command="ip route del default" stdout=""
+21:11:25 INFO Executed command node=zabbix-server command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=grafana command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=grafana command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=alertmanager command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="ip addr add 172.20.20.20/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="ip route add 172.20.0.0/16 via 172.20.20.1" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="ip addr add 172.20.10.10/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="ip addr add 172.20.99.12/24 dev eth1" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="ip route add 10.0.0.0/30 via 172.20.20.1" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="ip route add 172.20.0.0/16 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="ip route add 172.20.0.0/16 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="ip route add 10.0.0.0/30 via 172.20.10.1" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="ip route add 10.0.0.0/30 via 172.20.99.1" stdout=""
+21:11:25 INFO Executed command node=cliente-carga command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=ns-dns command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=zabbix-db command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=db command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=db command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=db command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=dns command="sh -c grep -v 172.30.0. /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts" stdout=""
+21:11:25 INFO Executed command node=dns command="sh -c echo nameserver 172.20.10.10 > /etc/resolv.conf" stdout=""
+21:11:25 INFO Executed command node=dns command="sh -c echo search cafeplanalto.lab >> /etc/resolv.conf" stdout=""
+21:11:26 INFO Adding host entries path=/etc/hosts
+21:11:26 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-cafeplanalto.conf
+[1m╭[0m[1m─────────────────────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m────────────────[0m[1m╮[0m
+[1m│[0m[1m               Name              [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m─────────────────────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m────────────────[0m[1m┤[0m
+│ clab-cafeplanalto-alertmanager  │ linux                        │ running │ 172.30.0.2     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-api           │ linux                        │ running │ 172.30.0.13    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-cliente-carga │ linux                        │ running │ 172.30.0.7     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-db            │ linux                        │ running │ N/A            │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-dns           │ linux                        │ running │ N/A            │
+│                                 │ cafeplanalto/dns:latest      │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-grafana       │ linux                        │ running │ 172.30.0.14    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-loki          │ linux                        │ running │ 172.30.0.8     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-ns-db         │ linux                        │ running │ 172.30.0.6     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-ns-dns        │ linux                        │ running │ 172.30.0.3     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-prometheus    │ linux                        │ running │ 172.30.0.9     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-r-filial      │ linux                        │ running │ 172.30.0.10    │
+│                                 │ cafeplanalto/roteador:latest │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-r-matriz      │ linux                        │ running │ 172.30.0.4     │
+│                                 │ cafeplanalto/roteador:latest │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-sonda         │ linux                        │ running │ 172.30.0.15    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-web           │ linux                        │ running │ 172.30.0.16    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-db     │ linux                        │ running │ 172.30.0.11    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-server │ linux                        │ running │ 172.30.0.5     │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+├─────────────────────────────────┼──────────────────────────────┼─────────┼────────────────┤
+│ clab-cafeplanalto-zabbix-web    │ linux                        │ running │ 172.30.0.12    │
+│                                 │ cafeplanalto/host:latest     │         │ N/A            │
+╰─────────────────────────────────┴──────────────────────────────┴─────────┴────────────────╯
+make_up_exit=0
+duracao_up_s=9
+[exit=0]
+
+$ echo "running=$(docker ps --filter name=clab-cafeplanalto- --format "{{.Names}}" | wc -l)"; docker ps --filter name=clab-cafeplanalto- --format "{{.Names}} {{.Status}}" | sort
+running=17
+clab-cafeplanalto-alertmanager Up 3 seconds
+clab-cafeplanalto-api Up 4 seconds
+clab-cafeplanalto-cliente-carga Up 2 seconds
+clab-cafeplanalto-db Up 1 second
+clab-cafeplanalto-dns Up 1 second
+clab-cafeplanalto-grafana Up 3 seconds
+clab-cafeplanalto-loki Up 5 seconds
+clab-cafeplanalto-ns-db Up 5 seconds
+clab-cafeplanalto-ns-dns Up 2 seconds
+clab-cafeplanalto-prometheus Up 5 seconds
+clab-cafeplanalto-r-filial Up 3 seconds
+clab-cafeplanalto-r-matriz Up 4 seconds
+clab-cafeplanalto-sonda Up 4 seconds
+clab-cafeplanalto-web Up 4 seconds
+clab-cafeplanalto-zabbix-db Up 2 seconds
+clab-cafeplanalto-zabbix-server Up 3 seconds
+clab-cafeplanalto-zabbix-web Up 5 seconds
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:11:26-03:00

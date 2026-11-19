@@ -1,0 +1,44 @@
+; Zona cafeplanalto.lab - Cafe Planalto (contrato: docs/arquitetura.md)
+$ORIGIN cafeplanalto.lab.
+$TTL 300
+
+@       IN  SOA  dns.cafeplanalto.lab. hostmaster.cafeplanalto.lab. (
+                 2026111801 ; serial
+                 3600       ; refresh
+                 600        ; retry
+                 86400      ; expire
+                 300 )      ; minimum
+        IN  NS   dns.cafeplanalto.lab.
+
+; --- Roteadores ---
+r-matriz            IN  A  172.20.99.1
+r-matriz-wan        IN  A  10.0.0.1
+r-matriz-servicos   IN  A  172.20.10.1
+r-filial            IN  A  10.0.0.2
+r-filial-lan        IN  A  172.20.20.1
+
+; --- LAN Servicos 172.20.10.0/24 ---
+dns                 IN  A  172.20.10.10
+web                 IN  A  172.20.10.20
+loja                IN  A  172.20.10.20
+api                 IN  A  172.20.10.21
+db                  IN  A  172.20.10.22
+postgres-exporter   IN  A  172.20.10.30
+nginx-exporter      IN  A  172.20.10.31
+
+; --- LAN Gerencia 172.20.99.0/24 ---
+zabbix-server       IN  A  172.20.99.10
+zabbix-web          IN  A  172.20.99.11
+zabbix-db           IN  A  172.20.99.12
+prometheus          IN  A  172.20.99.20
+alertmanager        IN  A  172.20.99.21
+grafana             IN  A  172.20.99.22
+loki                IN  A  172.20.99.23
+tempo               IN  A  172.20.99.24
+alloy               IN  A  172.20.99.25
+cadvisor            IN  A  172.20.99.26
+
+; --- LAN Filial 172.20.20.0/24 ---
+cliente-carga       IN  A  172.20.20.20
+sonda               IN  A  172.20.20.30
+zabbix-proxy        IN  A  172.20.20.40

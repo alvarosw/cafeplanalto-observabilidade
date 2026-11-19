@@ -1,0 +1,63 @@
+# Teste T12 - Falha 2 do catalogo: rota 172.20.20.0/24 removida no r-matriz (I1/I3)
+# Inicio (date -Is): 2026-11-18T20:55:42-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE r-matriz:"; docker exec clab-cafeplanalto-r-matriz ip route | grep 172.20.20; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30 >/dev/null && echo "prometheus->sonda OK (baseline)"
+== BASELINE r-matriz:
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+prometheus->sonda OK (baseline)
+[exit=0]
+
+$ echo "== INJECAO: ip route del 172.20.20.0/24 no r-matriz"; docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24; echo "del_exit=$?"; echo "== aguardando 15 s"; sleep 15; echo "== r-matriz ip route (rota deve CONTINUAR ausente):"; docker exec clab-cafeplanalto-r-matriz ip route; echo "== grep 172.20.20 (vazio = ausente):"; docker exec clab-cafeplanalto-r-matriz ip route | grep 172.20.20 || echo "AUSENTE"
+== INJECAO: ip route del 172.20.20.0/24 no r-matriz
+del_exit=0
+== aguardando 15 s
+== r-matriz ip route (rota deve CONTINUAR ausente):
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.1 
+172.20.10.0/24 dev eth2 proto kernel scope link src 172.20.10.1 
+172.20.99.0/24 dev eth3 proto kernel scope link src 172.20.99.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.12 
+== grep 172.20.20 (vazio = ausente):
+AUSENTE
+[exit=0]
+
+$ echo "== link state (UP esperado nos dois roteadores):"; docker exec clab-cafeplanalto-r-matriz ip link show eth1; docker exec clab-cafeplanalto-r-filial ip link show eth1
+== link state (UP esperado nos dois roteadores):
+488: eth1@if487: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default 
+    link/ether aa:c1:ab:63:71:bc brd ff:ff:ff:ff:ff:ff link-netnsid 1
+    altname clab-o-9645523fdd65c29d
+487: eth1@if488: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default 
+    link/ether aa:c1:ab:f6:22:e2 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+    altname clab-o-52626370e4ad9402
+[exit=0]
+
+$ echo "== prometheus -> 172.20.20.30 (ESPERADO FALHA):"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; echo "exit=$?"; echo "== ip route get no r-matriz:"; docker exec clab-cafeplanalto-r-matriz ip route get 172.20.20.30; echo "exit=$?"
+== prometheus -> 172.20.20.30 (ESPERADO FALHA):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+
+--- 172.20.20.30 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+exit=1
+== ip route get no r-matriz:
+172.20.20.30 via 172.30.0.1 dev eth0 src 172.30.0.12 uid 0 
+    cache 
+exit=0
+[exit=0]
+
+$ echo "== RESTAURACAO: ip route add 172.20.20.0/24 via 10.0.0.2 no r-matriz"; docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2; echo "add_exit=$?"; docker exec clab-cafeplanalto-r-matriz ip route | grep 172.20.20; echo "== prometheus -> 172.20.20.30 (ESPERADO OK):"; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; echo "exit=$?"
+== RESTAURACAO: ip route add 172.20.20.0/24 via 10.0.0.2 no r-matriz
+add_exit=0
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+== prometheus -> 172.20.20.30 (ESPERADO OK):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+64 bytes from 172.20.20.30: icmp_seq=1 ttl=62 time=0.084 ms
+
+--- 172.20.20.30 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.084/0.084/0.084/0.000 ms
+exit=0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:55:59-03:00

@@ -1,0 +1,62 @@
+# Teste T09 - Bonus: SNMPv3 authPriv SHA/AES nos roteadores (I1/I2)
+# Inicio (date -Is): 2026-11-18T20:54:20-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+# NOTA: Senhas de laboratorio conferidas em images/roteador/Dockerfile (linha createUser). O contrato docs/arquitetura.md cita images/roteador/snmpd.conf, mas o snmpd.conf nao contem as senhas (ver report).
+
+$ grep -n createUser images/roteador/Dockerfile images/roteador/snmpd.conf
+images/roteador/Dockerfile:19: && echo 'createUser zabbix SHA CafePlanaltoAuth2026 AES CafePlanaltoPriv2026' > /var/lib/net-snmp/snmpd.conf
+images/roteador/snmpd.conf:14:# O usuario e criado a partir de /var/lib/net-snmp/snmpd.conf (createUser).
+[exit=0]
+
+$ echo '== OK (senhas corretas) 172.20.99.1'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A CafePlanaltoAuth2026 -x AES -X CafePlanaltoPriv2026 -t 2 -r 1 172.20.99.1 1.3.6.1.2.1.1.5.0; echo exit=$?
+== OK (senhas corretas) 172.20.99.1
+SNMPv2-MIB::sysName.0 = STRING: r-matriz
+exit=0
+[exit=0]
+
+$ echo '== senha de auth ERRADA 172.20.99.1 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A SenhaErrada2026 -x AES -X CafePlanaltoPriv2026 -t 2 -r 0 172.20.99.1 1.3.6.1.2.1.1.5.0; echo exit=$?
+== senha de auth ERRADA 172.20.99.1 (esperado falha)
+snmpget: Authentication failure (incorrect password, community or key)
+exit=1
+[exit=0]
+
+$ echo '== senha de priv ERRADA 172.20.99.1 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A CafePlanaltoAuth2026 -x AES -X SenhaErrada2026 -t 2 -r 0 172.20.99.1 1.3.6.1.2.1.1.5.0; echo exit=$?
+== senha de priv ERRADA 172.20.99.1 (esperado falha)
+Timeout: No Response from 172.20.99.1.
+exit=1
+[exit=0]
+
+$ echo '== noAuthNoPriv 172.20.99.1 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l noAuthNoPriv -u zabbix -t 2 -r 0 172.20.99.1 1.3.6.1.2.1.1.5.0; echo exit=$?
+== noAuthNoPriv 172.20.99.1 (esperado falha)
+Error in packet
+Reason: authorizationError (access denied to that object)
+exit=2
+[exit=0]
+
+$ echo '== OK (senhas corretas) 10.0.0.2'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A CafePlanaltoAuth2026 -x AES -X CafePlanaltoPriv2026 -t 2 -r 1 10.0.0.2 1.3.6.1.2.1.1.5.0; echo exit=$?
+== OK (senhas corretas) 10.0.0.2
+SNMPv2-MIB::sysName.0 = STRING: r-filial
+exit=0
+[exit=0]
+
+$ echo '== senha de auth ERRADA 10.0.0.2 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A SenhaErrada2026 -x AES -X CafePlanaltoPriv2026 -t 2 -r 0 10.0.0.2 1.3.6.1.2.1.1.5.0; echo exit=$?
+== senha de auth ERRADA 10.0.0.2 (esperado falha)
+snmpget: Authentication failure (incorrect password, community or key)
+exit=1
+[exit=0]
+
+$ echo '== senha de priv ERRADA 10.0.0.2 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A CafePlanaltoAuth2026 -x AES -X SenhaErrada2026 -t 2 -r 0 10.0.0.2 1.3.6.1.2.1.1.5.0; echo exit=$?
+== senha de priv ERRADA 10.0.0.2 (esperado falha)
+Timeout: No Response from 10.0.0.2.
+exit=1
+[exit=0]
+
+$ echo '== noAuthNoPriv 10.0.0.2 (esperado falha)'; docker exec clab-cafeplanalto-prometheus snmpget -v3 -l noAuthNoPriv -u zabbix -t 2 -r 0 10.0.0.2 1.3.6.1.2.1.1.5.0; echo exit=$?
+== noAuthNoPriv 10.0.0.2 (esperado falha)
+Error in packet
+Reason: authorizationError (access denied to that object)
+exit=2
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:54:24-03:00

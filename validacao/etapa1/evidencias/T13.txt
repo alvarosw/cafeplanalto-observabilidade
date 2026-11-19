@@ -1,0 +1,64 @@
+# Teste T13 - Falha 1 seguida de falha 2 - r-filial eth1 down/up, espera 15 s; depois ip route del 172.20.20.0/24 no r-matriz, espera 15 s: rota deve continuar ausente; restaura
+# Inicio (date -Is): 2026-11-18T21:21:15-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== passo 1: r-filial eth1 down"; docker exec clab-cafeplanalto-r-filial ip link set eth1 down; echo "exit=$?"; sleep 5; echo "== passo 1: r-filial eth1 up"; docker exec clab-cafeplanalto-r-filial ip link set eth1 up; echo "exit=$?"; echo "== aguardando 15 s..."; sleep 15; echo "== r-filial eth1 e rotas apos 15 s:"; docker exec clab-cafeplanalto-r-filial ip -br link show eth1; docker exec clab-cafeplanalto-r-filial ip route; echo "== r-matriz rota 172.20.20.0/24:"; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24
+== passo 1: r-filial eth1 down
+exit=0
+== passo 1: r-filial eth1 up
+exit=0
+== aguardando 15 s...
+== r-filial eth1 e rotas apos 15 s:
+eth1@if856       UP             aa:c1:ab:51:ef:6d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.10 
+== r-matriz rota 172.20.20.0/24:
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+[exit=0]
+
+$ echo "== conectividade apos passo 1:"; docker exec clab-cafeplanalto-cliente-carga ping -c2 -W2 172.20.10.20 | tail -2; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30 | tail -2
+== conectividade apos passo 1:
+2 packets transmitted, 2 received, 0% packet loss, time 1009ms
+rtt min/avg/max/mdev = 0.100/0.137/0.175/0.037 ms
+2 packets transmitted, 2 received, 0% packet loss, time 1009ms
+rtt min/avg/max/mdev = 0.078/0.138/0.198/0.060 ms
+[exit=0]
+
+$ echo "== passo 2: ip route del 172.20.20.0/24 no r-matriz"; docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24; echo "exit=$?"; echo "== aguardando 15 s..."; sleep 15; echo "== rota 172.20.20.0/24 no r-matriz apos 15 s (ESPERADO ausente):"; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "[fim da saida]"; echo "== eth1 (ESPERADO UP nos dois):"; docker exec clab-cafeplanalto-r-matriz ip -br link show eth1; docker exec clab-cafeplanalto-r-filial ip -br link show eth1
+== passo 2: ip route del 172.20.20.0/24 no r-matriz
+exit=0
+== aguardando 15 s...
+== rota 172.20.20.0/24 no r-matriz apos 15 s (ESPERADO ausente):
+[fim da saida]
+== eth1 (ESPERADO UP nos dois):
+eth1@if855       UP             aa:c1:ab:00:f9:c7 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth1@if856       UP             aa:c1:ab:51:ef:6d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+[exit=0]
+
+$ echo "== aguardando mais 15 s e verificando de novo (ESPERADO continua ausente):"; sleep 15; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "[fim da saida]"; echo "== prometheus -> 172.20.20.30 (ESPERADO falha):"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30; echo "exit=$?"
+== aguardando mais 15 s e verificando de novo (ESPERADO continua ausente):
+[fim da saida]
+== prometheus -> 172.20.20.30 (ESPERADO falha):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+From 172.20.99.1 icmp_seq=1 Destination Net Unreachable
+From 172.20.99.1 icmp_seq=2 Destination Net Unreachable
+
+--- 172.20.20.30 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1003ms
+
+exit=1
+[exit=0]
+
+$ echo "== restauracao: ip route add 172.20.20.0/24 via 10.0.0.2"; docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2; echo "exit=$?"; sleep 2; docker exec clab-cafeplanalto-r-matriz ip route show 172.20.20.0/24; echo "== prometheus -> 172.20.20.30 apos restauracao:"; docker exec clab-cafeplanalto-prometheus ping -c2 -W2 172.20.20.30 | tail -2
+== restauracao: ip route add 172.20.20.0/24 via 10.0.0.2
+exit=0
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+== prometheus -> 172.20.20.30 apos restauracao:
+2 packets transmitted, 2 received, 0% packet loss, time 1026ms
+rtt min/avg/max/mdev = 0.080/0.127/0.175/0.047 ms
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:22:12-03:00

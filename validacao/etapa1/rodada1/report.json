@@ -1,0 +1,178 @@
+[
+  {
+    "id": "T00",
+    "requisito": "I3",
+    "descricao": "Reprodutibilidade do zero: make down, verificacao de sobras, make up cronometrado, make status",
+    "entrada": "make down; ip link show type bridge; docker ps -a --filter name=clab-cafeplanalto-; T0=$(date +%s); make up; T1=$(date +%s); make status; docker ps --filter name=clab-cafeplanalto-",
+    "esperado": "make up termina sem erro e sem passos manuais; make status mostra todos os nos running; make down nao deixa containers clab-cafeplanalto-* nem bridges sw-*",
+    "obtido": "make down removeu os 15 conteineres e as bridges sw-servicos, sw-gerencia e sw-filial (nenhuma restante). make up exit 0 em 7 s (com cache de build). 15/15 nos running no make status. Nenhum passo manual.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T00.txt",
+    "timestamp": "2026-11-18T20:51:01-03:00"
+  },
+  {
+    "id": "T01",
+    "requisito": "I1",
+    "descricao": "Tabela de rotas e ip_forward de r-matriz e r-filial comparadas com docs/arquitetura.md",
+    "entrada": "docker exec clab-cafeplanalto-r-matriz ip route; docker exec clab-cafeplanalto-r-filial ip route; docker exec clab-cafeplanalto-r-matriz sysctl net.ipv4.ip_forward; docker exec clab-cafeplanalto-r-filial sysctl net.ipv4.ip_forward; docker exec clab-cafeplanalto-r-matriz ip route | grep -qF '172.20.20.0/24 via 10.0.0.2 dev eth1' (e demais rotas do contrato)",
+    "esperado": "r-matriz: 172.20.20.0/24 via 10.0.0.2. r-filial: 172.20.10.0/24 via 10.0.0.1 e 172.20.99.0/24 via 10.0.0.1. ip_forward = 1 nos dois.",
+    "obtido": "Todas as rotas do contrato presentes nos dois roteadores, com os proximos saltos corretos. ip_forward = 1 nos dois. Unicas rotas extras: default e 172.30.0.0/24 via eth0 (gerencia fora de banda).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T01.txt",
+    "timestamp": "2026-11-18T20:51:40-03:00"
+  },
+  {
+    "id": "T02",
+    "requisito": "I1",
+    "descricao": "IP da eth1 e rotas 172.20.0.0/16 e 10.0.0.0/30 de todos os hosts (13 hosts)",
+    "entrada": "for h in dns web api db zabbix-server zabbix-web zabbix-db prometheus alertmanager grafana loki cliente-carga sonda; do docker exec clab-cafeplanalto-$h ip -4 -o addr show; docker exec clab-cafeplanalto-$h ip route; done (mais verificacao automatica por host: IP eth1 == esperado e rotas via gateway dev eth1)",
+    "esperado": "Cada host com o IP da eth1 do contrato (/24), 172.20.0.0/16 via gateway da LAN dev eth1 e 10.0.0.0/30 via gateway da LAN dev eth1",
+    "obtido": "13/13 hosts PASSOU: IP eth1 correto e as duas rotas corretas. Tabela host/IP esperado/IP obtido/rotas OK na evidencia.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T02.txt",
+    "timestamp": "2026-11-18T20:51:47-03:00"
+  },
+  {
+    "id": "T03",
+    "requisito": "I1",
+    "descricao": "Traceroute de cliente-carga e sonda para 172.20.10.20 e loja.cafeplanalto.lab",
+    "entrada": "docker exec clab-cafeplanalto-cliente-carga traceroute -n 172.20.10.20; docker exec clab-cafeplanalto-cliente-carga traceroute -n loja.cafeplanalto.lab; docker exec clab-cafeplanalto-sonda traceroute -n 172.20.10.20; docker exec clab-cafeplanalto-sonda traceroute -n loja.cafeplanalto.lab; (diagnostico: traceroute -n -q1 -w2 repetido por IP e por nome)",
+    "esperado": "Os caminhos passam por 172.20.20.1 e 10.0.0.1",
+    "obtido": "Por IP (cliente-carga e sonda): hop 1 = 172.20.20.1, hop 2 = 10.0.0.1, hop 3 = 172.20.10.20. Por nome loja.cafeplanalto.lab: hop 1 = 172.20.20.1, hop 2 = 10.0.0.1 e destino alcancado, porem hops 3 a 18 sem resposta (*) na execucao por nome, reproduzido em 2 rodadas (ver observacao O4).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T03.txt",
+    "timestamp": "2026-11-18T20:51:53-03:00"
+  },
+  {
+    "id": "T04",
+    "requisito": "I1",
+    "descricao": "Rotas criadas somente pelo arquivo de topologia, sem passos manuais",
+    "entrada": "grep -c 'ip route add' topology/cafeplanalto.clab.yml; grep -n 'ip route' topology/cafeplanalto.clab.yml; grep -rn -E 'ip route|route add|route replace|ip r ' Makefile scripts docs images README.md .env.example",
+    "esperado": "Todos os 'ip route add' estao no yml; nenhum comando de rota no Makefile ou em scripts",
+    "obtido": "29 ocorrencias de 'ip route add' no yml (linhas 34 a 243) e nenhuma no Makefile, scripts, docs ou README. Unica ocorrencia fora do yml: 'ip route replace' em images/roteador/rotas-keeper.sh, daemon do entrypoint que reinstala rotas apos queda de enlace (observacao O2).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T04.txt",
+    "timestamp": "2026-11-18T20:52:33-03:00"
+  },
+  {
+    "id": "T05",
+    "requisito": "I2",
+    "descricao": "DNS interno: dig do loja, dig +short de todos os nomes do contrato a partir de cliente-carga e de prometheus, resolucao por nome curto",
+    "entrada": "docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab; docker exec <cliente-carga|prometheus> dig +short +time=2 +tries=1 <NOME>.cafeplanalto.lab A (22 nomes); docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 web; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 loja; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 web; (diagnostico: cat /etc/hosts; getent hosts web; dig +search +short web)",
+    "esperado": "dig mostra SERVER 172.20.10.10 e loja -> 172.20.10.20; os 22 nomes resolvem para o IP do contrato; ping -c1 web vai para 172.20.10.20",
+    "obtido": "dig: SERVER 172.20.10.10#53 e loja -> 172.20.10.20. 22/22 nomes corretos a partir de cliente-carga e de prometheus. dig +search web -> 172.20.10.20. Porem ping -c1 web (resolvedor do sistema) respondeu de 172.30.0.3 (gerencia fora de banda), porque o containerlab grava os nomes dos nos em /etc/hosts e o nsswitch consulta files antes de dns. Nao foi para 172.20.10.20.",
+    "resultado": "PARCIAL",
+    "evidencia": "evidencias/T05.txt",
+    "timestamp": "2026-11-18T20:53:06-03:00"
+  },
+  {
+    "id": "T06",
+    "requisito": "I1 (regra de coleta)",
+    "descricao": "Regra de coleta: zabbix-server, prometheus e sonda alcancam 172.20.20.30, 10.0.0.2 e 172.20.10.21 pela eth1, nunca pela eth0",
+    "entrada": "docker exec clab-cafeplanalto-<zabbix-server|prometheus> ip route get <172.20.20.30|10.0.0.2|172.20.10.21>; docker exec clab-cafeplanalto-sonda ip route get <172.20.20.20|10.0.0.2|172.20.10.21|172.20.99.20> (sonda: 172.20.20.30 e o proprio IP)",
+    "esperado": "Saida por dev eth1 em todas as consultas, nunca dev eth0",
+    "obtido": "13/13 consultas por dev eth1 (verificacao corrigida). Para a sonda, 172.20.20.30 e o proprio IP e retorna local/lo, esperado; usados alvos alternativos. Erro de validacao da primeira rodada (prometheus -> proprio IP 172.20.99.20) corrigido e documentado na evidencia.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T06.txt",
+    "timestamp": "2026-11-18T20:53:39-03:00"
+  },
+  {
+    "id": "T07",
+    "requisito": "I1",
+    "descricao": "Matriz de ping (1 pacote, timeout 2 s): web, prometheus e cliente-carga x todos os IPs dos roteadores",
+    "entrada": "docker exec clab-cafeplanalto-<web|prometheus|cliente-carga> ping -c1 -W2 <10.0.0.1|172.20.10.1|172.20.99.1|10.0.0.2|172.20.20.1>",
+    "esperado": "15 pings com 0% de perda",
+    "obtido": "15/15 com 0% de perda. RTT sub-milissegundo em todos.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T07.txt",
+    "timestamp": "2026-11-18T20:53:51-03:00"
+  },
+  {
+    "id": "T08",
+    "requisito": "SNMP v2c",
+    "descricao": "SNMP v2c a partir da gerencia (prometheus): ifDescr do r-matriz e sysName do r-filial",
+    "entrada": "docker exec clab-cafeplanalto-prometheus apk add --no-cache net-snmp-tools; docker exec clab-cafeplanalto-prometheus snmpwalk -v2c -c cafeplanalto 172.20.99.1 1.3.6.1.2.1.2.2.1.2; docker exec clab-cafeplanalto-prometheus snmpget -v2c -c cafeplanalto 10.0.0.2 1.3.6.1.2.1.1.5.0; docker exec clab-cafeplanalto-prometheus snmpget -v2c -c errada -t 2 -r 0 10.0.0.2 1.3.6.1.2.1.1.5.0 (controle negativo)",
+    "esperado": "ifDescr listando as interfaces do r-matriz; sysName = r-filial em 10.0.0.2; sem resposta com community errada",
+    "obtido": "ifDescr do r-matriz: lo, eth0, eth1, eth2, eth3. sysName.0 = r-filial em 10.0.0.2. Community errada: Timeout (exit 1). net-snmp-tools instalado temporariamente no prometheus, removido no fim do T10 (apk del, verificado).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T08.txt",
+    "timestamp": "2026-11-18T20:54:09-03:00"
+  },
+  {
+    "id": "T09",
+    "requisito": "Bonus SNMPv3",
+    "descricao": "SNMPv3 authPriv (SHA/AES, usuario zabbix) nos dois roteadores, com senhas corretas, erradas e noAuthNoPriv",
+    "entrada": "docker exec clab-cafeplanalto-prometheus snmpget -v3 -l authPriv -u zabbix -a SHA -A CafePlanaltoAuth2026 -x AES -X CafePlanaltoPriv2026 -t 2 -r 1 <172.20.99.1|10.0.0.2> 1.3.6.1.2.1.1.5.0; mesmo comando com -A SenhaErrada2026; com -X SenhaErrada2026; snmpget -v3 -l noAuthNoPriv -u zabbix ...",
+    "esperado": "Sucesso com senhas corretas nos dois roteadores; falha com senha de autenticacao errada, senha de privacidade errada e noAuthNoPriv",
+    "obtido": "Sucesso nos dois (sysName r-matriz e r-filial). Auth errada: Authentication failure (exit 1). Priv errada: Timeout (exit 1). noAuthNoPriv: authorizationError (exit 2). Senhas conferidas em images/roteador/Dockerfile (ver observacao O1).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T09.txt",
+    "timestamp": "2026-11-18T20:54:20-03:00"
+  },
+  {
+    "id": "T10",
+    "requisito": "Bonus nftables",
+    "descricao": "Firewall do r-matriz: SSH e SNMP aceitos so da gerencia, bloqueados de servicos e filial, forwarding inalterado; contadores antes e depois",
+    "entrada": "docker exec clab-cafeplanalto-r-matriz nft list ruleset (antes e depois); docker exec clab-cafeplanalto-prometheus nc -zv -w2 172.20.99.1 22; docker exec clab-cafeplanalto-web nc -zv -w2 172.20.10.1 22 e 172.20.99.1 22; docker exec clab-cafeplanalto-cliente-carga nc -zv -w2 10.0.0.1 22 e 172.20.99.1 22; docker exec clab-cafeplanalto-prometheus snmpget -v2c -c cafeplanalto -t2 -r0 172.20.99.1 1.3.6.1.2.1.1.5.0; docker exec clab-cafeplanalto-web sh -c 'echo teste | nc -u -w1 172.20.99.1 161'; docker exec clab-cafeplanalto-cliente-carga sh -c 'echo teste | nc -u -w1 172.20.99.1 161'; pings de forwarding entre LANs; docker exec clab-cafeplanalto-prometheus apk del net-snmp-tools",
+    "esperado": "SSH e SNMP aceitos de prometheus; SSH e SNMP bloqueados de web e cliente-carga; contadores de drop sobem; forwarding entre LANs funciona",
+    "obtido": "SSH de prometheus: open. SSH de web e cliente-carga: Operation timed out (exit 1). SNMP de prometheus: respondeu. Contadores de drop: tcp dport 22 de 0 para 8 pacotes; udp dport 161 de 0 para 2 pacotes. Forwarding: 4/4 pings OK (cliente-carga -> web, web -> cliente-carga, prometheus -> web, prometheus -> sonda). Ruleset inalterado. apk del removeu net-snmp-tools e as libs temporarias.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T10.txt",
+    "timestamp": "2026-11-18T20:54:41-03:00"
+  },
+  {
+    "id": "T11",
+    "requisito": "Falha 1 do catalogo",
+    "descricao": "r-filial eth1 down: conectividade cai; eth1 up: rotas e conectividade voltam",
+    "entrada": "docker exec clab-cafeplanalto-r-filial ip link set eth1 down; sleep 5; docker exec clab-cafeplanalto-r-filial ip link show eth1; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.20; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; docker exec clab-cafeplanalto-r-filial ip link set eth1 up; sleep 5; docker exec clab-cafeplanalto-r-filial ip route; repetir os dois pings",
+    "esperado": "Com eth1 down: os dois pings falham e eth1 aparece DOWN. Apos up e 5 s: rotas do r-filial de volta e conectividade restaurada",
+    "obtido": "Com eth1 DOWN: eth1 state DOWN; ambos os pings 100% de perda. Rotas 172.20.10.0/24 e 172.20.99.0/24 removidas pelo kernel. Apos up e 5 s: eth1 UP, as duas rotas reinstaladas (rotas-keeper), ambos os pings OK.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T11.txt",
+    "timestamp": "2026-11-18T20:55:13-03:00"
+  },
+  {
+    "id": "T12",
+    "requisito": "Falha 2 do catalogo",
+    "descricao": "Rota 172.20.20.0/24 removida no r-matriz com enlaces no ar: a rota deve continuar ausente; restauracao manual",
+    "entrada": "docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24; sleep 15; docker exec clab-cafeplanalto-r-matriz ip route; docker exec clab-cafeplanalto-r-matriz ip link show eth1; docker exec clab-cafeplanalto-r-filial ip link show eth1; docker exec clab-cafeplanalto-prometheus ping -c1 -W2 172.20.20.30; docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2",
+    "esperado": "Rota continua ausente apos 15 s; eth1 UP nos dois roteadores; prometheus -> 172.20.20.30 falha; apos restauracao, rota e conectividade voltam",
+    "obtido": "Rota ausente apos 15 s (rotas-keeper nao reinstalou). eth1 UP nos dois. prometheus -> 172.20.20.30: 100% de perda. Apos ip route add manual, rota presente e ping OK. Observacao: sem a rota, ip route get no r-matriz cai na default via eth0 (observacao O3).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T12.txt",
+    "timestamp": "2026-11-18T20:55:42-03:00"
+  },
+  {
+    "id": "T13",
+    "requisito": "Falha 3 do catalogo",
+    "descricao": "Latencia e perda no r-filial eth1 via tc netem; RTT do prometheus para a sonda; remocao e retorno ao RTT normal",
+    "entrada": "docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%; docker exec clab-cafeplanalto-prometheus ping -c 20 -i 0.2 -W3 172.20.20.30; (complemento) ping -c 100 -i 0.2 -W3 172.20.20.30 e tc -s qdisc show dev eth1; docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root; docker exec clab-cafeplanalto-prometheus ping -c 20 -i 0.2 -W2 172.20.20.30",
+    "esperado": "RTT de aproximadamente 300 ms ou mais; apos tc qdisc del, RTT normal",
+    "obtido": "Com netem, 20 pacotes: RTT 300,1 a 300,8 ms (media 300,5 ms). Em 100 pacotes: 4% de perda, com 4 descartes confirmados pela qdisc (a perda de 5% nao apareceu nos 20 primeiros pacotes, o que e estatisticamente esperado). Apos tc qdisc del: RTT 0,07 a 0,23 ms e 0% de perda.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T13.txt",
+    "timestamp": "2026-11-18T20:56:05-03:00"
+  },
+  {
+    "id": "T14",
+    "requisito": "Falha 7 (parcial, rede)",
+    "descricao": "docker stop e docker start do no dns: o DNS deve cair e voltar",
+    "entrada": "docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab; docker stop clab-cafeplanalto-dns; docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab +time=2 +tries=1; docker start clab-cafeplanalto-dns; sleep 4; docker exec clab-cafeplanalto-dns ip -br addr; docker exec clab-cafeplanalto-cliente-carga dig loja.cafeplanalto.lab +time=2 +tries=1; docker exec clab-cafeplanalto-cliente-carga ping -c1 -W2 172.20.10.10; recuperacao: make down && make up",
+    "esperado": "Com dns parado, dig falha. Apos docker start, o DNS volta a responder em 172.20.10.10 (se nao voltar, registrar o motivo e recuperar o lab)",
+    "obtido": "Com dns parado: dig timed out, no servers could be reached (exit 9). Apos docker start o container subiu, mas sem eth1 e sem o IP 172.20.10.10: apenas eth0 (172.30.0.16) e a rota default de gerencia. dig continuou falhando e ping 172.20.10.10 teve 100% de perda. Causa: o containerlab cria as interfaces e os IPs por exec: apenas no deploy, e um docker start nao recria o veth. Recuperado com make down && make up: dig loja -> 172.20.10.20 e eth1 de volta com 172.20.10.10/24.",
+    "resultado": "FALHOU",
+    "evidencia": "evidencias/T14.txt",
+    "timestamp": "2026-11-18T20:56:52-03:00"
+  },
+  {
+    "id": "T15",
+    "requisito": "I3",
+    "descricao": "README: pre-requisitos, instalacao do containerlab, make up/make down, e existencia dos comandos citados no Makefile",
+    "entrada": "leitura de README.md; grep -n '^## ' README.md; grep -n -E '^[a-z-]+:' Makefile; make -n up; make -n down; make -n status; make -n test-rede; make -n build; make help; make test-rede",
+    "esperado": "README descreve pre-requisitos, instalacao do containerlab e make up/make down; todos os comandos citados existem no Makefile",
+    "obtido": "README com secoes de pre-requisitos (incluindo o comando oficial de instalacao do containerlab), uso (make up, make down, make status, make test-rede, make build) e estrutura. Todos os alvos citados existem no Makefile (make -n exit 0). make test-rede: 7/7 checagens OK.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T15.txt",
+    "timestamp": "2026-11-18T20:57:31-03:00"
+  }
+]

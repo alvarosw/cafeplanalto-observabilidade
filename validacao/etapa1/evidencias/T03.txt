@@ -1,0 +1,158 @@
+# Teste T03 - I1 - traceroute -n de cliente-carga e sonda ate 172.20.10.20 e loja.cafeplanalto.lab: hops 172.20.20.1 -> 10.0.0.1 -> destino (5 repeticoes, opcoes padrao)
+# Inicio (date -Is): 2026-11-18T21:15:43-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ for c in cliente-carga sonda; do for d in 172.20.10.20 loja.cafeplanalto.lab; do echo "== $c -> $d"; docker exec clab-cafeplanalto-$c traceroute -n $d; echo "exit=$?"; sleep 1; done; done
+== cliente-carga -> 172.20.10.20
+traceroute to 172.20.10.20 (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.592 ms  0.533 ms  0.510 ms
+ 2  10.0.0.1  0.486 ms  0.450 ms  0.022 ms
+ 3  172.20.10.20  0.027 ms  0.015 ms  0.016 ms
+exit=0
+== cliente-carga -> loja.cafeplanalto.lab
+traceroute to loja.cafeplanalto.lab (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.422 ms  0.373 ms  0.340 ms
+ 2  10.0.0.1  0.315 ms  0.285 ms  0.264 ms
+ 3  172.20.10.20  0.242 ms * *
+exit=0
+== sonda -> 172.20.10.20
+traceroute to 172.20.10.20 (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.667 ms  0.025 ms  0.013 ms
+ 2  10.0.0.1  0.020 ms  0.012 ms  0.012 ms
+ 3  172.20.10.20  0.025 ms  0.018 ms  0.017 ms
+exit=0
+== sonda -> loja.cafeplanalto.lab
+traceroute to loja.cafeplanalto.lab (172.20.10.20), 30 hops max, 60 byte packets
+ 1  172.20.20.1  0.049 ms  0.015 ms  0.015 ms
+ 2  10.0.0.1  0.024 ms  0.019 ms  0.018 ms
+ 3  172.20.10.20  0.027 ms * *
+exit=0
+[exit=0]
+
+$ ok=0; fail=0; for i in 1 2 3 4 5; do for c in cliente-carga sonda; do for d in 172.20.10.20 loja.cafeplanalto.lab; do seq=$(docker exec clab-cafeplanalto-$c traceroute -n -w 3 -m 6 $d | awk "NR>1{printf \"%s \", \$2}" | sed "s/ *$//"); if [ "$seq" = "172.20.20.1 10.0.0.1 172.20.10.20" ]; then ok=$((ok+1)); else fail=$((fail+1)); echo "FALHA rep=$i $c -> $d: [$seq]"; fi; sleep 1; done; done; done; echo "REPETICOES OK=$ok FALHA=$fail (de 20)"
+REPETICOES OK=20 FALHA=0 (de 20)
+[exit=0]
+
+$ echo "icmp_ratelimit web: $(docker exec clab-cafeplanalto-web cat /proc/sys/net/ipv4/icmp_ratelimit) icmp_ratemask: $(docker exec clab-cafeplanalto-web cat /proc/sys/net/ipv4/icmp_ratemask)"; echo "icmp_ratelimit r-matriz: $(docker exec clab-cafeplanalto-r-matriz cat /proc/sys/net/ipv4/icmp_ratelimit)"; echo "icmp_ratelimit cliente-carga: $(docker exec clab-cafeplanalto-cliente-carga cat /proc/sys/net/ipv4/icmp_ratelimit)"
+icmp_ratelimit web: 1000 icmp_ratemask: 6168
+icmp_ratelimit r-matriz: 1000
+icmp_ratelimit cliente-carga: 1000
+[exit=0]
+
+$ ok=0; fail=0; for i in 1 2 3 4 5; do for c in cliente-carga sonda; do for d in 172.20.10.20 loja.cafeplanalto.lab; do seq=$(docker exec clab-cafeplanalto-$c traceroute -n -w 2 -q 1 -m 6 $d | awk "NR>1{printf \"%s \", \$2}" | sed "s/ *$//"); if [ "$seq" = "172.20.20.1 10.0.0.1 172.20.10.20" ]; then ok=$((ok+1)); else fail=$((fail+1)); echo "FALHA rep=$i $c -> $d: [$seq]"; fi; done; done; done; echo "REPETICOES SEM INTERVALO (-q 1 -w 2) OK=$ok FALHA=$fail (de 20)"
+FALHA rep=1 sonda -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=2 cliente-carga -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=2 sonda -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=3 cliente-carga -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=3 sonda -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=4 cliente-carga -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=5 cliente-carga -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+FALHA rep=5 sonda -> loja.cafeplanalto.lab: [172.20.20.1 10.0.0.1 * * * *]
+REPETICOES SEM INTERVALO (-q 1 -w 2) OK=12 FALHA=8 (de 20)
+[exit=0]
+
+$ echo "contadores ICMP do web ANTES:"; docker exec clab-cafeplanalto-web nstat -az 2>/dev/null | grep -iE "Icmp.*(RateLimit|Unreach|TimeExcd|Out)" ; echo "--- rajada -q1 (5x, sem intervalo):"; for i in 1 2 3 4 5; do for d in 172.20.10.20 loja.cafeplanalto.lab; do docker exec clab-cafeplanalto-cliente-carga traceroute -n -w 2 -q 1 -m 6 $d | tail -1; done; done; echo "--- contadores ICMP do web DEPOIS:"; docker exec clab-cafeplanalto-web nstat -az 2>/dev/null | grep -iE "Icmp.*(RateLimit|Unreach|TimeExcd|Out)"
+contadores ICMP do web ANTES:
+IcmpInDestUnreachs              0                  0.0
+IcmpInTimeExcds                 0                  0.0
+IcmpOutMsgs                     334                0.0
+IcmpOutErrors                   0                  0.0
+IcmpOutRateLimitGlobal          0                  0.0
+IcmpOutRateLimitHost            579                0.0
+IcmpOutDestUnreachs             333                0.0
+IcmpOutTimeExcds                0                  0.0
+IcmpOutParmProbs                0                  0.0
+IcmpOutSrcQuenchs               0                  0.0
+IcmpOutRedirects                0                  0.0
+IcmpOutEchos                    0                  0.0
+IcmpOutEchoReps                 1                  0.0
+IcmpOutTimestamps               0                  0.0
+IcmpOutTimestampReps            0                  0.0
+IcmpOutAddrMasks                0                  0.0
+IcmpOutAddrMaskReps             0                  0.0
+IcmpMsgOutType0                 1                  0.0
+IcmpMsgOutType3                 333                0.0
+Icmp6OutMsgs                    12                 0.0
+Icmp6OutErrors                  0                  0.0
+Icmp6OutRateLimitHost           0                  0.0
+Icmp6InDestUnreachs             0                  0.0
+Icmp6InTimeExcds                0                  0.0
+Icmp6InRouterSolicits           0                  0.0
+Icmp6InRouterAdvertisements     0                  0.0
+Icmp6OutDestUnreachs            0                  0.0
+Icmp6OutPktTooBigs              0                  0.0
+Icmp6OutTimeExcds               0                  0.0
+Icmp6OutParmProblems            0                  0.0
+Icmp6OutEchos                   0                  0.0
+Icmp6OutEchoReplies             0                  0.0
+Icmp6OutGroupMembQueries        0                  0.0
+Icmp6OutGroupMembResponses      0                  0.0
+Icmp6OutGroupMembReductions     0                  0.0
+Icmp6OutRouterSolicits          7                  0.0
+Icmp6OutRouterAdvertisements    0                  0.0
+Icmp6OutNeighborSolicits        1                  0.0
+Icmp6OutNeighborAdvertisements  0                  0.0
+Icmp6OutRedirects               0                  0.0
+Icmp6OutMLDv2Reports            4                  0.0
+Icmp6OutType133                 7                  0.0
+Icmp6OutType135                 1                  0.0
+Icmp6OutType143                 4                  0.0
+--- rajada -q1 (5x, sem intervalo):
+ 3  172.20.10.20  0.037 ms
+ 3  172.20.10.20  0.025 ms
+ 6  *
+ 3  172.20.10.20  0.036 ms
+ 6  *
+ 3  172.20.10.20  0.035 ms
+ 6  *
+ 3  172.20.10.20  0.021 ms
+ 6  *
+ 3  172.20.10.20  0.025 ms
+--- contadores ICMP do web DEPOIS:
+IcmpInDestUnreachs              0                  0.0
+IcmpInTimeExcds                 0                  0.0
+IcmpOutMsgs                     347                0.0
+IcmpOutErrors                   0                  0.0
+IcmpOutRateLimitGlobal          0                  0.0
+IcmpOutRateLimitHost            606                0.0
+IcmpOutDestUnreachs             346                0.0
+IcmpOutTimeExcds                0                  0.0
+IcmpOutParmProbs                0                  0.0
+IcmpOutSrcQuenchs               0                  0.0
+IcmpOutRedirects                0                  0.0
+IcmpOutEchos                    0                  0.0
+IcmpOutEchoReps                 1                  0.0
+IcmpOutTimestamps               0                  0.0
+IcmpOutTimestampReps            0                  0.0
+IcmpOutAddrMasks                0                  0.0
+IcmpOutAddrMaskReps             0                  0.0
+IcmpMsgOutType0                 1                  0.0
+IcmpMsgOutType3                 346                0.0
+Icmp6OutMsgs                    12                 0.0
+Icmp6OutErrors                  0                  0.0
+Icmp6OutRateLimitHost           0                  0.0
+Icmp6InDestUnreachs             0                  0.0
+Icmp6InTimeExcds                0                  0.0
+Icmp6InRouterSolicits           0                  0.0
+Icmp6InRouterAdvertisements     0                  0.0
+Icmp6OutDestUnreachs            0                  0.0
+Icmp6OutPktTooBigs              0                  0.0
+Icmp6OutTimeExcds               0                  0.0
+Icmp6OutParmProblems            0                  0.0
+Icmp6OutEchos                   0                  0.0
+Icmp6OutEchoReplies             0                  0.0
+Icmp6OutGroupMembQueries        0                  0.0
+Icmp6OutGroupMembResponses      0                  0.0
+Icmp6OutGroupMembReductions     0                  0.0
+Icmp6OutRouterSolicits          7                  0.0
+Icmp6OutRouterAdvertisements    0                  0.0
+Icmp6OutNeighborSolicits        1                  0.0
+Icmp6OutNeighborAdvertisements  0                  0.0
+Icmp6OutRedirects               0                  0.0
+Icmp6OutMLDv2Reports            4                  0.0
+Icmp6OutType133                 7                  0.0
+Icmp6OutType135                 1                  0.0
+Icmp6OutType143                 4                  0.0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:17:04-03:00

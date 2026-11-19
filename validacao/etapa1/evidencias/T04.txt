@@ -1,0 +1,91 @@
+# Teste T04 - I1 - todas as rotas vem do yml (grep); nenhum passo manual de rota no Makefile/scripts
+# Inicio (date -Is): 2026-11-18T21:12:18-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "ocorrencias de ip route add no yml:"; grep -c "ip route add" topology/cafeplanalto.clab.yml; echo "ocorrencias de ip route del no yml:"; grep -n "ip route del" topology/cafeplanalto.clab.yml; echo "todas as linhas com ip route no yml:"; grep -n "ip route" topology/cafeplanalto.clab.yml
+ocorrencias de ip route add no yml:
+29
+ocorrencias de ip route del no yml:
+43:        - ip route del default
+61:        - ip route del default
+todas as linhas com ip route no yml:
+40:        - ip route add 172.20.20.0/24 via 10.0.0.2
+43:        - ip route del default
+59:        - ip route add 172.20.10.0/24 via 10.0.0.1
+60:        - ip route add 172.20.99.0/24 via 10.0.0.1
+61:        - ip route del default
+77:        - ip route add 172.20.0.0/16 via 172.20.10.1
+78:        - ip route add 10.0.0.0/30 via 172.20.10.1
+109:        - ip route add 172.20.0.0/16 via 172.20.10.1
+110:        - ip route add 10.0.0.0/30 via 172.20.10.1
+139:        - ip route add 172.20.0.0/16 via 172.20.10.1
+140:        - ip route add 10.0.0.0/30 via 172.20.10.1
+154:        - ip route add 172.20.0.0/16 via 172.20.10.1
+155:        - ip route add 10.0.0.0/30 via 172.20.10.1
+172:        - ip route add 172.20.0.0/16 via 172.20.99.1
+173:        - ip route add 10.0.0.0/30 via 172.20.99.1
+187:        - ip route add 172.20.0.0/16 via 172.20.99.1
+188:        - ip route add 10.0.0.0/30 via 172.20.99.1
+202:        - ip route add 172.20.0.0/16 via 172.20.99.1
+203:        - ip route add 10.0.0.0/30 via 172.20.99.1
+217:        - ip route add 172.20.0.0/16 via 172.20.99.1
+218:        - ip route add 10.0.0.0/30 via 172.20.99.1
+232:        - ip route add 172.20.0.0/16 via 172.20.99.1
+233:        - ip route add 10.0.0.0/30 via 172.20.99.1
+247:        - ip route add 172.20.0.0/16 via 172.20.99.1
+248:        - ip route add 10.0.0.0/30 via 172.20.99.1
+262:        - ip route add 172.20.0.0/16 via 172.20.99.1
+263:        - ip route add 10.0.0.0/30 via 172.20.99.1
+280:        - ip route add 172.20.0.0/16 via 172.20.20.1
+281:        - ip route add 10.0.0.0/30 via 172.20.20.1
+295:        - ip route add 172.20.0.0/16 via 172.20.20.1
+296:        - ip route add 10.0.0.0/30 via 172.20.20.1
+[exit=0]
+
+$ echo "busca de comandos de rota fora do yml (Makefile, scripts, docs, images, README, .env.example):"; grep -rn -E "ip route|ip r |route add|route replace|route del" Makefile scripts docs images README.md .env.example; echo "grep_exit=$?"
+busca de comandos de rota fora do yml (Makefile, scripts, docs, images, README, .env.example):
+docs/arquitetura.md:70:Os roteadores **não têm rota padrão**: o `exec:` executa `ip route del default`, para que o tráfego sem rota falhe localmente (`Network unreachable`) e não vaze para a gerência 172.30.0.1.
+images/roteador/rotas-keeper.sh:15:#     snapshot que estiverem faltando sao reinstaladas com "ip route replace",
+images/roteador/rotas-keeper.sh:25:#  - Falha 2: "ip route del 172.20.20.0/24" no r-matriz, com enlace no ar.
+images/roteador/rotas-keeper.sh:52:        if ! ip route show | grep -qF "$rota"; then
+images/roteador/rotas-keeper.sh:53:            ip route replace $rota 2>/dev/null
+images/roteador/rotas-keeper.sh:54:            ip route show | grep -qF "$rota" || faltou=1
+images/roteador/rotas-keeper.sh:86:        ip route show | grep ' via ' | grep -v '^default' > "$SNAP.new" 2>/dev/null
+README.md:78:Os roteadores não têm rota padrão (`ip route del default` no `exec:`): o tráfego sem
+README.md:80:(`ip route del 172.20.20.0/24` no r-matriz) não é reinstalada. Já as rotas perdidas
+grep_exit=0
+[exit=0]
+
+$ echo "Makefile: linhas de rede/exec:"; grep -n -E "ip |route|sysctl|nft|exec" Makefile; echo "grep_exit=$?"
+Makefile: linhas de rede/exec:
+24:	  ip link show $$br >/dev/null 2>&1 || sudo ip link add $$br type bridge; \
+25:	  sudo ip link set $$br up; \
+35:	@for br in $(BRIDGES); do sudo ip link del $$br 2>/dev/null || true; done
+grep_exit=0
+[exit=0]
+
+$ echo "rotas instaladas em runtime pelo daemon (nao e passo manual):"; grep -n "ip route" images/roteador/rotas-keeper.sh images/roteador/entrypoint.sh; echo "--- rotas-keeper.sh pode ser disparado manualmente? sem exec/rota no Makefile:"; grep -c "rotas-keeper" Makefile scripts/test-rede.sh
+rotas instaladas em runtime pelo daemon (nao e passo manual):
+images/roteador/rotas-keeper.sh:15:#     snapshot que estiverem faltando sao reinstaladas com "ip route replace",
+images/roteador/rotas-keeper.sh:25:#  - Falha 2: "ip route del 172.20.20.0/24" no r-matriz, com enlace no ar.
+images/roteador/rotas-keeper.sh:52:        if ! ip route show | grep -qF "$rota"; then
+images/roteador/rotas-keeper.sh:53:            ip route replace $rota 2>/dev/null
+images/roteador/rotas-keeper.sh:54:            ip route show | grep -qF "$rota" || faltou=1
+images/roteador/rotas-keeper.sh:86:        ip route show | grep ' via ' | grep -v '^default' > "$SNAP.new" 2>/dev/null
+--- rotas-keeper.sh pode ser disparado manualmente? sem exec/rota no Makefile:
+Makefile:0
+scripts/test-rede.sh:0
+[exit=1]
+
+$ echo "contagem por tipo no yml:"; for k in "ip addr add" "ip route add" "ip route del default" "sysctl -w" "nft -f" "resolv" ; do printf "%-18s %s\n" "$k" "$(grep -c "$k" topology/cafeplanalto.clab.yml)"; done; echo "esperado: ip route add = 29 (3 nos roteador + 13 hosts x 2), ip route del default = 2 (roteadores)"
+contagem por tipo no yml:
+ip addr add        18
+ip route add       29
+ip route del default 2
+sysctl -w          2
+nft -f             1
+resolv             30
+esperado: ip route add = 29 (3 nos roteador + 13 hosts x 2), ip route del default = 2 (roteadores)
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T21:12:18-03:00

@@ -1,0 +1,95 @@
+# Teste T13 - Falha 3 do catalogo: latencia e perda no r-filial eth1 via tc netem (I3)
+# Inicio (date -Is): 2026-11-18T20:56:05-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ echo "== BASELINE ping prometheus -> sonda (20 pacotes):"; docker exec clab-cafeplanalto-prometheus ping -c 20 -i 0.2 -W2 172.20.20.30 | tail -3
+== BASELINE ping prometheus -> sonda (20 pacotes):
+--- 172.20.20.30 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3885ms
+rtt min/avg/max/mdev = 0.076/0.169/0.240/0.038 ms
+[exit=0]
+
+$ echo "== INJECAO: tc netem no r-filial eth1"; docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%; echo "add_exit=$?"; docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1
+== INJECAO: tc netem no r-filial eth1
+add_exit=0
+qdisc netem 8004: root refcnt 5 limit 1000 delay 300ms loss 5% seed 3977304435131710132
+[exit=0]
+
+$ echo "== prometheus -> sonda, ping -c 20 (ESPERADO RTT ~300 ms+ e alguma perda):"; docker exec clab-cafeplanalto-prometheus ping -c 20 -i 0.2 -W3 172.20.20.30
+== prometheus -> sonda, ping -c 20 (ESPERADO RTT ~300 ms+ e alguma perda):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+64 bytes from 172.20.20.30: icmp_seq=1 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=2 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=3 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=4 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=5 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=6 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=7 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=8 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=9 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=10 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=11 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=12 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=13 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=14 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=15 ttl=62 time=300 ms
+64 bytes from 172.20.20.30: icmp_seq=16 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=17 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=18 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=19 ttl=62 time=301 ms
+64 bytes from 172.20.20.30: icmp_seq=20 ttl=62 time=301 ms
+
+--- 172.20.20.30 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3815ms
+rtt min/avg/max/mdev = 300.130/300.515/300.714/0.210 ms, pipe 2
+[exit=0]
+
+$ echo "== RESTAURACAO: tc qdisc del no r-filial eth1"; docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root; echo "del_exit=$?"; docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1; echo "== prometheus -> sonda, ping -c 20 (ESPERADO RTT normal):"; docker exec clab-cafeplanalto-prometheus ping -c 20 -i 0.2 -W2 172.20.20.30
+== RESTAURACAO: tc qdisc del no r-filial eth1
+del_exit=0
+qdisc noqueue 0: root refcnt 2 
+== prometheus -> sonda, ping -c 20 (ESPERADO RTT normal):
+PING 172.20.20.30 (172.20.20.30) 56(84) bytes of data.
+64 bytes from 172.20.20.30: icmp_seq=1 ttl=62 time=0.073 ms
+64 bytes from 172.20.20.30: icmp_seq=2 ttl=62 time=0.190 ms
+64 bytes from 172.20.20.30: icmp_seq=3 ttl=62 time=0.174 ms
+64 bytes from 172.20.20.30: icmp_seq=4 ttl=62 time=0.153 ms
+64 bytes from 172.20.20.30: icmp_seq=5 ttl=62 time=0.160 ms
+64 bytes from 172.20.20.30: icmp_seq=6 ttl=62 time=0.172 ms
+64 bytes from 172.20.20.30: icmp_seq=7 ttl=62 time=0.188 ms
+64 bytes from 172.20.20.30: icmp_seq=8 ttl=62 time=0.175 ms
+64 bytes from 172.20.20.30: icmp_seq=9 ttl=62 time=0.178 ms
+64 bytes from 172.20.20.30: icmp_seq=10 ttl=62 time=0.202 ms
+64 bytes from 172.20.20.30: icmp_seq=11 ttl=62 time=0.173 ms
+64 bytes from 172.20.20.30: icmp_seq=12 ttl=62 time=0.188 ms
+64 bytes from 172.20.20.30: icmp_seq=13 ttl=62 time=0.130 ms
+64 bytes from 172.20.20.30: icmp_seq=14 ttl=62 time=0.200 ms
+64 bytes from 172.20.20.30: icmp_seq=15 ttl=62 time=0.220 ms
+64 bytes from 172.20.20.30: icmp_seq=16 ttl=62 time=0.150 ms
+64 bytes from 172.20.20.30: icmp_seq=17 ttl=62 time=0.231 ms
+64 bytes from 172.20.20.30: icmp_seq=18 ttl=62 time=0.085 ms
+64 bytes from 172.20.20.30: icmp_seq=19 ttl=62 time=0.178 ms
+64 bytes from 172.20.20.30: icmp_seq=20 ttl=62 time=0.171 ms
+
+--- 172.20.20.30 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3880ms
+rtt min/avg/max/mdev = 0.073/0.169/0.231/0.037 ms
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:56:17-03:00
+# NOTA: Complemento: a perda de 5% nao apareceu nos 20 pacotes acima (P(0 perdas em 20) = 0,95^20 = 36%). Amostra maior de 100 pacotes para verificar a perda.
+
+$ docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%; echo "add_exit=$?"; docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1; docker exec clab-cafeplanalto-prometheus ping -c 100 -i 0.2 -W3 172.20.20.30 | tail -3; docker exec clab-cafeplanalto-r-filial tc -s qdisc show dev eth1; docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root; echo "del_exit=$?"; docker exec clab-cafeplanalto-r-filial tc qdisc show dev eth1
+add_exit=0
+qdisc netem 8005: root refcnt 5 limit 1000 delay 300ms loss 5% seed 16290987004581072741
+--- 172.20.20.30 ping statistics ---
+100 packets transmitted, 96 received, 4% packet loss, time 19878ms
+rtt min/avg/max/mdev = 300.185/300.503/300.753/0.178 ms, pipe 2
+qdisc netem 8005: root refcnt 5 limit 1000 delay 300ms loss 5% seed 16290987004581072741
+ Sent 9562 bytes 99 pkt (dropped 4, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+del_exit=0
+qdisc noqueue 0: root refcnt 2 
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:56:44-03:00

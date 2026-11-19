@@ -1,0 +1,56 @@
+# Teste T01 - Rotas e ip_forward dos roteadores (I1)
+# Inicio (date -Is): 2026-11-18T20:51:40-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ for r in r-matriz r-filial; do echo "== $r"; docker exec clab-cafeplanalto-$r ip -4 -o addr show | awk "{print \$2, \$4}"; echo "-- ip route:"; docker exec clab-cafeplanalto-$r ip route; echo "-- ip_forward:"; docker exec clab-cafeplanalto-$r sysctl net.ipv4.ip_forward; done
+== r-matriz
+lo 127.0.0.1/8
+eth0 172.30.0.12/24
+eth1 10.0.0.1/30
+eth2 172.20.10.1/24
+eth3 172.20.99.1/24
+-- ip route:
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.1 
+172.20.10.0/24 dev eth2 proto kernel scope link src 172.20.10.1 
+172.20.20.0/24 via 10.0.0.2 dev eth1 
+172.20.99.0/24 dev eth3 proto kernel scope link src 172.20.99.1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.12 
+-- ip_forward:
+net.ipv4.ip_forward = 1
+== r-filial
+lo 127.0.0.1/8
+eth0 172.30.0.8/24
+eth1 10.0.0.2/30
+eth2 172.20.20.1/24
+-- ip route:
+default via 172.30.0.1 dev eth0 
+10.0.0.0/30 dev eth1 proto kernel scope link src 10.0.0.2 
+172.20.10.0/24 via 10.0.0.1 dev eth1 
+172.20.20.0/24 dev eth2 proto kernel scope link src 172.20.20.1 
+172.20.99.0/24 via 10.0.0.1 dev eth1 
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.8 
+-- ip_forward:
+net.ipv4.ip_forward = 1
+[exit=0]
+
+$ chk(){ docker exec clab-cafeplanalto-$1 ip route | grep -qF -- "$2" && echo "OK    $1: $2" || echo "FALTA $1: $2"; }; chk r-matriz "10.0.0.0/30 dev eth1"; chk r-matriz "172.20.10.0/24 dev eth2"; chk r-matriz "172.20.99.0/24 dev eth3"; chk r-matriz "172.20.20.0/24 via 10.0.0.2 dev eth1"; chk r-filial "10.0.0.0/30 dev eth1"; chk r-filial "172.20.20.0/24 dev eth2"; chk r-filial "172.20.10.0/24 via 10.0.0.1 dev eth1"; chk r-filial "172.20.99.0/24 via 10.0.0.1 dev eth1"
+OK    r-matriz: 10.0.0.0/30 dev eth1
+OK    r-matriz: 172.20.10.0/24 dev eth2
+OK    r-matriz: 172.20.99.0/24 dev eth3
+OK    r-matriz: 172.20.20.0/24 via 10.0.0.2 dev eth1
+OK    r-filial: 10.0.0.0/30 dev eth1
+OK    r-filial: 172.20.20.0/24 dev eth2
+OK    r-filial: 172.20.10.0/24 via 10.0.0.1 dev eth1
+OK    r-filial: 172.20.99.0/24 via 10.0.0.1 dev eth1
+[exit=0]
+
+$ for r in r-matriz r-filial; do echo "$r: extras (rotas nao previstas no contrato, excluindo default via eth0):"; docker exec clab-cafeplanalto-$r ip route | grep -vE "^default|10.0.0.0/30 dev eth1|172.20.10.0/24 dev eth2|172.20.99.0/24 dev eth3|172.20.20.0/24|172.20.10.0/24 via|172.20.99.0/24 via"; done; echo done
+r-matriz: extras (rotas nao previstas no contrato, excluindo default via eth0):
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.12 
+r-filial: extras (rotas nao previstas no contrato, excluindo default via eth0):
+172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.8 
+done
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T20:51:41-03:00
