@@ -2424,6 +2424,10 @@ zabbix_export:
             - expression: 'last(/api/net.tcp.service[http,,8000])=0'
               name: 'API fora do ar: porta 8000 sem resposta'
               priority: HIGH
+      macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: ^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: cliente-carga
       name: cliente-carga
       description: 'Cliente de carga da filial (so ICMP).'
@@ -2454,6 +2458,9 @@ zabbix_export:
           value: ZbxMonitor2026
         - macro: '{$PG.USER}'
           value: zbx_monitor
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: ^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: dns
       name: dns
       description: 'DNS interno (CoreDNS). Agente no contêiner ns-dns (dono do netns; sobrevive ao stop do dns).'
@@ -2464,6 +2471,10 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.10
           interface_ref: if1
+      macros:
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: ^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: filial-local
       name: filial-local
       description: 'Monitorado PELO PROXY da filial (bonus). Continua coletando durante queda da WAN.'
@@ -2606,6 +2617,9 @@ zabbix_export:
           value: /nginx_status
         - macro: '{$NGINX.STUB_STATUS.PORT}'
           value: '80'
+        - macro: '{$VFS.FS.FSNAME.NOT_MATCHES}'
+          value: ^(/dev|/sys|/run|/proc|/etc/.+|.+/shm$)
+          description: 'Exclui os arquivos que o Docker monta em /etc (hosts, hostname, resolv.conf).'
     - host: zabbix-server
       name: zabbix-server
       description: 'Servidor de monitoramento (gerencia 172.20.99.10). Host proprio para itens internos (proxy, fila).'
