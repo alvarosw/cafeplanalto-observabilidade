@@ -1,43 +1,125 @@
 # Café Planalto - Laboratório de Redes
 
+**Autores:** Álvaro Santos e Robert Guimarães
+**Disciplina:** Projeto e Administração de Redes
+**Curso:** Bacharelado em Sistemas de Informação, IFBA, campus Vitória da Conquista
+**Professor:** Igor Luiz Oliveira de Souza
+
 Laboratório de redes com Containerlab: duas unidades (matriz e filial) ligadas por
 enlace WAN, com roteamento estático, firewall, DNS interno e monitoramento.
 O contrato de endereços, nomes e convenções está em [docs/arquitetura.md](docs/arquitetura.md).
 
-**Status:** Etapa 5 (logs centralizados com Loki e Alloy; correlação métrica→log→trace; dois SLOs com error budget
-e alertas de burn rate; traces com Tempo; plugin Zabbix no Grafana), sobre a 4 (Prometheus, Alertmanager e Grafana),
-a 3b (Zabbix), a 3a (Zabbix 8.0 LTS), a 2 (loja e carga) e a 1 (rede e DNS).
+**Status:** versão final. Entregas das etapas 1 a 7: rede e DNS (1), loja e carga (2), Zabbix 8.0 LTS (3),
+Prometheus, Alertmanager e Grafana (4), logs, SLOs, traces e plugin Zabbix (5), ensaio de falhas (6) e
+consumo de recursos (7). As validações estão em [validacao/](validacao/) (ver a seção Validação).
 
-## Pré-requisitos
+## Requisitos
 
-- Linux com Docker Engine (testado com Docker 29) e acesso ao grupo `docker`.
-- Containerlab 0.83 ou superior. Instalação oficial:
+- Linux x86_64 com Docker Engine e acesso ao grupo `docker`. Testado com Debian GNU/Linux 13 (trixie),
+  Docker 29.8.1 (`docker --version`).
+- Containerlab 0.83 (testado com 0.83.0; confira com `containerlab version`). Instalação oficial:
 
   ```sh
   bash -c "$(curl -sL https://get.containerlab.dev)"
   ```
 
-- `make`, `python3` (opcional, só para validar o YAML) e `sudo` sem senha
-  para o Containerlab e para criar as bridges do host.
-- Módulo do kernel `sch_netem` (usado pelo `tc netem` nos testes de WAN).
+- `make`, `curl` e `sudo`: o Makefile chama `sudo` para o `containerlab` e para criar as bridges do host
+  (`ip link`), e o sudo pode pedir a senha.
+- Módulo do kernel `sch_netem`, usado pelo `tc netem` nos testes de WAN. Confira com `lsmod | grep sch_netem`
+  ou carregue com `sudo modprobe sch_netem`.
+- Acesso à internet na primeira execução (`make up` baixa as imagens públicas e as dependências de build).
+- Portas livres no host: 3000 (Grafana), 8081 (Zabbix), 9091 (Prometheus) e 9093 (Alertmanager). Elas são fixas
+  na topologia.
 
-## Uso
+**Recursos medidos** (etapa 7: 31 contêineres em regime, 20 amostras em 5 min, host com 4 vCPUs e 12 GB de RAM,
+com outros projetos Docker ativos):
 
-A partir da raiz do repositório:
+| Recurso | Medido | Recomendação |
+|---|---|---|
+| CPU | média 0,74 núcleo, p95 0,96 núcleo | 2 vCPUs (4 testado) |
+| Memória dos contêineres | média 2,3 GB, p95 2,4 GB | 8 GB de RAM |
+| Disco: imagens | cerca de 5,6 GB (soma das imagens `cafeplanalto/*`, sem contar camadas compartilhadas duas vezes) | 10 GB livres, com folga para build e pull |
+| Disco: dados após cerca de 3 h | Prometheus 103 MB, Tempo 104 MB, Zabbix 92 MB, Loki 14 MB | cresce com o tempo de uso (ver `validacao/etapa7/recursos.json`) |
 
-| Comando | O que faz |
+## Subir o ambiente do zero
+
+1. Clone o repositório e entre na raiz dele.
+
+2. Crie o arquivo de variáveis:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   Preencha o que for necessário (o `.env` não vai para o Git):
+
+   - `GRAFANA_ADMIN_PASSWORD`: senha do usuário `admin` do Grafana. Se a variável não existir, o contêiner usa o
+     padrão de laboratório `CafePlanalto2026`.
+   - E-mail (opcional): `ZBX_SMTP_SERVER`, `ZBX_SMTP_PORT` (use 587), `ZBX_SMTP_SECURITY` (`STARTTLS`, `SSL` ou `NONE`),
+     `ZBX_SMTP_USER`, `ZBX_SMTP_PASSWORD`, `ZBX_SMTP_FROM`, `ALERTA_EMAIL_PARA` (destinatário) e `ZBX_URL_PUBLICA`.
+
+   **Sem SMTP o lab sobe normalmente.** Só o e-mail fica desligado: o provisionador do Zabbix imprime
+   `e-mail nao configurado ... notificacao por e-mail PULADA` e o Alertmanager usa um receptor nulo, com aviso
+   no log. Os alertas continuam visíveis no Zabbix, no Prometheus e no Grafana. O modo `SSL` (porta 465) não é
+   suportado pelo Alertmanager: use `STARTTLS` na 587.
+
+3. Suba o lab:
+
+   ```sh
+   make up
+   ```
+
+   O alvo constrói as imagens, baixa as públicas, cria as bridges `sw-servicos`, `sw-gerencia` e `sw-filial`,
+   faz o deploy com o Containerlab e roda `make zabbix-provision`. Tempos medidos de `make down && make up`, com as imagens já construídas,
+   vão de 2 min 22 s a 9 min 31 s, com o stack completo da etapa 5. Na primeira vez, some o tempo de build e de download das imagens. Ao final, o log termina com
+   `[ok] provisionamento concluido`. A parte mais lenta é a descoberta LLD do Zabbix (até 10 min de espera pelos itens).
+
+4. Confira o estado:
+
+   ```sh
+   make status        # 31 contêineres clab-cafeplanalto-*, todos running
+   make test-rede     # 7 de 7: "Todos os testes passaram."
+   ```
+
+5. Para derrubar o lab e remover as bridges: `make down`. Não há volumes: logs, traces, métricas, histórico do Zabbix
+   e dos SLOs são apagados (ver Problemas conhecidos).
+
+### Alvos do Makefile
+
+| Alvo | O que faz |
 |---|---|
-| `make up` | Constrói as imagens, cria as bridges (`sw-servicos`, `sw-gerencia`, `sw-filial`) e sobe o lab |
-| `make down` | Destrói o lab e remove as bridges |
-| `make zabbix-provision` | Aplica a configuração do Zabbix (`zabbix/config/`) e lê o e-mail do `.env` (`ENV_FILE=outro.env` troca o arquivo); `make up` já chama. É idempotente |
-| `make zabbix-export` | Exporta templates, hosts, grupos e o mapa do Zabbix para `zabbix/export/` |
-| `make status` | Mostra o estado dos contêineres (`containerlab inspect`) |
-| `make test-rede` | Checagem rápida de conectividade, DNS e roteamento |
-| `make build` | Só reconstrói as imagens em `images/*` |
-| `make pull` | Baixa as imagens públicas fixadas (blackbox, node_exporter), se faltarem. `make up` já chama |
-| `make up ENV_FILE=outro.env` | Sobe o lab lendo as variáveis de e-mail e do Grafana de outro arquivo (padrão `.env`) |
+| `make up` | `build` + `pull` + `bridges` + deploy (`containerlab deploy --reconfigure`) + `zabbix-provision` |
+| `make down` | Destrói o lab (`containerlab destroy --cleanup`) e remove as bridges |
+| `make build` | Constrói todas as imagens em `images/*` (`cafeplanalto/<nome>:latest`) |
+| `make pull` | Baixa as imagens públicas fixadas (`prom/blackbox-exporter:v0.29.1`, `prom/node-exporter:v1.12.1`), se faltarem |
+| `make bridges` | Cria as bridges do host usadas como switches (idempotente) |
+| `make status` | Mostra o estado dos nós (`containerlab inspect`) |
+| `make test-rede` | Checagem rápida de conectividade, DNS e traceroute (`scripts/test-rede.sh`); não altera nada |
+| `make zabbix-provision` | Aplica `zabbix/config/` pela API do Zabbix (idempotente). Lê o `.env` para o e-mail |
+| `make zabbix-export` | Exporta templates, hosts, grupos e o mapa para `zabbix/export/` (sobrescreve o export versionado) |
+| `make help` | Lista os alvos |
 
-`make up` funciona a partir de um estado limpo (sem passos manuais).
+Variáveis: `ENV_FILE=outro.env` troca o arquivo de variáveis (padrão `.env`). Exemplo:
+`make up ENV_FILE=outro.env`.
+
+## Acessos
+
+| Interface | Endereço no host | Login | Observação |
+|---|---|---|---|
+| Zabbix | http://localhost:8081 | `Admin` / `zabbix` | padrão de laboratório, só para uso no lab |
+| Grafana | http://localhost:3000 | `admin` / valor de `GRAFANA_ADMIN_PASSWORD` (padrão `CafePlanalto2026`) | dashboards na pasta "Café Planalto" |
+| Prometheus | http://localhost:9091 | sem login | porta fixa; ver Problemas conhecidos |
+| Alertmanager | http://localhost:9093 | sem login | |
+| Loja | não publicada no host | | acessar de dentro do lab (ver abaixo) |
+| Roteadores | `docker exec -it clab-cafeplanalto-r-matriz sh` | `root` (SSH só da gerência) | senha em `images/roteador/Dockerfile` |
+
+Verificado nesta etapa: Zabbix 8081 respondeu 200, Grafana `/api/health` 200, Prometheus `/-/ready` 200 e
+Alertmanager `/-/ready` 200.
+
+**Loja:** o host não tem acesso à rede 172.20.10.0/24 e não há porta publicada para a loja (a porta 80 do host é de
+outro serviço). Para usar a loja, rode os comandos a partir de um contêiner do lab, por exemplo
+`docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/produtos`, ou pelos comandos
+da seção Roteiro da apresentação.
 
 ## Entrando nos nós
 
@@ -51,6 +133,138 @@ docker exec -it clab-cafeplanalto-cliente-carga sh
 Os roteadores aceitam SSH (somente da LAN de gerência 172.20.99.0/24 no r-matriz)
 com usuário `root` e a senha de laboratório definida em `images/roteador/Dockerfile`.
 Não use essa senha fora do laboratório.
+
+## Roteiro da apresentação (20 min)
+
+Ordem do enunciado. Tempos sugeridos: arquitetura 3 min, verificação 4 min, Zabbix 4 min, Prometheus e Grafana
+4 min, falhas ao vivo 5 min. Antes de começar: `make status` e `make test-rede` passando, caos desligado.
+
+### 1. Arquitetura (3 min)
+
+Topologia em [topology/cafeplanalto.clab.yml](topology/cafeplanalto.clab.yml), endereçamento na tabela abaixo e
+[docs/arquitetura.md](docs/arquitetura.md). Mapa do Zabbix normal: `docs/img/mapa-normal.png`.
+
+### 2. Verificação a partir da filial (4 min)
+
+Todos os comandos abaixo foram executados nesta etapa, com a saída indicada.
+
+```sh
+make test-rede
+# [ OK ] ... 7 testes, "Todos os testes passaram."
+
+docker exec clab-cafeplanalto-cliente-carga traceroute -n -w 2 -q 1 172.20.10.20
+#  1  172.20.20.1   (gateway da filial)
+#  2  10.0.0.1      (r-matriz, pela WAN)
+#  3  172.20.10.20  (web)
+
+docker exec clab-cafeplanalto-cliente-carga dig +short loja.cafeplanalto.lab
+# 172.20.10.20
+
+docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/produtos
+# JSON com os 8 cafés (ex.: "Arabica do Planalto Torra Media", preco_reais 34.9)
+
+docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/health
+# {"status":"ok","db":"ok"}   (HTTP 200)
+
+docker exec clab-cafeplanalto-cliente-carga curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"produto_id": 2, "quantidade": 1}' http://loja.cafeplanalto.lab/api/pedidos
+# HTTP 201 com o pedido (grava um pedido no banco; é uma operação normal da loja)
+```
+
+### 3. Zabbix (4 min)
+
+Interface em http://localhost:8081 (`Admin` / `zabbix`). Mostre, nesta ordem:
+
+- **Monitoring > Problems**: problemas ativos (com o lab em regime, normalmente vazio).
+- **Monitoring > Maps > Café Planalto - Topologia**: enlace WAN, switches e hosts; o link fica vermelho quando a WAN cai.
+- **Dashboards > Café Planalto - Infraestrutura**: problemas, disponibilidade, latência e perda da WAN, e o cenário web.
+- **Monitoring > Latest data**: host `r-filial`, itens SNMP e `icmppingsec` (SNMPv3 pela WAN).
+
+### 4. Prometheus e Grafana (4 min)
+
+- Prometheus em http://localhost:9091: **Status > Targets** (24 de 24 alvos `up`).
+- Grafana em http://localhost:3000, pasta **Café Planalto**:
+  - `cp-use`: método USE (host, contêineres, sondas da filial, PostgreSQL e nginx);
+  - `cp-red`: taxa, erros e latência por rota (linha de referência de 300 ms);
+  - `cp-slo`: SLOs de disponibilidade e latência, error budget e burn rate;
+  - `cp-negocio`: pedidos e faturamento;
+  - `cp-combinado`: problemas do Zabbix, latência da loja e ICMP da WAN lado a lado.
+
+### 5. Falhas ao vivo (5 min)
+
+Comandos de injeção são os do ensaio da etapa 6 (`validacao/etapa6/ensaio.py`). Antes de cada falha, confira que o
+lab está limpo (Zabbix sem problemas e caos desligado). Os tempos são os medidos no ensaio: detecção = do comando até
+o primeiro problema no Zabbix; alerta = do comando até o alerta em *firing* no Prometheus (poll de 5 s); restauração =
+do comando de restauração até o problema resolver no Zabbix.
+
+| Falha | Comando do professor (injetar) | Onde olhar primeiro | Como restaurar | Medido |
+|---|---|---|---|---|
+| F1: queda do enlace WAN | `docker exec clab-cafeplanalto-r-filial ip link set eth1 down` | **Zabbix**: problema "Enlace WAN fora" (r-matriz, Alta) e o link vermelho no mapa. **Grafana**: `cp-use`, sonda da filial sem `up` | `docker exec clab-cafeplanalto-r-filial ip link set eth1 up` | Zabbix 6,5 s; alerta `SondaFilialInacessivel` 44,6 s; restauração: Zabbix 6,4 s, Prometheus 22,5 s |
+| F2: rota estática removida | `docker exec clab-cafeplanalto-r-matriz ip route del 172.20.20.0/24` | **Zabbix**: "Filial inacessível com enlace WAN ativo" (r-matriz). O item `cp.if.oper[eth1]` continua 1, então o enlace está up. **Grafana**: `cp-use` (sonda sem série). Na matriz, `ip route` mostra a rota faltando | `docker exec clab-cafeplanalto-r-matriz ip route add 172.20.20.0/24 via 10.0.0.2` | Zabbix 18,7 s; alerta 55,0 s; restauração: Zabbix 1,7 s, Prometheus 11,2 s |
+| F3: latência e perda na WAN | `docker exec clab-cafeplanalto-r-filial tc qdisc add dev eth1 root netem delay 300ms loss 5%` | **Zabbix**: "Latência alta no enlace WAN" e "Perda de pacotes no enlace WAN" (r-filial). **Grafana**: `cp-combinado`, latência ICMP | `docker exec clab-cafeplanalto-r-filial tc qdisc del dev eth1 root` | Zabbix 18,6 s; alerta `LatenciaWanAlta` 65,8 s; restauração: Zabbix 113,7 s, Prometheus 28,2 s |
+| F4: banco parado | `docker stop clab-cafeplanalto-db` | **Zabbix**: "PostgreSQL: Service is down" (db), depois "Loja fora" (web). **Grafana**: `cp-red`, taxa de 5xx. **Loki**: `{servico="api", nivel="error"}` mostra a falha de conexão | `docker start clab-cafeplanalto-db` (a API reconecta sozinha em cerca de 8 s) | Zabbix 7,2 s; alerta `PostgresForaDoAr` 56,2 s; restauração: Zabbix 19,6 s, Prometheus 68,3 s |
+| F5: API lenta (caos) | `docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{"latencia_ms": 800}' http://localhost:8000/admin/caos` | **Zabbix**: "Loja lenta: tempo de resposta acima de 0,5 s" (web). **Grafana**: `cp-red`, "Latência p95 (total)" acima da linha de 300 ms | `docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{"latencia_ms": 0, "taxa_erro": 0}' http://localhost:8000/admin/caos` | Zabbix 41,8 s; alerta `LojaLenta` 59,2 s; restauração: Zabbix 18,6 s, Prometheus 65,1 s |
+| F6: erros na API (caos) | `docker exec clab-cafeplanalto-node-api wget -qO- --header='Content-Type: application/json' --post-data='{"taxa_erro": 0.2}' http://localhost:8000/admin/caos` | **Zabbix**: "Loja fora: cenário web falhou" (web). **Grafana**: `cp-red` (erros 5xx e taxa por rota) e `cp-slo` (orçamento de erro). **Loki**: `{servico="api"} \|= "\"status\": 500"` | mesmo comando de desligar da F5 | Zabbix 64,0 s; alerta `TaxaErrosAlta` 69,3 s; restauração: Zabbix 0,1 s, Prometheus 55,0 s |
+| F7: DNS parado | `docker stop clab-cafeplanalto-dns` | **Zabbix**: "CP DNS: loja.cafeplanalto.lab não resolve" (api) e "Loja fora" (web). **Grafana**: `cp-use`, sonda DNS (`probe_success{job="blackbox-dns"}` = 0) | `docker start clab-cafeplanalto-dns` (volta com o mesmo IP em poucos segundos) | Zabbix 5,9 s; alerta `DnsFalhando` 39,1 s; restauração: Zabbix 3,0 s, Prometheus 22,8 s |
+
+Combinações ensaiadas na etapa 6: C1 (F2 + F4 juntas: separar causa de sintoma) e C2 (F1 + F5 juntas). Os
+resultados estão em `validacao/etapa6/report.md`.
+
+Estado atual do caos (somente leitura; use antes de começar a apresentação):
+
+```sh
+docker exec clab-cafeplanalto-node-api wget -qO- http://localhost:8000/admin/caos
+# {"latencia_ms":0,"taxa_erro":0.0}
+```
+
+## Validação
+
+Cada etapa tem um relatório em `validacao/etapa<N>/report.md` (dados estruturados em `report.json`, saídas brutas em
+`evidencias/`). Resultados: PASSOU / PARCIAL / FALHOU, com a ressalva de cada PARCIAL no próprio relatório.
+
+| Etapa | Relatório | O que cobre | Resultado |
+|---|---|---|---|
+| 1 | [validacao/etapa1/report.md](validacao/etapa1/report.md) | rede, DNS interno, roteamento estático, build a frio e `make up` | 20 PASSOU, 1 PARCIAL, 0 FALHOU (21 testes) |
+| 2 | [validacao/etapa2/report.md](validacao/etapa2/report.md) | loja em três camadas (web, api, db), carga contínua da filial e reprodutibilidade | 12 PASSOU, 2 PARCIAL, 0 FALHOU (14) |
+| 3 | [validacao/etapa3/report.md](validacao/etapa3/report.md) | Zabbix 8.0 LTS: coleta, templates, triggers, dependências, mapa, cenário web, e-mail, idempotência | 17 PASSOU, 4 PARCIAL, 0 FALHOU (21) |
+| 4 | [validacao/etapa4/report.md](validacao/etapa4/report.md) | Prometheus, Alertmanager, Grafana, exporters, alertas e falhas injetadas | 16 PASSOU, 0 PARCIAL, 0 FALHOU (16) |
+| 5 | [validacao/etapa5/report.md](validacao/etapa5/report.md) | Loki e Alloy, correlação métrica→log→trace, SLOs e burn rate, Tempo e plugin Zabbix | 8 PASSOU, 3 PARCIAL, 0 FALHOU (11) |
+| 6 | [validacao/etapa6/report.md](validacao/etapa6/report.md) | ensaio das falhas F1 a F7 e das combinações C1 e C2, com tempos de detecção e restauração | 6 PASSOU, 3 PARCIAL, 0 FALHOU (9) |
+| 7 | [validacao/etapa7/recursos.json](validacao/etapa7/recursos.json) | consumo de CPU e memória por grupo, armazenamento, volume coletado e linhas de configuração | medições (sem PASSOU/FALHOU) |
+
+Os brutos da etapa 7 (20 amostras de `docker stats`) estão em `validacao/etapa7/evidencias/docker-stats/`.
+
+## Problemas conhecidos
+
+- **Tempo do `make up`.** Com as imagens prontas, `make down && make up` levou de 2 min 22 s a 9 min 31 s nas nossas medições. Suba o
+  ambiente uns 15 min antes da apresentação. O tempo
+  maior vem da descoberta LLD do Zabbix: o provisionador espera até 10 min pelos itens que os triggers usam. Não é
+  travamento; acompanhe o log. Se a rede estiver lenta, o primeiro `make up` também demora por causa do download
+  das imagens.
+- **Sem volumes.** Nenhum serviço usa volume. `make down` apaga logs, traces, métricas do Prometheus, histórico do
+  Zabbix e dos SLOs. Cada `make up` começa do zero, e a janela de 30 dias dos SLOs leva dias para encher.
+- **Portas fixas.** Prometheus em 9091 (`9091:9090` em `topology/cafeplanalto.clab.yml`), Grafana em 3000, Zabbix em
+  8081 e Alertmanager em 9093 não são configuráveis por variável. A 9090 do host já está em uso pelo `mcp-hub-proxy`
+  (outro serviço, fora do lab), por isso o Prometheus usa 9091. Para mudar a porta do Prometheus, edite a topologia
+  e também `--web.external-url=http://localhost:9091` em `images/prometheus/Dockerfile`.
+- **Loja não publicada no host.** Veja a seção Acessos. Além disso, o host tem a rota `172.20.0.0/16` para uma
+  bridge Docker de outro projeto (`br-7a9c52654cda`, link down), o que pode conflitar com a rede da loja se ela
+  for publicada. Não alterei isso.
+- **Alertas de janela longa ficam ativos por horas.** Os alertas de ticket de burn rate (janelas de 1 dia/2 h e
+  3 dias/6 h) continuam em *firing* por horas depois de um ensaio, porque o laboratório tem pouco histórico e um erro
+  curto ainda pesa nas janelas longas. Eles repetem a cada 24 h. O orçamento de 30 dias também começa negativo após os
+  ensaios.
+- **Senha SMTP em `docker inspect` do Alertmanager (lab).** O entrypoint grava a senha em arquivo e a remove do
+  ambiente do processo, mas a variável chega ao contêiner pelo env-file do Containerlab. Por isso ela tende a aparecer
+  na configuração do contêiner, e `docker inspect` pode mostrá-la. Não verifiquei com `docker inspect` nesta etapa (regra
+  da etapa 7). Use uma senha descartável de laboratório.
+- **Senhas de laboratório no repositório.** `Admin`/`zabbix` (Zabbix e plugin do Grafana), `loja`/`loja` (PostgreSQL),
+  `ZbxMonitor2026` (usuário de monitoramento) e a senha do roteador. São padrões para o laboratório. Não use fora dele.
+- **NVPS do Zabbix não medido diretamente.** O item `zabbix[requiredperformance]` do template de saúde do proxy não tem
+  dados neste lab. A estimativa é de 6,5 valores por segundo, somando 1/intervalo dos itens com intervalo próprio.
+  Não inclui os itens dependentes (262), que recebem valores do mestre, então o valor real é maior.
+- **Traces e logs: captura de dois links.** O link "Abrir trace no Tempo" dentro da linha do Loki e o botão
+  "Logs for this span" estão configurados e foram validados pelas APIs, mas não tiveram captura de tela (ver etapa 5).
 
 ## Endereçamento (resumo)
 
@@ -89,7 +303,8 @@ Loja em três camadas, com um cliente de carga na filial:
 | db | 172.20.10.22 (ns-db) | PostgreSQL 16 com o esquema e 8 cafés de exemplo |
 | cliente-carga | 172.20.20.20 (filial) | k6 em loop, cerca de 10 req/s pela WAN |
 
-A loja fica em `http://loja.cafeplanalto.lab/` (ou `http://172.20.10.20/`).
+A loja fica em `http://loja.cafeplanalto.lab/` (ou `http://172.20.10.20/`) dentro do lab, a partir de um
+contêiner (por exemplo `cliente-carga`). Ela não é publicada no host (ver Acessos).
 
 ### Endpoints
 

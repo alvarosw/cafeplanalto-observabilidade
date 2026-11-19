@@ -1,0 +1,353 @@
+{
+  "coleta": {
+    "inicio": "2026-11-19T10:41:43Z",
+    "fim": "2026-11-19T10:46:33Z",
+    "amostras": 20,
+    "intervalo_s": 15,
+    "duracao_s": 300,
+    "fonte": "docker stats --no-stream (script validacao/etapa7/evidencias/docker-stats/coleta.sh); brutos em amostra-NN.jsonl",
+    "cpu": "% de um nucleo, como o docker stats (pode passar de 100 em multinucleo)",
+    "memoria": "MemUsage do docker stats (uso menos cache inativo), MiB",
+    "p95": "nearest-rank sobre as 20 amostras (posto 19); p95 do grupo = p95 da soma dos contineres em cada amostra",
+    "escopo": "31 contineres clab-cafeplanalto-*; excluidos contineres de outros projetos no mesmo host (n8n, financas, mcp-hub-*, clab-tstenv-t1)",
+    "carga": "lab em regime, com cliente-carga (k6) ativo e sem falhas injetadas durante a coleta"
+  },
+  "grupos": {
+    "zabbix": {
+      "descricao": "zabbix-server, zabbix-web, zabbix-db, zabbix-proxy (proxy-filial), zbx-agent-api, zbx-agent-web e os agentes ns-dns e ns-db (rodam o agente Zabbix e sao donos dos netns de dns e db)",
+      "cpu_media_pct": 6.14,
+      "cpu_p95_pct": 9.24,
+      "mem_media_mib": 466.7,
+      "mem_p95_mib": 467.3,
+      "conteineres_n": 8,
+      "conteineres": [
+        "zabbix-server",
+        "zabbix-web",
+        "zabbix-db",
+        "zabbix-proxy",
+        "zbx-agent-api",
+        "zbx-agent-web",
+        "ns-dns",
+        "ns-db"
+      ],
+      "por_conteiner": [
+        {
+          "nome": "zabbix-server",
+          "cpu_media_pct": 2.0,
+          "cpu_p95_pct": 2.94,
+          "mem_media_mib": 77.5
+        },
+        {
+          "nome": "zabbix-web",
+          "cpu_media_pct": 0.01,
+          "cpu_p95_pct": 0.01,
+          "mem_media_mib": 75.2
+        },
+        {
+          "nome": "zabbix-db",
+          "cpu_media_pct": 1.1,
+          "cpu_p95_pct": 4.44,
+          "mem_media_mib": 182.9
+        },
+        {
+          "nome": "zabbix-proxy",
+          "cpu_media_pct": 0.95,
+          "cpu_p95_pct": 1.57,
+          "mem_media_mib": 60.0
+        },
+        {
+          "nome": "zbx-agent-api",
+          "cpu_media_pct": 0.35,
+          "cpu_p95_pct": 1.27,
+          "mem_media_mib": 14.9
+        },
+        {
+          "nome": "zbx-agent-web",
+          "cpu_media_pct": 0.49,
+          "cpu_p95_pct": 1.55,
+          "mem_media_mib": 14.4
+        },
+        {
+          "nome": "ns-dns",
+          "cpu_media_pct": 0.72,
+          "cpu_p95_pct": 1.38,
+          "mem_media_mib": 14.1
+        },
+        {
+          "nome": "ns-db",
+          "cpu_media_pct": 0.51,
+          "cpu_p95_pct": 1.25,
+          "mem_media_mib": 27.7
+        }
+      ]
+    },
+    "prometheus_grafana": {
+      "descricao": "prometheus, alertmanager, grafana, cadvisor, postgres-exporter, nginx-exporter, sonda (blackbox), node-* (node_exporter em 6 sidecars)",
+      "cpu_media_pct": 32.12,
+      "cpu_p95_pct": 57.02,
+      "mem_media_mib": 1056.4,
+      "mem_p95_mib": 1082.4,
+      "conteineres_n": 13,
+      "conteineres": [
+        "prometheus",
+        "alertmanager",
+        "grafana",
+        "cadvisor",
+        "postgres-exporter",
+        "nginx-exporter",
+        "sonda",
+        "node-db",
+        "node-api",
+        "node-r-matriz",
+        "node-r-filial",
+        "node-web",
+        "node-dns"
+      ],
+      "por_conteiner": [
+        {
+          "nome": "prometheus",
+          "cpu_media_pct": 1.04,
+          "cpu_p95_pct": 1.75,
+          "mem_media_mib": 398.1
+        },
+        {
+          "nome": "alertmanager",
+          "cpu_media_pct": 0.21,
+          "cpu_p95_pct": 0.53,
+          "mem_media_mib": 31.4
+        },
+        {
+          "nome": "grafana",
+          "cpu_media_pct": 0.67,
+          "cpu_p95_pct": 0.82,
+          "mem_media_mib": 166.2
+        },
+        {
+          "nome": "cadvisor",
+          "cpu_media_pct": 29.21,
+          "cpu_p95_pct": 54.29,
+          "mem_media_mib": 293.4
+        },
+        {
+          "nome": "postgres-exporter",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 15.0
+        },
+        {
+          "nome": "nginx-exporter",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 21.4
+        },
+        {
+          "nome": "sonda",
+          "cpu_media_pct": 0.98,
+          "cpu_p95_pct": 1.64,
+          "mem_media_mib": 29.9
+        },
+        {
+          "nome": "node-db",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 16.5
+        },
+        {
+          "nome": "node-api",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 16.8
+        },
+        {
+          "nome": "node-r-matriz",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 16.7
+        },
+        {
+          "nome": "node-r-filial",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 17.3
+        },
+        {
+          "nome": "node-web",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 17.2
+        },
+        {
+          "nome": "node-dns",
+          "cpu_media_pct": 0.0,
+          "cpu_p95_pct": 0.0,
+          "mem_media_mib": 16.5
+        }
+      ]
+    },
+    "observabilidade_estendida": {
+      "descricao": "loki, alloy, tempo",
+      "cpu_media_pct": 5.06,
+      "cpu_p95_pct": 6.22,
+      "mem_media_mib": 555.8,
+      "mem_p95_mib": 635.3,
+      "conteineres_n": 3,
+      "conteineres": [
+        "loki",
+        "alloy",
+        "tempo"
+      ],
+      "por_conteiner": [
+        {
+          "nome": "loki",
+          "cpu_media_pct": 2.21,
+          "cpu_p95_pct": 3.18,
+          "mem_media_mib": 158.0
+        },
+        {
+          "nome": "alloy",
+          "cpu_media_pct": 2.07,
+          "cpu_p95_pct": 2.8,
+          "mem_media_mib": 83.9
+        },
+        {
+          "nome": "tempo",
+          "cpu_media_pct": 0.78,
+          "cpu_p95_pct": 1.23,
+          "mem_media_mib": 313.9
+        }
+      ]
+    },
+    "aplicacao_rede": {
+      "descricao": "r-matriz, r-filial, dns, web, api, db (servico no netns dos ns-*), cliente-carga",
+      "cpu_media_pct": 31.16,
+      "cpu_p95_pct": 39.45,
+      "mem_media_mib": 226.0,
+      "mem_p95_mib": 226.2,
+      "conteineres_n": 7,
+      "conteineres": [
+        "r-matriz",
+        "r-filial",
+        "dns",
+        "web",
+        "api",
+        "db",
+        "cliente-carga"
+      ],
+      "por_conteiner": [
+        {
+          "nome": "r-matriz",
+          "cpu_media_pct": 3.48,
+          "cpu_p95_pct": 4.6,
+          "mem_media_mib": 5.4
+        },
+        {
+          "nome": "r-filial",
+          "cpu_media_pct": 3.45,
+          "cpu_p95_pct": 6.06,
+          "mem_media_mib": 5.8
+        },
+        {
+          "nome": "dns",
+          "cpu_media_pct": 1.81,
+          "cpu_p95_pct": 2.07,
+          "mem_media_mib": 38.2
+        },
+        {
+          "nome": "web",
+          "cpu_media_pct": 1.39,
+          "cpu_p95_pct": 1.61,
+          "mem_media_mib": 17.4
+        },
+        {
+          "nome": "api",
+          "cpu_media_pct": 13.64,
+          "cpu_p95_pct": 19.94,
+          "mem_media_mib": 67.9
+        },
+        {
+          "nome": "db",
+          "cpu_media_pct": 1.15,
+          "cpu_p95_pct": 1.4,
+          "mem_media_mib": 40.4
+        },
+        {
+          "nome": "cliente-carga",
+          "cpu_media_pct": 6.25,
+          "cpu_p95_pct": 10.21,
+          "mem_media_mib": 51.0
+        }
+      ]
+    }
+  },
+  "total_lab": {
+    "cpu_media_pct": 74.48,
+    "cpu_p95_pct": 95.59,
+    "mem_media_mib": 2304.8,
+    "mem_p95_mib": 2410.5
+  },
+  "armazenamento": {
+    "prometheus_tsdb": {
+      "caminho": "/prometheus (--storage.tsdb.path, images/prometheus/Dockerfile)",
+      "bytes": 103325884,
+      "retencao": "30d"
+    },
+    "zabbix_banco": {
+      "banco": "zabbix (PostgreSQL 16, usuario zabbix, no contêiner zabbix-db)",
+      "bytes": 96721943,
+      "pretty": "92 MB"
+    },
+    "loki": {
+      "caminho": "/loki (path_prefix)",
+      "bytes": 14491870,
+      "retencao": "168h"
+    },
+    "tempo": {
+      "caminho": "/var/tempo (wal e blocks)",
+      "bytes": 104107235,
+      "retencao": "168h"
+    },
+    "imagens_cafeplanalto": {
+      "n_imagens": 21,
+      "soma_virtual_mb_aprox": 5563,
+      "observacao": "soma simples dos tamanhos de docker images; camadas base compartilhadas contam mais de uma vez"
+    },
+    "camada_gravavel_conteineres_mb": 180.0,
+    "host_docker": "docker system df do host inteiro (inclui outros projetos): imagens 24.97 GB, volumes 8.38 GB, contineres 1.06 GB; nao atribuivel so ao lab",
+    "crescimento": "lab no ar ha ~3 h (27 contineres, 'Up 3 hours'); db e dns foram reiniciados por ensaios (Up 18 min e 27 min). Taxa de crescimento = bytes / tempo de lab no ar; dado parcial, nao extrapolar sem mais horas de coleta"
+  },
+  "volume": {
+    "prometheus_series_ativas": 40514,
+    "prometheus_amostras_s": 1200.2,
+    "prometheus_alvos_up": "24 de 24 (count(up) = 24)",
+    "zabbix_itens_ativos": 524,
+    "zabbix_itens_dependentes": 262,
+    "zabbix_hosts_ativos": 10,
+    "zabbix_nvps": "nao medido diretamente: zabbix[requiredperformance] nao tem dados nos hosts do lab (itens do template Zabbix proxy health, lastclock 0). Estimativa: soma de 1/intervalo dos itens com intervalo proprio = 6.5 NVPS (sem contar valores dos itens dependentes, que recebem valores do mestre; o NVPS real e maior)",
+    "zabbix_nvps_estimado": 6.5
+  },
+  "config_linhas": {
+    "_regra": "wc -l de arquivos .yml, .yaml, .json, .tmpl e .alloy no diretorio (sem codigo .py nem .sh)",
+    "zabbix": 3577,
+    "zabbix_observacao": "zabbix/config (3a e 3b). zabbix/export (gerado por make zabbix-export) tem 3203 linhas e nao entra",
+    "prometheus": 529,
+    "alertmanager": 71,
+    "grafana": 6426,
+    "grafana_detalhe": {
+      "provisionamento_yml_json": 106,
+      "dashboards_json": 6320
+    },
+    "loki": 46,
+    "tempo": 33,
+    "alloy": 91,
+    "sonda": 30
+  },
+  "lab_no_ar": "27 contineres 'Up 3 hours' (desde ~07:40 UTC); db 'Up 18 minutes' e dns 'Up 27 minutes' (reiniciados por ensaios), zabbix-web healthy e cadvisor healthy",
+  "host": {
+    "so": "Debian GNU/Linux 13 (trixie), x86_64",
+    "vcpus": 4,
+    "ram_total_mib": 11854,
+    "ram_usada_lab_mais_outros_mib": 5798,
+    "swap_usada_mib": 2,
+    "observacao": "RAM usada no host inclui outros projetos (n8n, financas, mcp-hub) e cache"
+  }
+}

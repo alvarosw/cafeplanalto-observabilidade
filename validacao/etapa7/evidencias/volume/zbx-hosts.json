@@ -1,0 +1,46 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "hostid": "10831",
+   "host": "zabbix-server"
+  },
+  {
+   "hostid": "10830",
+   "host": "filial-local"
+  },
+  {
+   "hostid": "10822",
+   "host": "dns"
+  },
+  {
+   "hostid": "10823",
+   "host": "web"
+  },
+  {
+   "hostid": "10824",
+   "host": "api"
+  },
+  {
+   "hostid": "10825",
+   "host": "db"
+  },
+  {
+   "hostid": "10826",
+   "host": "r-matriz"
+  },
+  {
+   "hostid": "10827",
+   "host": "r-filial"
+  },
+  {
+   "hostid": "10828",
+   "host": "cliente-carga"
+  },
+  {
+   "hostid": "10829",
+   "host": "sonda"
+  }
+ ],
+ "id": 1
+}

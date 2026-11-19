@@ -1,0 +1,42 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "40185",
+   "key_": "requiredperformance",
+   "hosts": [
+    {
+     "hostid": "10262",
+     "host": "Remote Zabbix proxy health"
+    }
+   ],
+   "lastclock": "0",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "49230",
+   "key_": "requiredperformance",
+   "hosts": [
+    {
+     "hostid": "10660",
+     "host": "Zabbix proxy health by Zabbix agent"
+    }
+   ],
+   "lastclock": "0",
+   "lastvalue": "0"
+  },
+  {
+   "itemid": "49277",
+   "key_": "requiredperformance",
+   "hosts": [
+    {
+     "hostid": "10661",
+     "host": "Zabbix proxy health by Zabbix agent active"
+    }
+   ],
+   "lastclock": "0",
+   "lastvalue": "0"
+  }
+ ],
+ "id": 1
+}

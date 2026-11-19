@@ -1,0 +1,3150 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "72605",
+   "key_": "net.tcp.service[http,172.20.10.20,80]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72640",
+   "key_": "net.tcp.service[http,,8000]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72658",
+   "key_": "net.if.get.out.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72659",
+   "key_": "net.if.get.out.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72660",
+   "key_": "net.if.get.in[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72661",
+   "key_": "net.if.get.in.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72662",
+   "key_": "net.if.get.in.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72684",
+   "key_": "net.if.get.out[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72685",
+   "key_": "net.if.get.out.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72686",
+   "key_": "net.if.get.out.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72687",
+   "key_": "net.if.get.in[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72688",
+   "key_": "net.if.get.in.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72689",
+   "key_": "net.if.get.in.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72726",
+   "key_": "net.if.get.out.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72727",
+   "key_": "net.if.get.out.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72728",
+   "key_": "net.if.get.in[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72729",
+   "key_": "net.if.get.in.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72730",
+   "key_": "net.if.get.in.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72870",
+   "key_": "net.if.get.in.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72871",
+   "key_": "net.if.get.in.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72165",
+   "key_": "system.users.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72230",
+   "key_": "vm.memory.size[available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72231",
+   "key_": "vm.memory.size[pavailable]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72128",
+   "key_": "agent.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72129",
+   "key_": "agent.ping",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72130",
+   "key_": "agent.variant",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72131",
+   "key_": "agent.version",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72132",
+   "key_": "kernel.maxfiles",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72133",
+   "key_": "kernel.maxproc",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72134",
+   "key_": "kernel.openfiles",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72135",
+   "key_": "net.if.get",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72136",
+   "key_": "proc.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72137",
+   "key_": "proc.num[,,run]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72138",
+   "key_": "system.boottime",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72139",
+   "key_": "system.cpu.intr",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72140",
+   "key_": "system.cpu.load[all,avg15]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72232",
+   "key_": "vm.memory.size[total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72141",
+   "key_": "system.cpu.load[all,avg1]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72142",
+   "key_": "system.cpu.load[all,avg5]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72143",
+   "key_": "system.cpu.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72144",
+   "key_": "system.cpu.switches",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72145",
+   "key_": "system.cpu.util[,guest]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72146",
+   "key_": "system.cpu.util[,guest_nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72147",
+   "key_": "system.cpu.util[,idle]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72148",
+   "key_": "system.cpu.util[,interrupt]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72149",
+   "key_": "system.cpu.util[,iowait]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72150",
+   "key_": "system.cpu.util[,nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72151",
+   "key_": "system.cpu.util[,softirq]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72152",
+   "key_": "system.cpu.util[,steal]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72153",
+   "key_": "system.cpu.util[,system]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72154",
+   "key_": "system.cpu.util[,user]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72155",
+   "key_": "system.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72156",
+   "key_": "system.localtime",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72157",
+   "key_": "system.sw.arch",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72158",
+   "key_": "system.sw.os",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72159",
+   "key_": "system.sw.packages.get",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72160",
+   "key_": "system.swap.size[,free]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72161",
+   "key_": "system.swap.size[,pfree]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72162",
+   "key_": "system.swap.size[,total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72163",
+   "key_": "system.uname",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72164",
+   "key_": "system.uptime",
+   "delay": "30s",
+   "status": "0"
+  },
+  {
+   "itemid": "72166",
+   "key_": "vfs.dev.get[disk_stats,.*]",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72167",
+   "key_": "vfs.file.cksum[/etc/passwd,sha256]",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72168",
+   "key_": "vm.memory.size[available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72169",
+   "key_": "vm.memory.size[pavailable]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72170",
+   "key_": "vm.memory.size[total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72171",
+   "key_": "zabbix[host,agent,available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72172",
+   "key_": "system.cpu.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72173",
+   "key_": "vm.memory.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72256",
+   "key_": "nginx.connections.writing",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72207",
+   "key_": "web.page.get[\"{$NGINX.STUB_STATUS.HOST}\",\"{$NGINX.STUB_STATUS.PATH}\",\"{$NGINX.STUB_STATUS.PORT}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72208",
+   "key_": "net.tcp.service.perf[http,\"{$NGINX.STUB_STATUS.HOST}\",\"{$NGINX.STUB_STATUS.PORT}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72209",
+   "key_": "net.tcp.service[http,\"{$NGINX.STUB_STATUS.HOST}\",\"{$NGINX.STUB_STATUS.PORT}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72210",
+   "key_": "proc.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72211",
+   "key_": "proc.num[,,run]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72212",
+   "key_": "system.boottime",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72213",
+   "key_": "system.swap.size[,free]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72214",
+   "key_": "system.cpu.util[,system]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72215",
+   "key_": "system.cpu.intr",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72216",
+   "key_": "agent.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72217",
+   "key_": "system.cpu.util[,user]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72218",
+   "key_": "system.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72219",
+   "key_": "system.localtime",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72220",
+   "key_": "system.sw.arch",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72221",
+   "key_": "system.sw.os",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72222",
+   "key_": "system.sw.packages.get",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72223",
+   "key_": "system.swap.size[,pfree]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72224",
+   "key_": "agent.ping",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72225",
+   "key_": "system.swap.size[,total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72226",
+   "key_": "system.uname",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72227",
+   "key_": "system.uptime",
+   "delay": "30s",
+   "status": "0"
+  },
+  {
+   "itemid": "72228",
+   "key_": "system.users.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72229",
+   "key_": "vfs.file.cksum[/etc/passwd,sha256]",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72233",
+   "key_": "system.cpu.util[,steal]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72234",
+   "key_": "system.cpu.util[,softirq]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72235",
+   "key_": "system.cpu.util[,nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72236",
+   "key_": "system.cpu.load[all,avg1]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72237",
+   "key_": "agent.version",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72238",
+   "key_": "kernel.maxfiles",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72239",
+   "key_": "kernel.maxproc",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72240",
+   "key_": "system.cpu.load[all,avg5]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72241",
+   "key_": "system.cpu.util[,iowait]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72242",
+   "key_": "system.cpu.load[all,avg15]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72243",
+   "key_": "system.cpu.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72244",
+   "key_": "system.cpu.switches",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72245",
+   "key_": "system.cpu.util[,guest]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72246",
+   "key_": "system.cpu.util[,guest_nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72247",
+   "key_": "system.cpu.util[,idle]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72248",
+   "key_": "system.cpu.util[,interrupt]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72249",
+   "key_": "zabbix[host,agent,available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72250",
+   "key_": "proc.get[{$NGINX.PROCESS.NAME.PARAMETER},,,summary]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72251",
+   "key_": "agent.variant",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72252",
+   "key_": "kernel.openfiles",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72253",
+   "key_": "net.if.get",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72254",
+   "key_": "vfs.dev.get[disk_stats,.*]",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72255",
+   "key_": "nginx.connections.waiting",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72257",
+   "key_": "nginx.connections.active",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72258",
+   "key_": "nginx.connections.reading",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72259",
+   "key_": "nginx.connections.handled.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72260",
+   "key_": "nginx.connections.dropped.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72261",
+   "key_": "nginx.connections.accepted.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72262",
+   "key_": "nginx.requests.total.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72263",
+   "key_": "nginx.requests.total",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72264",
+   "key_": "nginx.version",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72265",
+   "key_": "system.cpu.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72266",
+   "key_": "vm.memory.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72307",
+   "key_": "proc.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72308",
+   "key_": "proc.num[,,run]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72309",
+   "key_": "system.boottime",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72310",
+   "key_": "system.swap.size[,free]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72311",
+   "key_": "system.cpu.util[,system]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72312",
+   "key_": "system.cpu.intr",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72313",
+   "key_": "agent.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72314",
+   "key_": "system.cpu.util[,user]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72315",
+   "key_": "system.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72316",
+   "key_": "system.localtime",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72317",
+   "key_": "system.sw.arch",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72318",
+   "key_": "system.sw.os",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72319",
+   "key_": "system.sw.packages.get",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72320",
+   "key_": "system.swap.size[,pfree]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72321",
+   "key_": "agent.ping",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72322",
+   "key_": "system.swap.size[,total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72323",
+   "key_": "system.uname",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72324",
+   "key_": "system.uptime",
+   "delay": "30s",
+   "status": "0"
+  },
+  {
+   "itemid": "72325",
+   "key_": "system.users.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72326",
+   "key_": "vfs.file.cksum[/etc/passwd,sha256]",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72327",
+   "key_": "vm.memory.size[available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72328",
+   "key_": "vm.memory.size[pavailable]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72329",
+   "key_": "vm.memory.size[total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72330",
+   "key_": "system.cpu.util[,steal]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72331",
+   "key_": "system.cpu.util[,softirq]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72332",
+   "key_": "system.cpu.util[,nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72333",
+   "key_": "system.cpu.load[all,avg1]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72334",
+   "key_": "agent.version",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72335",
+   "key_": "kernel.maxfiles",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72336",
+   "key_": "kernel.maxproc",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72337",
+   "key_": "system.cpu.load[all,avg5]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72338",
+   "key_": "system.cpu.util[,iowait]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72339",
+   "key_": "system.cpu.load[all,avg15]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72340",
+   "key_": "system.cpu.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72341",
+   "key_": "system.cpu.switches",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72342",
+   "key_": "system.cpu.util[,guest]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72343",
+   "key_": "system.cpu.util[,guest_nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72344",
+   "key_": "system.cpu.util[,idle]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72345",
+   "key_": "system.cpu.util[,interrupt]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72346",
+   "key_": "zabbix[host,agent,available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72347",
+   "key_": "agent.variant",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72348",
+   "key_": "kernel.openfiles",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72349",
+   "key_": "net.if.get",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72350",
+   "key_": "vfs.dev.get[disk_stats,.*]",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72351",
+   "key_": "net.dns[172.20.10.10,loja.cafeplanalto.lab,A,2,1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72352",
+   "key_": "system.cpu.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72353",
+   "key_": "vm.memory.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72387",
+   "key_": "proc.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72388",
+   "key_": "proc.num[,,run]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72389",
+   "key_": "system.boottime",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72390",
+   "key_": "system.swap.size[,free]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72391",
+   "key_": "system.cpu.util[,system]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72392",
+   "key_": "system.cpu.intr",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72393",
+   "key_": "agent.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72394",
+   "key_": "system.cpu.util[,user]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72395",
+   "key_": "system.hostname",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72396",
+   "key_": "system.localtime",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72397",
+   "key_": "system.sw.arch",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72398",
+   "key_": "system.sw.os",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72399",
+   "key_": "system.sw.packages.get",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72400",
+   "key_": "system.swap.size[,pfree]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72401",
+   "key_": "agent.ping",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72402",
+   "key_": "system.swap.size[,total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72403",
+   "key_": "system.uname",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72404",
+   "key_": "system.uptime",
+   "delay": "30s",
+   "status": "0"
+  },
+  {
+   "itemid": "72405",
+   "key_": "system.users.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72406",
+   "key_": "vfs.file.cksum[/etc/passwd,sha256]",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72407",
+   "key_": "vm.memory.size[available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72408",
+   "key_": "vm.memory.size[pavailable]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72409",
+   "key_": "vm.memory.size[total]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72410",
+   "key_": "system.cpu.util[,steal]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72411",
+   "key_": "system.cpu.util[,softirq]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72412",
+   "key_": "system.cpu.util[,nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72413",
+   "key_": "system.cpu.load[all,avg1]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72414",
+   "key_": "agent.version",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72415",
+   "key_": "kernel.maxfiles",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72416",
+   "key_": "kernel.maxproc",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72417",
+   "key_": "system.cpu.load[all,avg5]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72418",
+   "key_": "system.cpu.util[,iowait]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72419",
+   "key_": "system.cpu.load[all,avg15]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72420",
+   "key_": "system.cpu.num",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72421",
+   "key_": "system.cpu.switches",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72422",
+   "key_": "system.cpu.util[,guest]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72423",
+   "key_": "system.cpu.util[,guest_nice]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72424",
+   "key_": "system.cpu.util[,idle]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72425",
+   "key_": "system.cpu.util[,interrupt]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72426",
+   "key_": "zabbix[host,agent,available]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72427",
+   "key_": "agent.variant",
+   "delay": "1h",
+   "status": "0"
+  },
+  {
+   "itemid": "72428",
+   "key_": "kernel.openfiles",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72429",
+   "key_": "net.if.get",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72430",
+   "key_": "vfs.dev.get[disk_stats,.*]",
+   "delay": "3m",
+   "status": "0"
+  },
+  {
+   "itemid": "72431",
+   "key_": "pgsql.archive[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72432",
+   "key_": "pgsql.autovacuum.count[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72433",
+   "key_": "pgsql.bgwriter[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72434",
+   "key_": "pgsql.cache.hit",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72435",
+   "key_": "pgsql.connections[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72437",
+   "key_": "pgsql.dbstat.sum[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72438",
+   "key_": "pgsql.dbstat[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72439",
+   "key_": "pgsql.locks[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72440",
+   "key_": "pgsql.oldest.xid[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72441",
+   "key_": "pgsql.ping[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72442",
+   "key_": "pgsql.queries[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\",\"{$PG.QUERY_ETIME.MAX.WARN}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72443",
+   "key_": "pgsql.replication.count[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72444",
+   "key_": "pgsql.replication.lag.b[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72445",
+   "key_": "pgsql.replication.lag.sec[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72446",
+   "key_": "pgsql.replication.process[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72447",
+   "key_": "pgsql.replication.recovery_role[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72448",
+   "key_": "pgsql.replication.status[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72449",
+   "key_": "pgsql.uptime[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72450",
+   "key_": "pgsql.version[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "15m",
+   "status": "0"
+  },
+  {
+   "itemid": "72451",
+   "key_": "pgsql.wal.stat[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"{$PG.DATABASE}\"]",
+   "delay": "5m",
+   "status": "0"
+  },
+  {
+   "itemid": "72452",
+   "key_": "system.cpu.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72453",
+   "key_": "vm.memory.util",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72454",
+   "key_": "pgsql.archive.count_archived_files",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72455",
+   "key_": "pgsql.archive.count_files_to_archive",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72456",
+   "key_": "pgsql.archive.failed_trying_to_archive",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72457",
+   "key_": "pgsql.archive.size_files_to_archive",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72458",
+   "key_": "pgsql.bgwriter.buffers_alloc.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72459",
+   "key_": "pgsql.bgwriter.buffers_backend.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72460",
+   "key_": "pgsql.bgwriter.buffers_backend_fsync.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72461",
+   "key_": "pgsql.bgwriter.buffers_checkpoint.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72462",
+   "key_": "pgsql.bgwriter.buffers_clean.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72463",
+   "key_": "pgsql.bgwriter.checkpoints_req.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72464",
+   "key_": "pgsql.bgwriter.checkpoints_timed.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72465",
+   "key_": "pgsql.bgwriter.checkpoint_sync_time.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72466",
+   "key_": "pgsql.bgwriter.checkpoint_write_time.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72467",
+   "key_": "pgsql.bgwriter.maxwritten_clean.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72468",
+   "key_": "pgsql.dbstat.sum.blk_read_time",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72469",
+   "key_": "pgsql.dbstat.sum.blks_hit.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72470",
+   "key_": "pgsql.dbstat.sum.blks_read.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72471",
+   "key_": "pgsql.dbstat.sum.blk_write_time",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72472",
+   "key_": "pgsql.dbstat.sum.checksum_failures.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72473",
+   "key_": "pgsql.dbstat.sum.conflicts.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72474",
+   "key_": "pgsql.dbstat.sum.deadlocks.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72475",
+   "key_": "pgsql.dbstat.sum.numbackends",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72476",
+   "key_": "pgsql.dbstat.sum.temp_bytes.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72477",
+   "key_": "pgsql.dbstat.sum.temp_files.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72478",
+   "key_": "pgsql.dbstat.sum.tup_deleted.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72479",
+   "key_": "pgsql.dbstat.sum.tup_fetched.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72480",
+   "key_": "pgsql.dbstat.sum.tup_inserted.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72481",
+   "key_": "pgsql.dbstat.sum.tup_returned.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72482",
+   "key_": "pgsql.dbstat.sum.tup_updated.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72483",
+   "key_": "pgsql.dbstat.sum.xact_commit.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72484",
+   "key_": "pgsql.dbstat.sum.xact_rollback.rate",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72485",
+   "key_": "pgsql.connections.sum.active",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72486",
+   "key_": "pgsql.connections.sum.disabled",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72487",
+   "key_": "pgsql.connections.sum.fastpath_function_call",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72488",
+   "key_": "pgsql.connections.sum.idle",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72489",
+   "key_": "pgsql.connections.sum.idle_in_transaction",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72490",
+   "key_": "pgsql.connections.sum.idle_in_transaction_aborted",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72491",
+   "key_": "pgsql.connections.sum.prepared",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72492",
+   "key_": "pgsql.connections.sum.total",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72493",
+   "key_": "pgsql.connections.sum.total_pct",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72494",
+   "key_": "pgsql.connections.sum.waiting",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72495",
+   "key_": "pgsql.wal.count",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72496",
+   "key_": "pgsql.wal.receive",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72497",
+   "key_": "pgsql.wal.write",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72578",
+   "key_": "icmpping",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72579",
+   "key_": "icmppingloss",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72580",
+   "key_": "icmppingsec",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72587",
+   "key_": "icmpping",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72588",
+   "key_": "icmppingloss",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72589",
+   "key_": "icmppingsec",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72596",
+   "key_": "icmpping",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72597",
+   "key_": "icmppingloss",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72598",
+   "key_": "icmppingsec",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72599",
+   "key_": "icmpping",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72600",
+   "key_": "icmppingloss",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72601",
+   "key_": "icmppingsec",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72602",
+   "key_": "icmpping[172.20.20.1]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72603",
+   "key_": "icmpping[172.20.20.20]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72604",
+   "key_": "icmpping[172.20.20.30]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72675",
+   "key_": "net.if.get.config[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72676",
+   "key_": "net.if.get.type[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72677",
+   "key_": "net.if.get.speed[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72678",
+   "key_": "net.if.get.operstate[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72679",
+   "key_": "net.if.get.config[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72680",
+   "key_": "net.if.get.type[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72681",
+   "key_": "net.if.get.speed[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72682",
+   "key_": "net.if.get.operstate[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72683",
+   "key_": "net.if.get.values[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72639",
+   "key_": "zabbix[proxy,proxy-filial,lastaccess]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72641",
+   "key_": "net.if.get.config[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72642",
+   "key_": "net.if.get.type[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72643",
+   "key_": "net.if.get.speed[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72644",
+   "key_": "net.if.get.operstate[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72645",
+   "key_": "net.if.get.config[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72646",
+   "key_": "net.if.get.type[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72647",
+   "key_": "net.if.get.speed[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72648",
+   "key_": "net.if.get.operstate[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72649",
+   "key_": "net.if.get.values[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72650",
+   "key_": "net.if.get.out[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72651",
+   "key_": "net.if.get.out.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72652",
+   "key_": "net.if.get.out.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72653",
+   "key_": "net.if.get.in[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72654",
+   "key_": "net.if.get.in.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72655",
+   "key_": "net.if.get.in.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72656",
+   "key_": "net.if.get.values[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72657",
+   "key_": "net.if.get.out[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72663",
+   "key_": "vfs.dev.read.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72664",
+   "key_": "vfs.dev.write.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72665",
+   "key_": "vfs.file.contents[/sys/block/sda/stat]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72666",
+   "key_": "vfs.dev.write.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72667",
+   "key_": "vfs.dev.read.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72668",
+   "key_": "vfs.dev.queue_size[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72669",
+   "key_": "vfs.dev.stats[\"sda\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72670",
+   "key_": "vfs.dev.write[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72671",
+   "key_": "vfs.dev.read[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72672",
+   "key_": "vfs.dev.write.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72673",
+   "key_": "vfs.dev.util[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72674",
+   "key_": "vfs.dev.read.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72697",
+   "key_": "vfs.dev.read.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72698",
+   "key_": "vfs.dev.write.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72699",
+   "key_": "vfs.file.contents[/sys/block/sda/stat]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72700",
+   "key_": "vfs.dev.write.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72701",
+   "key_": "vfs.dev.read.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72702",
+   "key_": "vfs.dev.queue_size[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72703",
+   "key_": "vfs.dev.stats[\"sda\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72704",
+   "key_": "vfs.dev.write[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72690",
+   "key_": "net.if.get.values[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72691",
+   "key_": "net.if.get.out[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72692",
+   "key_": "net.if.get.out.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72693",
+   "key_": "net.if.get.out.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72694",
+   "key_": "net.if.get.in[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72695",
+   "key_": "net.if.get.in.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72696",
+   "key_": "net.if.get.in.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72709",
+   "key_": "net.if.get.config[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72710",
+   "key_": "net.if.get.type[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72711",
+   "key_": "net.if.get.speed[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72712",
+   "key_": "net.if.get.operstate[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72713",
+   "key_": "net.if.get.config[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72714",
+   "key_": "net.if.get.type[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72715",
+   "key_": "net.if.get.speed[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72716",
+   "key_": "net.if.get.operstate[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72717",
+   "key_": "net.if.get.values[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72718",
+   "key_": "net.if.get.out[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72719",
+   "key_": "net.if.get.out.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72720",
+   "key_": "net.if.get.out.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72721",
+   "key_": "net.if.get.in[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72722",
+   "key_": "net.if.get.in.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72723",
+   "key_": "net.if.get.in.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72724",
+   "key_": "net.if.get.values[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72725",
+   "key_": "net.if.get.out[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72705",
+   "key_": "vfs.dev.read[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72706",
+   "key_": "vfs.dev.write.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72707",
+   "key_": "vfs.dev.util[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72708",
+   "key_": "vfs.dev.read.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72828",
+   "key_": "cp.if.oper[eth1]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72829",
+   "key_": "cp.if.oper[eth2]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72830",
+   "key_": "cp.if.in[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72831",
+   "key_": "cp.if.in[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72832",
+   "key_": "cp.if.out[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72833",
+   "key_": "cp.if.out[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72834",
+   "key_": "cp.if.err.in[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72835",
+   "key_": "cp.if.err.in[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72836",
+   "key_": "cp.if.err.out[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72837",
+   "key_": "cp.if.err.out[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72838",
+   "key_": "vfs.dev.read.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72839",
+   "key_": "vfs.dev.write.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72840",
+   "key_": "vfs.file.contents[/sys/block/sda/stat]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72841",
+   "key_": "vfs.dev.write.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72842",
+   "key_": "vfs.dev.read.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72843",
+   "key_": "vfs.dev.queue_size[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72844",
+   "key_": "vfs.dev.stats[\"sda\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72845",
+   "key_": "vfs.dev.write[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72846",
+   "key_": "vfs.dev.read[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72731",
+   "key_": "pgsql.db.age[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"postgres\"]",
+   "delay": "10m",
+   "status": "0"
+  },
+  {
+   "itemid": "72732",
+   "key_": "pgsql.db.age[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"loja\"]",
+   "delay": "10m",
+   "status": "0"
+  },
+  {
+   "itemid": "72733",
+   "key_": "pgsql.db.bloating_tables[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"postgres\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72734",
+   "key_": "pgsql.db.bloating_tables[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"loja\"]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72735",
+   "key_": "pgsql.db.size[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"postgres\"]",
+   "delay": "5m",
+   "status": "0"
+  },
+  {
+   "itemid": "72736",
+   "key_": "pgsql.db.size[\"{$PG.CONNSTRING.AGENT2}\",\"{$PG.USER}\",\"{$PG.PASSWORD}\",\"loja\"]",
+   "delay": "5m",
+   "status": "0"
+  },
+  {
+   "itemid": "72737",
+   "key_": "pgsql.dbstat.get_metrics[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72738",
+   "key_": "pgsql.dbstat.xact_rollback.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72739",
+   "key_": "pgsql.dbstat.xact_commit.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72740",
+   "key_": "pgsql.dbstat.tup_updated.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72741",
+   "key_": "pgsql.dbstat.tup_returned.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72742",
+   "key_": "pgsql.dbstat.tup_inserted.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72743",
+   "key_": "pgsql.dbstat.tup_fetched.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72744",
+   "key_": "pgsql.dbstat.tup_deleted.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72745",
+   "key_": "pgsql.dbstat.temp_files.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72746",
+   "key_": "pgsql.dbstat.temp_bytes.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72747",
+   "key_": "pgsql.dbstat.numbackends[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72748",
+   "key_": "pgsql.dbstat.deadlocks.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72749",
+   "key_": "pgsql.dbstat.conflicts.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72750",
+   "key_": "pgsql.dbstat.checksum_failures.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72751",
+   "key_": "pgsql.dbstat.blk_write_time.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72752",
+   "key_": "pgsql.dbstat.blk_read_time.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72753",
+   "key_": "pgsql.dbstat.blks_read.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72754",
+   "key_": "pgsql.dbstat.blks_hit.rate[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72755",
+   "key_": "pgsql.dbstat.get_metrics[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72756",
+   "key_": "pgsql.dbstat.xact_rollback.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72757",
+   "key_": "pgsql.dbstat.xact_commit.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72758",
+   "key_": "pgsql.dbstat.tup_updated.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72759",
+   "key_": "pgsql.dbstat.tup_returned.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72760",
+   "key_": "pgsql.dbstat.tup_inserted.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72761",
+   "key_": "pgsql.dbstat.tup_fetched.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72762",
+   "key_": "pgsql.dbstat.tup_deleted.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72763",
+   "key_": "pgsql.dbstat.temp_files.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72764",
+   "key_": "pgsql.dbstat.temp_bytes.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72765",
+   "key_": "pgsql.dbstat.numbackends[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72766",
+   "key_": "pgsql.dbstat.deadlocks.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72767",
+   "key_": "pgsql.dbstat.conflicts.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72768",
+   "key_": "pgsql.dbstat.checksum_failures.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72769",
+   "key_": "pgsql.dbstat.blk_write_time.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72770",
+   "key_": "pgsql.dbstat.blk_read_time.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72771",
+   "key_": "pgsql.dbstat.blks_read.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72772",
+   "key_": "pgsql.dbstat.blks_hit.rate[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72773",
+   "key_": "pgsql.locks.get_metrics[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72774",
+   "key_": "pgsql.locks.total[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72775",
+   "key_": "pgsql.locks.share[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72776",
+   "key_": "pgsql.locks.shareupdateexclusive[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72777",
+   "key_": "pgsql.locks.sharerowexclusive[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72778",
+   "key_": "pgsql.locks.rowshare[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72779",
+   "key_": "pgsql.locks.rowexclusive[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72780",
+   "key_": "pgsql.locks.exclusive[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72781",
+   "key_": "pgsql.locks.accessshare[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72782",
+   "key_": "pgsql.locks.accessexclusive[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72783",
+   "key_": "pgsql.locks.get_metrics[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72784",
+   "key_": "pgsql.locks.total[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72785",
+   "key_": "pgsql.locks.share[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72786",
+   "key_": "pgsql.locks.shareupdateexclusive[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72787",
+   "key_": "pgsql.locks.sharerowexclusive[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72788",
+   "key_": "pgsql.locks.rowshare[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72789",
+   "key_": "pgsql.locks.rowexclusive[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72790",
+   "key_": "pgsql.locks.exclusive[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72791",
+   "key_": "pgsql.locks.accessshare[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72792",
+   "key_": "pgsql.locks.accessexclusive[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72793",
+   "key_": "pgsql.queries.get_metrics[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72794",
+   "key_": "pgsql.queries.tx.time_sum[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72795",
+   "key_": "pgsql.queries.tx.time_max[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72796",
+   "key_": "pgsql.queries.tx.slow_count[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72797",
+   "key_": "pgsql.queries.query.time_sum[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72798",
+   "key_": "pgsql.queries.query.time_max[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72799",
+   "key_": "pgsql.queries.query.slow_count[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72800",
+   "key_": "pgsql.queries.mro.time_sum[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72801",
+   "key_": "pgsql.queries.mro.time_max[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72802",
+   "key_": "pgsql.queries.mro.slow_count[\"postgres\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72803",
+   "key_": "pgsql.queries.get_metrics[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72804",
+   "key_": "pgsql.queries.tx.time_sum[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72805",
+   "key_": "pgsql.queries.tx.time_max[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72806",
+   "key_": "pgsql.queries.tx.slow_count[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72807",
+   "key_": "pgsql.queries.query.time_sum[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72808",
+   "key_": "pgsql.queries.query.time_max[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72809",
+   "key_": "pgsql.queries.query.slow_count[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72810",
+   "key_": "pgsql.queries.mro.time_sum[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72811",
+   "key_": "pgsql.queries.mro.time_max[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72812",
+   "key_": "pgsql.queries.mro.slow_count[\"loja\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72813",
+   "key_": "cp.if.oper[eth1]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72814",
+   "key_": "cp.if.oper[eth2]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72815",
+   "key_": "cp.if.oper[eth3]",
+   "delay": "10s",
+   "status": "0"
+  },
+  {
+   "itemid": "72816",
+   "key_": "cp.if.in[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72817",
+   "key_": "cp.if.in[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72818",
+   "key_": "cp.if.in[eth3]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72819",
+   "key_": "cp.if.out[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72820",
+   "key_": "cp.if.out[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72821",
+   "key_": "cp.if.out[eth3]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72822",
+   "key_": "cp.if.err.in[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72823",
+   "key_": "cp.if.err.in[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72824",
+   "key_": "cp.if.err.in[eth3]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72825",
+   "key_": "cp.if.err.out[eth1]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72826",
+   "key_": "cp.if.err.out[eth2]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72827",
+   "key_": "cp.if.err.out[eth3]",
+   "delay": "15s",
+   "status": "0"
+  },
+  {
+   "itemid": "72850",
+   "key_": "net.if.get.config[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72851",
+   "key_": "net.if.get.type[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72852",
+   "key_": "net.if.get.speed[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72853",
+   "key_": "net.if.get.operstate[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72854",
+   "key_": "net.if.get.config[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72855",
+   "key_": "net.if.get.type[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72856",
+   "key_": "net.if.get.speed[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72857",
+   "key_": "net.if.get.operstate[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72858",
+   "key_": "net.if.get.values[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72859",
+   "key_": "net.if.get.out[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72860",
+   "key_": "net.if.get.out.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72861",
+   "key_": "net.if.get.out.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72862",
+   "key_": "net.if.get.in[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72863",
+   "key_": "net.if.get.in.errors[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72864",
+   "key_": "net.if.get.in.dropped[\"eth0\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72865",
+   "key_": "net.if.get.values[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72866",
+   "key_": "net.if.get.out[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72867",
+   "key_": "net.if.get.out.errors[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72868",
+   "key_": "net.if.get.out.dropped[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72869",
+   "key_": "net.if.get.in[\"eth1\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72847",
+   "key_": "vfs.dev.write.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72848",
+   "key_": "vfs.dev.util[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72849",
+   "key_": "vfs.dev.read.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72872",
+   "key_": "vfs.dev.read.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72873",
+   "key_": "vfs.dev.write.await[sda]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72874",
+   "key_": "vfs.file.contents[/sys/block/sda/stat]",
+   "delay": "1m",
+   "status": "0"
+  },
+  {
+   "itemid": "72875",
+   "key_": "vfs.dev.write.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72876",
+   "key_": "vfs.dev.read.time.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72877",
+   "key_": "vfs.dev.queue_size[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72878",
+   "key_": "vfs.dev.stats[\"sda\"]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72879",
+   "key_": "vfs.dev.write[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72880",
+   "key_": "vfs.dev.read[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72881",
+   "key_": "vfs.dev.write.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72882",
+   "key_": "vfs.dev.util[sda]",
+   "delay": "0",
+   "status": "0"
+  },
+  {
+   "itemid": "72883",
+   "key_": "vfs.dev.read.rate[sda]",
+   "delay": "0",
+   "status": "0"
+  }
+ ],
+ "id": 1
+}

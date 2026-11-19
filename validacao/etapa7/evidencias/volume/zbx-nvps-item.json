@@ -1,0 +1,23 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "40183",
+   "key_": "zabbix[requiredperformance]",
+   "name": "Required VPS",
+   "value_type": "0",
+   "delay": "1m",
+   "status": "0",
+   "state": "0",
+   "hosts": [
+    {
+     "hostid": "10048",
+     "host": "Zabbix proxy health"
+    }
+   ],
+   "lastclock": "0",
+   "lastvalue": "0"
+  }
+ ],
+ "id": 1
+}

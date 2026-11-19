@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"prometheus","job":"prometheus","site":"matriz","type":"float"},"value":[1795085202.487,"1200.1684210526314"]},{"metric":{"instance":"prometheus","job":"prometheus","site":"matriz","type":"histogram"},"value":[1795085202.487,"0"]}]}}
