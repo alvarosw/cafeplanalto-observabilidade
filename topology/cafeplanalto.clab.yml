@@ -8,8 +8,9 @@
 #   Assim, docker stop/start do servico nao derruba o IP nem a interface do host.
 #   Sem isso, o netns morreria com o contêiner e o containerlab nao reaplicaria exec:.
 #
-# Etapa 1: os hosts usam imagens placeholder (cafeplanalto/host:latest). Os blocos
-# de exec: de rede ja sao os definitivos. Hosts das etapas futuras nao estao aqui.
+# Etapa 2: api, db, web e cliente-carga usam imagens da loja (images/api, images/db,
+# images/web, images/cliente-carga). Credenciais de LABORATORIO no env: do no (ver README,
+# secao Loja). Os blocos exec: de rede nao mudaram. Hosts das etapas futuras ainda sao placeholder.
 name: cafeplanalto
 
 mgmt:
@@ -113,11 +114,18 @@ topology:
 
     db:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/db:latest
       network-mode: container:ns-db
       labels:
         papel: banco
         lan: servicos
+      env:
+        POSTGRES_USER: loja
+        POSTGRES_PASSWORD: loja
+        POSTGRES_DB: loja
+        POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+        POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+        ZBX_MONITOR_PASSWORD: ZbxMonitor2026
       exec:
         - *limpa_hosts
         - *resolv_ns
@@ -128,7 +136,7 @@ topology:
     # ============================================================
     web:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/web:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: servidor
@@ -143,11 +151,20 @@ topology:
 
     api:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/api:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: servidor
         lan: servicos
+      env:
+        DB_HOST: db.cafeplanalto.lab
+        DB_PORT: "5432"
+        DB_NAME: loja
+        DB_USER: loja
+        DB_PASSWORD: loja
+        DB_POOL_MAX: "10"
+        OTEL_SERVICE_NAME: api
+        OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo.cafeplanalto.lab:4317
       exec:
         - *limpa_hosts
         - ip addr add 172.20.10.21/24 dev eth1
@@ -269,11 +286,15 @@ topology:
     # ============================================================
     cliente-carga:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/cliente-carga:latest
       cap-add: [NET_ADMIN]
       labels:
         papel: cliente
         lan: filial
+      env:
+        CARGA_RPS: "10"
+        CARGA_PRODUTOS_N: "8"
+        LOJA_URL: http://loja.cafeplanalto.lab
       exec:
         - *limpa_hosts
         - ip addr add 172.20.20.20/24 dev eth1

@@ -1,0 +1,154 @@
+# Teste T05 - A2: caos latencia_ms=800 direto e via loja; 10 requisicoes a /produtos; histograma; desligar
+# Inicio (date -Is): 2026-11-18T22:11:42-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t05.sh
++ CC=docker exec clab-cafeplanalto-cliente-carga
++ PR=docker exec clab-cafeplanalto-prometheus
++ API=http://172.20.10.21:8000
++ echo --- estado inicial
+--- estado inicial
++ docker exec clab-cafeplanalto-cliente-carga curl -s http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0}+ echo
+
++ echo --- ligar caos DIRETO na API: latencia_ms=800
+--- ligar caos DIRETO na API: latencia_ms=800
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w  HTTP %{http_code}\n -X POST -H Content-Type: application/json -d {"latencia_ms":800} http://172.20.10.21:8000/admin/caos
+{"latencia_ms":800,"taxa_erro":0.0} HTTP 200
++ echo --- ligar caos pela loja (proxy /api/admin/caos), latencia_ms=800 (repetido para registrar o caminho)
+--- ligar caos pela loja (proxy /api/admin/caos), latencia_ms=800 (repetido para registrar o caminho)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w  HTTP %{http_code}\n -X POST -H Content-Type: application/json -d {"latencia_ms":800} http://loja.cafeplanalto.lab/api/admin/caos
+{"latencia_ms":800,"taxa_erro":0.0} HTTP 200
++ echo --- estado GET (direto)
+--- estado GET (direto)
++ docker exec clab-cafeplanalto-cliente-carga curl -s http://172.20.10.21:8000/admin/caos
+{"latencia_ms":800,"taxa_erro":0.0}+ echo
+
++ echo --- histograma /produtos ANTES das 10 requisicoes
+--- histograma /produtos ANTES das 10 requisicoes
++ hist
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^http_request_duration_seconds_(bucket|count)
++ + grep -E le="(0.5|0.8|1.0)"|_count
+grep rota="/produtos"
+http_request_duration_seconds_bucket{le="0.5",rota="/produtos"} 1099.0
+http_request_duration_seconds_bucket{le="0.8",rota="/produtos"} 1101.0
+http_request_duration_seconds_bucket{le="1.0",rota="/produtos"} 1192.0
+http_request_duration_seconds_count{rota="/produtos"} 1239.0
++ echo --- 10 requisicoes a /produtos com caos ligado (codigo tempo_total)
+--- 10 requisicoes a /produtos com caos ligado (codigo tempo_total)
++ dez
++ docker exec clab-cafeplanalto-cliente-carga sh -c for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null -w "%{http_code} %{time_total}\n" http://172.20.10.21:8000/produtos; done
++ R=200 0.810317
+200 0.814514
+200 0.810159
+200 0.811505
+200 0.811349
+200 0.808289
+200 0.811933
+200 0.814238
+200 0.813629
+200 0.813162
++ echo 200 0.810317
+200 0.814514
+200 0.810159
+200 0.811505
+200 0.811349
+200 0.808289
+200 0.811933
+200 0.814238
+200 0.813629
+200 0.813162
+200 0.810317
+200 0.814514
+200 0.810159
+200 0.811505
+200 0.811349
+200 0.808289
+200 0.811933
+200 0.814238
+200 0.813629
+200 0.813162
++ echo 200 0.810317
+200 0.814514
+200 0.810159
+200 0.811505
+200 0.811349
+200 0.808289
+200 0.811933
+200 0.814238
+200 0.813629
+200 0.813162
++ resumo
++ python3 -c import sys; v=[float(l.split()[1]) for l in sys.stdin if l.strip()]; print("n=%d media=%.3f s min=%.3f max=%.3f" % (len(v), sum(v)/len(v), min(v), max(v)))
+n=10 media=0.812 s min=0.808 max=0.815
++ echo --- histograma /produtos DEPOIS das 10 requisicoes
+--- histograma /produtos DEPOIS das 10 requisicoes
++ hist
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^http_request_duration_seconds_(bucket|count)+ 
+grep rota="/produtos"
++ grep -E le="(0.5|0.8|1.0)"|_count
+http_request_duration_seconds_bucket{le="0.5",rota="/produtos"} 1099.0
+http_request_duration_seconds_bucket{le="0.8",rota="/produtos"} 1101.0
+http_request_duration_seconds_bucket{le="1.0",rota="/produtos"} 1258.0
+http_request_duration_seconds_count{rota="/produtos"} 1305.0
++ echo --- desligar caos (latencia_ms=0)
+--- desligar caos (latencia_ms=0)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w  HTTP %{http_code}\n -X POST -H Content-Type: application/json -d {"latencia_ms":0} http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0} HTTP 200
++ docker exec clab-cafeplanalto-cliente-carga curl -s http://172.20.10.21:8000/admin/caos
+{"latencia_ms":0,"taxa_erro":0.0}+ echo
+
++ echo --- 10 requisicoes a /produtos apos desligar (esperado < 0,1 s)
+--- 10 requisicoes a /produtos apos desligar (esperado < 0,1 s)
++ dez
++ docker exec clab-cafeplanalto-cliente-carga sh -c for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null -w "%{http_code} %{time_total}\n" http://172.20.10.21:8000/produtos; done
++ R=200 0.003254
+200 0.002793
+200 0.003063
+200 0.002782
+200 0.003147
+200 0.004942
+200 0.002768
+200 0.003130
+200 0.002497
+200 0.002826
++ echo 200 0.003254
+200 0.002793
+200 0.003063
+200 0.002782
+200 0.003147
+200 0.004942
+200 0.002768
+200 0.003130
+200 0.002497
+200 0.002826
+200 0.003254
+200 0.002793
+200 0.003063
+200 0.002782
+200 0.003147
+200 0.004942
+200 0.002768
+200 0.003130
+200 0.002497
+200 0.002826
++ echo 200 0.003254
+200 0.002793
+200 0.003063
+200 0.002782
+200 0.003147
+200 0.004942
+200 0.002768
+200 0.003130
+200 0.002497
+200 0.002826
++ resumo
++ python3 -c import sys; v=[float(l.split()[1]) for l in sys.stdin if l.strip()]; print("n=%d media=%.3f s min=%.3f max=%.3f" % (len(v), sum(v)/len(v), min(v), max(v)))
+n=10 media=0.003 s min=0.002 max=0.005
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:11:51-03:00
+# NOTA: linhas repetidas na secao dos 10 pedidos sao rastro do sh -x (trace do echo com quebra de linha). A saida real esta em blocos de 10 linhas, com o resumo n=10 de cada bloco.
+

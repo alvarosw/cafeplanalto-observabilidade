@@ -1,0 +1,20 @@
+# Teste T12 - Screenshot da loja renderizada (http://loja.cafeplanalto.lab/ via IP de gerencia do web, navegador headless em clab-mgmt)
+# Inicio (date -Is): 2026-11-18T22:21:00-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh validacao/etapa2/tmp/t12.sh
+IP de gerencia do web: 172.30.0.14
+--- pre-check: pagina responde pela gerencia (Host padrao)
+sh: 1: wget: not found
+
+--- captura (playwright 1.x do mcp-hub-playwright, Chromium local; o pull de mcr.microsoft.com/playwright ainda nao concluiu)
+Navigating to http://172.30.0.14/
+Waiting for timeout 2500...
+Capturing screenshot into /out/loja.png
+screenshot_rc=0
+-rw-r--r-- 1 root root 84399 Nov 18 22:21 /home/albus/development/ifba/redes/validacao/etapa2/evidencias/loja.png
+/home/albus/development/ifba/redes/validacao/etapa2/evidencias/loja.png: PNG image data, 1280 x 900, 8-bit/color RGB, non-interlaced
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:21:08-03:00
+# NOTA: pre-check com wget falhou (imagem sem wget); nao afeta a captura. Imagem oficial mcr.microsoft.com/playwright:v1.49.0-jammy nao concluiu o pull em 300 s (timeout); usada a imagem local mcp-hub-playwright:latest, cujo CLI do Playwright e Chromium ja estao instalados (chromium-1246).

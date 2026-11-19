@@ -1,0 +1,156 @@
+[
+  {
+    "id": "T00",
+    "requisito": "I3",
+    "descricao": "Reprodutibilidade: make down, make up cronometrado, 17 nos running, loja saudavel",
+    "entrada": "make down; make up (cronometrado); docker ps --filter name=clab-cafeplanalto-; docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/health (poll ate 90 s)",
+    "esperado": "make up sem erro e sem passos manuais; 17 nos running; /health 200 em ate 90 s",
+    "obtido": "make down exit 0. make up exit 0 em 14 s (cache do BuildKit; nao foi build --no-cache). 17 nos clab-cafeplanalto-* running. /api/health 200 em 1 s (2 tentativas do poll). Nenhum passo manual.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T00.txt",
+    "timestamp": "2026-11-18T22:08:49-03:00"
+  },
+  {
+    "id": "T01",
+    "requisito": "A1",
+    "descricao": "Filial acessa loja.cafeplanalto.lab: pagina, catalogo, pedido 201, produto inexistente 404, pedido gravado no banco",
+    "entrada": "docker exec clab-cafeplanalto-cliente-carga dig +short loja.cafeplanalto.lab; curl http://loja.cafeplanalto.lab/ ; curl .../api/produtos ; curl -X POST .../api/pedidos -d '{\"produto_id\":2,\"quantidade\":2}' ; curl -X POST .../api/pedidos -d '{\"produto_id\":9999,\"quantidade\":1}' ; docker exec clab-cafeplanalto-db psql -U loja -d loja -c 'select count(*) from pedidos'",
+    "esperado": "dig -> 172.20.10.20; HTML 200; /api/produtos com produtos; POST 201 com valor; produto inexistente 404; count de pedidos aumenta 1",
+    "obtido": "dig -> 172.20.10.20. GET / -> 200, HTML 'Café Planalto - Loja' (4602 bytes). GET /api/produtos -> 200, 8 produtos. POST /api/pedidos produto 2 qtd 2 -> 201, valor_reais 77.0, id 26. Produto 9999 -> 404 {\"detail\":\"produto nao encontrado\"}. Banco: count 25 -> 26 (delta 1); linha id 26 = produto 2, qtd 2, valor 77.00.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T01.txt",
+    "timestamp": "2026-11-18T22:09:20-03:00"
+  },
+  {
+    "id": "T02",
+    "requisito": "A1",
+    "descricao": "Caminho da filial atravessa a WAN: traceroute e captura no r-filial eth1",
+    "entrada": "docker exec clab-cafeplanalto-cliente-carga traceroute -n -w 2 172.20.10.20 ; docker exec clab-cafeplanalto-r-filial tcpdump -c 10 -ni eth1 tcp port 80 (durante 3 requisicoes HTTP); ip -s link show eth1",
+    "esperado": "traceroute passa por 10.0.0.1 (r-matriz eth1); captura mostra HTTP da filial (172.20.20.20) atravessando r-filial eth1",
+    "obtido": "traceroute: 172.20.20.1 -> 10.0.0.1 -> 172.20.10.20. Captura no r-filial eth1: pacotes 172.20.20.20 > 172.20.10.20.80 com 'HTTP: GET /api/produtos' e 'HTTP/1.1 200 OK'. 3 GET / -> 200. Contador RX de eth1 cresceu de 650057 para 786322 bytes.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T02.txt",
+    "timestamp": "2026-11-18T22:09:40-03:00"
+  },
+  {
+    "id": "T03",
+    "requisito": "A2",
+    "descricao": "Metricas exigidas: nomes, TYPE, labels exatos, sem alta cardinalidade; contadores crescem",
+    "entrada": "docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics (leitura t0 e t0+30 s; grep das metricas e dos valores do label rota)",
+    "esperado": "5 metricas com TYPE counter/histogram/counter/counter/gauge; labels de http_requests_total = metodo, rota, status; histograma por rota; rota sem IDs; contadores crescem",
+    "obtido": "TYPE: http_requests_total counter; http_request_duration_seconds histogram (label rota); pedidos_criados_total counter; pedidos_valor_reais_total counter; db_pool_conexoes_em_uso gauge. http_requests_total tem so os labels metodo, rota, status. Valores de rota: /health, /pedidos, /produtos (sem digitos). Soma http_requests_total 554 -> 851 em 30 s (297 req, ~9,9/s); pedidos_criados_total 114 -> 185. Observacao: o prometheus_client acrescenta series *_created (nao exigidas, inofensivas).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T03.txt",
+    "timestamp": "2026-11-18T22:10:02-03:00"
+  },
+  {
+    "id": "T04",
+    "requisito": "A2",
+    "descricao": "/health 200 com banco; docker stop db: 503 rapido, /produtos falha rapido, logs JSON de erro, db_pool; start: reconexao sem reinicio da api",
+    "entrada": "curl http://172.20.10.21:8000/health ; docker stop clab-cafeplanalto-db ; curl /health ; curl /produtos ; docker logs --since 60s clab-cafeplanalto-api ; curl /metrics | grep db_pool ; docker start clab-cafeplanalto-db ; poll /health ; docker inspect -f '{{.RestartCount}}' clab-cafeplanalto-api",
+    "esperado": "/health 200 com banco; 503 com banco parado; /produtos < 3 s; logs JSON de conexao; db_pool presente; /health 200 apos start; RestartCount da api = 0",
+    "obtido": "Antes: /health 200 (13 ms). Com db parado: /health 503 em 3 ms; /produtos 503 em 2,03 s; /pedidos 503 em 2,01 s. Logs JSON: 'falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: ... Connection refused'. db_pool_conexoes_em_uso = 3.0 na falha. Apos docker start db: /health 200 em 1,5 s desde o start. /produtos 200 em 0,84 s. RestartCount api = 0 (StartedAt inalterado); db = 0.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T04.txt",
+    "timestamp": "2026-11-18T22:10:55-03:00"
+  },
+  {
+    "id": "T05",
+    "requisito": "A2",
+    "descricao": "Caos de latencia 800 ms em /produtos (direto e via loja); histograma muda; desligar restaura",
+    "entrada": "curl -X POST http://172.20.10.21:8000/admin/caos -d '{\"latencia_ms\":800}' ; curl -X POST http://loja.cafeplanalto.lab/api/admin/caos -d '{\"latencia_ms\":800}' ; 10x GET /produtos (time_total) ; curl /metrics | grep 'rota=\"/produtos\"' ; POST /admin/caos latencia_ms=0 ; 10x GET /produtos",
+    "esperado": "10 requisicoes ~0,8 s; contagem acima de le=0,5 cresce; apos desligar latencia normal",
+    "obtido": "Caos aceito direto (HTTP 200) e pela loja (HTTP 200, /api/admin/caos funciona). 10 req com caos: 0,808 a 0,815 s (media 0,812). Contagem acima de le=0.5 de /produtos: 140 -> 206 (count 1239 -> 1305 com le=0.5 em 1099). Desligado: 10 req entre 0,002 e 0,005 s (media 0,003).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T05.txt",
+    "timestamp": "2026-11-18T22:11:42-03:00"
+  },
+  {
+    "id": "T06",
+    "requisito": "A2",
+    "descricao": "Caos de erro taxa_erro=0,2: fracao de 500 entre 0,12 e 0,28; contador status=500; logs; desligar",
+    "entrada": "curl -X POST http://172.20.10.21:8000/admin/caos -d '{\"taxa_erro\":0.2}' ; 200x GET /produtos (codigo HTTP) ; curl /metrics | grep 'status=\"500\"' ; docker logs --since 60s clab-cafeplanalto-api | grep '\"status\": 500' ; POST /admin/caos taxa_erro=0",
+    "esperado": "fracao de 500 entre 0,12 e 0,28; http_requests_total status=500 cresce; logs com status 500; desligado",
+    "obtido": "200 requisicoes: 153 x 200 e 47 x 500 (fracao 0,235). Contador http_requests_total{rota=\"/produtos\",status=\"500\"} = 49 apos o teste (serie inexistente antes). Logs: 'GET /produtos -> 500' (51 linhas com status 500 nos ultimos 60 s, incluindo k6). Desligado: 5 de 5 requisicoes 200.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T06.txt",
+    "timestamp": "2026-11-18T22:12:09-03:00"
+  },
+  {
+    "id": "T07",
+    "requisito": "A2",
+    "descricao": "Logs JSON da API e do web: JSON valido, campos timestamp/nivel/rota/status/duracao_ms/trace_id, trace_id nao vazio",
+    "entrada": "docker logs --tail 20 clab-cafeplanalto-api | python3 json.loads ; docker logs clab-cafeplanalto-api (todo o log) ; docker logs --tail 20 clab-cafeplanalto-web ; docker logs clab-cafeplanalto-web (todo o log)",
+    "esperado": "todas as linhas da API sao JSON com os 6 campos e trace_id nao vazio nas requisicoes; web idem, linhas nao-JSON registradas",
+    "obtido": "API: 2322 linhas, todas JSON valido com os 6 campos. trace_id nao vazio em todas as requisicoes de negocio (2229 linhas); vazio (null) em 18 linhas de /health (8) e /metrics (10), excluidos da instrumentacao OTel por desenho. Web: 2015 linhas JSON validas com os campos; 168 linhas nao-JSON (8 do entrypoint do nginx e 160 do error_log: 159 'OTel export failure' pois o Tempo ainda nao existe, 1 'connect() refused' no arranque). Campo nivel do web e sempre 'info', inclusive nas 53 respostas 5xx.",
+    "resultado": "PARCIAL",
+    "evidencia": "evidencias/T07.txt",
+    "timestamp": "2026-11-18T22:12:26-03:00"
+  },
+  {
+    "id": "T08",
+    "requisito": "A2",
+    "descricao": "nginx stub_status: acessivel de 172.20.0.0/16 e negado (403) de fora",
+    "entrada": "docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.20/nginx_status ; docker exec clab-cafeplanalto-web curl http://127.0.0.1/nginx_status ; docker exec clab-cafeplanalto-zabbix-server curl http://172.30.0.14/nginx_status ; curl http://172.30.0.14/nginx_status (host)",
+    "esperado": "200 com Active connections de 172.20.x; 403 de 127.0.0.1, da gerencia 172.30.x e do host",
+    "obtido": "Prometheus (172.20.99.20) -> 200 com 'Active connections: 1'. Cliente-carga -> 200. De 127.0.0.1 no web -> 403. zabbix-server (gerencia) -> IP de gerencia do web 172.30.0.14 -> 403. Host -> 172.30.0.14 -> 403. Sanity: / pelo IP de gerencia -> 200.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T08.txt",
+    "timestamp": "2026-11-18T22:13:01-03:00"
+  },
+  {
+    "id": "T09",
+    "requisito": "A3",
+    "descricao": "Carga continua 5 a 20 req/s medida pela API, mix produtos e pedidos, origem 172.20.20.20 pela WAN",
+    "entrada": "docker top clab-cafeplanalto-cliente-carga ; curl /metrics (t0) ; sleep 60 ; curl /metrics (t0+60 s) ; captura no netns do web (tcpdump -nn -i eth1 tcp port 80) ; ip -s link show eth1 no r-filial",
+    "esperado": "taxa entre 5 e 20 req/s; /produtos e /pedidos; pacotes de origem 172.20.20.20 (nenhum da gerencia); contadores da WAN crescem; k6 vivo",
+    "obtido": "k6 rodando (PID 499001, wrapper 498851). t0 22:13:29 -> t0+60 22:14:30: 588 req em 60 s = 9,80 req/s. Mix: /produtos 449 (76%), /pedidos 139 (24%); a pagina / nao e contada pela API. Captura no web eth1: 220 pacotes, todos de 172.20.20.20 (0 de outras origens), 38 requisicoes HTTP. RX/TX da eth1 do r-filial cresceram ~1,1 MB e ~0,43 MB na janela. Observacao: o gauge db_pool_conexoes_em_uso ficou em 0 nas 6 amostras sob carga (ver meta).",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T09.txt",
+    "timestamp": "2026-11-18T22:13:25-03:00"
+  },
+  {
+    "id": "T10",
+    "requisito": "A3",
+    "descricao": "Resiliencia: docker stop dns por 20 s; k6 vivo (mesmo PID); docker start; taxa volta em ate 30 s",
+    "entrada": "docker top clab-cafeplanalto-cliente-carga ; docker stop clab-cafeplanalto-dns ; sleep 20 ; docker start clab-cafeplanalto-dns ; taxa por janelas de 5 s via /metrics",
+    "esperado": "k6 mesmo PID antes, durante e depois; taxa zero com DNS fora; taxa normal em ate 30 s apos o start",
+    "obtido": "k6 PID 499001 antes, durante (06:18 de etime) e depois (07:20). Com DNS parado: dig timed out; taxa 0,00 req/s em 20 s. Apos docker start: t+5 s 4,4 req/s; t+10 s 10,2; t+15 a t+60 s entre 9,8 e 10,4 req/s. dig volta a resolver 172.20.10.20.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T10.txt",
+    "timestamp": "2026-11-18T22:14:47-03:00"
+  },
+  {
+    "id": "T11",
+    "requisito": "I1",
+    "descricao": "Regressao etapa 1: make test-rede 7/7; sem 172.30 em /etc/hosts de api, web, db e cliente-carga",
+    "entrada": "make test-rede ; docker exec clab-cafeplanalto-<api|web|db|cliente-carga> grep -c 172.30 /etc/hosts",
+    "esperado": "7 checks OK, exit 0; 0 linhas com 172.30 nos quatro nos",
+    "obtido": "make test-rede: 7 de 7 [ OK ], exit 0. grep 172.30 em /etc/hosts: 0 linhas em api, web, db e cliente-carga.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T11.txt",
+    "timestamp": "2026-11-18T22:16:29-03:00"
+  },
+  {
+    "id": "T12",
+    "requisito": "A1",
+    "descricao": "Screenshot da loja renderizada (vitrine com produtos), capturada pela gerencia",
+    "entrada": "docker run --rm --network clab-mgmt -v evidencias:/out mcp-hub-playwright:latest node .../playwright/cli.js screenshot --full-page --viewport-size=1280,900 --wait-for-timeout=2500 http://172.30.0.14/ /out/loja.png",
+    "esperado": "evidencias/loja.png com a loja renderizada (produtos carregados via /api/produtos)",
+    "obtido": "Capturado evidencias/loja.png (PNG 1280x900). A imagem mostra a vitrine com os 8 cafes, nomes e precos carregados pela API. Desvio: o pull de mcr.microsoft.com/playwright:v1.49.0-jammy nao terminou em 300 s; usada a imagem local mcp-hub-playwright:latest (CLI do Playwright e Chromium ja instalados). Acesso via IP de gerencia do web (172.30.0.14) em clab-mgmt; o nginx responde pelo default_server.",
+    "resultado": "PASSOU",
+    "evidencia": "evidencias/T12.txt",
+    "timestamp": "2026-11-18T22:21:00-03:00"
+  },
+  {
+    "id": "T13",
+    "requisito": "I3",
+    "descricao": "Versionamento: arquivos no repositorio, COPY existentes, sem passo manual",
+    "entrada": "git status --short ; git ls-files --others --exclude-standard images ; verificacao dos COPY dos Dockerfiles ; grep -n '.env' topology/cafeplanalto.clab.yml ; grep -niE 'manual' README.md",
+    "esperado": "todos os artefatos (Dockerfiles, codigo, configs nginx, script k6, SQL de init) versionados no repositorio; nenhum passo manual",
+    "obtido": "Os 13 COPY dos Dockerfiles apontam para arquivos existentes. Topologia usa imagens cafeplanalto/*, sem .env. README sem passo manual, e T00 reconstruiu do zero sem passo manual. PENDENCIA: images/api, images/cliente-carga, images/db e images/web estao untracked, e README.md e topology/cafeplanalto.clab.yml estao modificados, nenhum commitado (o validador nao commita).",
+    "resultado": "PARCIAL",
+    "evidencia": "evidencias/T13.txt",
+    "timestamp": "2026-11-18T22:21:33-03:00"
+  }
+]

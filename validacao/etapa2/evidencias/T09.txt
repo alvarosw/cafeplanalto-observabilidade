@@ -1,0 +1,110 @@
+# Teste T09 - A3: carga continua 5-20 req/s medida pela API (t0 e t0+60s), mix de rotas, origem 172.20.20.20 pela WAN
+# Inicio (date -Is): 2026-11-18T22:13:25-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t09.sh
++ T=/home/albus/development/ifba/redes/validacao/etapa2/tmp
++ PR=docker exec clab-cafeplanalto-prometheus
++ RF=docker exec clab-cafeplanalto-r-filial
++ API=http://172.20.10.21:8000
++ echo --- processos do cliente-carga (k6 e wrapper)
+--- processos do cliente-carga (k6 e wrapper)
++ docker top clab-cafeplanalto-cliente-carga -eo pid,ppid,etime,args
+PID                 PPID                ELAPSED             COMMAND
+498851              498794              04:24               /bin/sh /usr/local/bin/carga.sh
+499001              498851              04:24               k6 run --quiet /opt/carga/carga.js
++ echo --- inicio da captura no web (netns do web, eth1, tcp 80, 20 s), via contêiner auxiliar
+--- inicio da captura no web (netns do web, eth1, tcp 80, 20 s), via contêiner auxiliar
++ CAPPID=514764
++ sleep 4
++ docker run --rm --net container:clab-cafeplanalto-web -v /home/albus/development/ifba/redes/validacao/etapa2/tmp:/out alpine:3.20 sh -c apk add -q --no-cache tcpdump >/dev/null 2>&1 && timeout 20 tcpdump -nn -c 400 -i eth1 tcp port 80 > /out/t09-cap-web.txt 2>&1; echo "tcpdump_rc=$?"
++ echo --- t0 (metricas da API)
+--- t0 (metricas da API)
++ date -Is
+2026-11-18T22:13:29-03:00
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ S0=TOTAL=2855 /admin/caos=15 /health=8 /pedidos=542 /produtos=2290
++ echo TOTAL=2855 /admin/caos=15 /health=8 /pedidos=542 /produtos=2290
+TOTAL=2855 /admin/caos=15 /health=8 /pedidos=542 /produtos=2290
++ docker exec clab-cafeplanalto-r-filial sh -c ip -s link show eth1 | sed -n "4p;6p"
++ awk NR==1{print "rx_bytes="$1} NR==2{print "tx_bytes="$1}
++ tr \n  
++ W0=rx_bytes=5150156 tx_bytes=2017373 
++ echo r-filial eth1 t0: rx_bytes=5150156 tx_bytes=2017373 
+r-filial eth1 t0: rx_bytes=5150156 tx_bytes=2017373 
++ echo --- janela de 60 s: amostras do gauge db_pool a cada 10 s
+--- janela de 60 s: amostras do gauge db_pool a cada 10 s
++ sleep 10
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+10s db_pool_conexoes_em_uso 0.0
+t+10s db_pool_conexoes_em_uso 0.0
++ sleep 10
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+20s db_pool_conexoes_em_uso 0.0
+t+20s db_pool_conexoes_em_uso 0.0
++ sleep 10
+tcpdump_rc=0
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+30s db_pool_conexoes_em_uso 0.0
+t+30s db_pool_conexoes_em_uso 0.0
++ sleep 10
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+40s db_pool_conexoes_em_uso 0.0
+t+40s db_pool_conexoes_em_uso 0.0
++ sleep 10
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+50s db_pool_conexoes_em_uso 0.0
+t+50s db_pool_conexoes_em_uso 0.0
++ sleep 10
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool_conexoes_em_uso
++ echo t+60s db_pool_conexoes_em_uso 0.0
+t+60s db_pool_conexoes_em_uso 0.0
++ echo --- t0+60s (metricas da API)
+--- t0+60s (metricas da API)
++ date -Is
+2026-11-18T22:14:30-03:00
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ S1=TOTAL=3443 /admin/caos=15 /health=8 /pedidos=681 /produtos=2739
++ echo TOTAL=3443 /admin/caos=15 /health=8 /pedidos=681 /produtos=2739
+TOTAL=3443 /admin/caos=15 /health=8 /pedidos=681 /produtos=2739
++ docker exec clab-cafeplanalto-r-filial sh -c ip -s link show eth1 | sed -n "4p;6p"
++ awk NR==1{print "rx_bytes="$1} NR==2{print "tx_bytes="$1}
++ tr \n  
++ W1=rx_bytes=6260702 tx_bytes=2445154 
++ echo r-filial eth1 t0+60: rx_bytes=6260702 tx_bytes=2445154 
+r-filial eth1 t0+60: rx_bytes=6260702 tx_bytes=2445154 
++ echo --- taxa
+--- taxa
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=2855 /admin/caos=15 /health=8 /pedidos=542 /produtos=2290 TOTAL=3443 /admin/caos=15 /health=8 /pedidos=681 /produtos=2739 60
+delta por rota: {'TOTAL': 588, '/admin/caos': 0, '/health': 0, '/pedidos': 139, '/produtos': 449}
+taxa total = 9.80 req/s (janela 60.0 s)
++ wait 514764
++ echo --- origem dos pacotes HTTP capturados no web (eth1), contagem por IP de origem
+--- origem dos pacotes HTTP capturados no web (eth1), contagem por IP de origem
++ grep -oE IP [0-9.]+\.[0-9]+ > [0-9.]+\.80 /home/albus/development/ifba/redes/validacao/etapa2/tmp/t09-cap-web.txt
++ awk {print $2}
++ sort
++ sed -E s/\.[0-9]+$//
++ uniq -c
+    220 172.20.20.20
++ echo --- linhas de requisicao HTTP vistas (amostra)
+--- linhas de requisicao HTTP vistas (amostra)
++ grep -E HTTP: (GET|POST) /home/albus/development/ifba/redes/validacao/etapa2/tmp/t09-cap-web.txt
++ head -n 4
+01:13:52.728184 IP 172.20.20.20.35282 > 172.20.10.20.80: Flags [P.], seq 1:117, ack 1, win 444, options [nop,nop,TS val 2779382658 ecr 3613014078], length 116: HTTP: GET /api/produtos HTTP/1.1
+01:13:52.827564 IP 172.20.20.20.35296 > 172.20.10.20.80: Flags [P.], seq 1:200, ack 1, win 444, options [nop,nop,TS val 2672310364 ecr 3297008413], length 199: HTTP: POST /api/pedidos HTTP/1.1
+01:13:52.927737 IP 172.20.20.20.35300 > 172.20.10.20.80: Flags [P.], seq 1:117, ack 1, win 444, options [nop,nop,TS val 3345722322 ecr 1956764106], length 116: HTTP: GET /api/produtos HTTP/1.1
+01:13:53.027172 IP 172.20.20.20.35302 > 172.20.10.20.80: Flags [P.], seq 1:117, ack 1, win 444, options [nop,nop,TS val 3549934376 ecr 3161417729], length 116: HTTP: GET /api/produtos HTTP/1.1
++ grep -c HTTP: \(GET\|POST\) /home/albus/development/ifba/redes/validacao/etapa2/tmp/t09-cap-web.txt
+38
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:14:30-03:00

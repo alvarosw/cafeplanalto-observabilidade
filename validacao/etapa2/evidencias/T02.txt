@@ -1,0 +1,62 @@
+# Teste T02 - A1: caminho da filial passa pela WAN (traceroute e captura no r-filial eth1)
+# Inicio (date -Is): 2026-11-18T22:09:40-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t02.sh
++ CC=docker exec clab-cafeplanalto-cliente-carga
++ RF=docker exec clab-cafeplanalto-r-filial
++ echo --- traceroute -n de cliente-carga ate 172.20.10.20
+--- traceroute -n de cliente-carga ate 172.20.10.20
++ docker exec clab-cafeplanalto-cliente-carga traceroute -n -w 2 172.20.10.20
+traceroute to 172.20.10.20 (172.20.10.20), 30 hops max, 46 byte packets
+ 1  172.20.20.1  0.006 ms  0.004 ms  0.004 ms
+ 2  10.0.0.1  0.004 ms  0.003 ms  0.004 ms
+ 3  172.20.10.20  0.004 ms  0.003 ms  0.004 ms
++ echo --- contadores eth1 do r-filial ANTES (WAN)
+--- contadores eth1 do r-filial ANTES (WAN)
++ docker exec clab-cafeplanalto-r-filial sh -c ip -s link show eth1 | grep -A1 'RX:' | tail -n +1; ip -s link show eth1 | sed -n '4,5p'
+    RX:  bytes packets errors dropped  missed   mcast           
+        650057    2379      0       0       0       0 
+        650057    2379      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
++ echo --- inicia captura no r-filial eth1 (tcp porta 80, 10 pacotes)
+--- inicia captura no r-filial eth1 (tcp porta 80, 10 pacotes)
++ docker exec clab-cafeplanalto-r-filial sh -c rm -f /tmp/t02-cap.txt; timeout 25 tcpdump -c 10 -ni eth1 tcp port 80 > /tmp/t02-cap.txt 2>&1 &
++ sleep 2
++ echo --- requisicoes HTTP da filial para a loja (3x)
+--- requisicoes HTTP da filial para a loja (3x)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w GET / -> HTTP %{http_code}\n http://loja.cafeplanalto.lab/
+GET / -> HTTP 200
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w GET / -> HTTP %{http_code}\n http://loja.cafeplanalto.lab/
+GET / -> HTTP 200
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w GET / -> HTTP %{http_code}\n http://loja.cafeplanalto.lab/
+GET / -> HTTP 200
++ sleep 4
++ echo --- saida do tcpdump (r-filial eth1)
+--- saida do tcpdump (r-filial eth1)
++ docker exec clab-cafeplanalto-r-filial sh -c cat /tmp/t02-cap.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+01:09:40.926186 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [S], seq 623080334, win 56760, options [mss 9460,sackOK,TS val 1899293625 ecr 0,nop,wscale 7], length 0
+01:09:40.926284 IP 172.20.10.20.80 > 172.20.20.20.60466: Flags [S.], seq 2928259889, ack 623080335, win 56688, options [mss 9460,sackOK,TS val 1892438709 ecr 1899293625,nop,wscale 7], length 0
+01:09:40.926368 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [.], ack 1, win 444, options [nop,nop,TS val 1899293626 ecr 1892438709], length 0
+01:09:40.926806 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [P.], seq 1:117, ack 1, win 444, options [nop,nop,TS val 1899293626 ecr 1892438709], length 116: HTTP: GET /api/produtos HTTP/1.1
+01:09:40.926878 IP 172.20.10.20.80 > 172.20.20.20.60466: Flags [.], ack 117, win 442, options [nop,nop,TS val 1892438709 ecr 1899293626], length 0
+01:09:40.937857 IP 172.20.10.20.80 > 172.20.20.20.60466: Flags [P.], seq 1:1270, ack 117, win 442, options [nop,nop,TS val 1892438720 ecr 1899293626], length 1269: HTTP: HTTP/1.1 200 OK
+01:09:40.937923 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [.], ack 1270, win 571, options [nop,nop,TS val 1899293637 ecr 1892438720], length 0
+01:09:40.938248 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [F.], seq 117, ack 1270, win 571, options [nop,nop,TS val 1899293638 ecr 1892438720], length 0
+01:09:40.938374 IP 172.20.10.20.80 > 172.20.20.20.60466: Flags [F.], seq 1270, ack 118, win 442, options [nop,nop,TS val 1892438721 ecr 1899293638], length 0
+01:09:40.938463 IP 172.20.20.20.60466 > 172.20.10.20.80: Flags [.], ack 1271, win 571, options [nop,nop,TS val 1899293638 ecr 1892438721], length 0
+10 packets captured
+99 packets received by filter
+0 packets dropped by kernel
++ echo --- contadores eth1 do r-filial DEPOIS (WAN)
+--- contadores eth1 do r-filial DEPOIS (WAN)
++ docker exec clab-cafeplanalto-r-filial sh -c ip -s link show eth1 | grep -A1 'RX:' | tail -n +1; ip -s link show eth1 | sed -n '4,5p'
+    RX:  bytes packets errors dropped  missed   mcast           
+        786322    2836      0       0       0       0 
+        786322    2836      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:09:47-03:00

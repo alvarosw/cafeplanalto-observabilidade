@@ -1,0 +1,120 @@
+# Teste T03 - A2: metricas exigidas (nomes, TYPE, labels), cardinalidade do label rota, contadores crescendo
+# Inicio (date -Is): 2026-11-18T22:10:02-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t03.sh
++ PR=docker exec clab-cafeplanalto-prometheus
++ echo --- leitura 1 (t0): linhas HELP/TYPE das metricas exigidas
+--- leitura 1 (t0): linhas HELP/TYPE das metricas exigidas
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ docker exec clab-cafeplanalto-prometheus sh -c curl -s http://172.20.10.21:8000/metrics
++ grep -E ^# (HELP|TYPE) (http_requests|http_request_duration_seconds|pedidos_criados|pedidos_valor_reais|db_pool_conexoes_em_uso) /tmp/v2-m1.txt
+# HELP http_requests_total Requisicoes HTTP por rota, metodo e status
+# TYPE http_requests_total counter
+# HELP http_requests_created Requisicoes HTTP por rota, metodo e status
+# TYPE http_requests_created gauge
+# HELP http_request_duration_seconds Duracao das requisicoes HTTP por rota
+# TYPE http_request_duration_seconds histogram
+# HELP http_request_duration_seconds_created Duracao das requisicoes HTTP por rota
+# TYPE http_request_duration_seconds_created gauge
+# HELP pedidos_criados_total Pedidos criados
+# TYPE pedidos_criados_total counter
+# HELP pedidos_criados_created Pedidos criados
+# TYPE pedidos_criados_created gauge
+# HELP pedidos_valor_reais_total Soma do valor dos pedidos, em reais
+# TYPE pedidos_valor_reais_total counter
+# HELP pedidos_valor_reais_created Soma do valor dos pedidos, em reais
+# TYPE pedidos_valor_reais_created gauge
+# HELP db_pool_conexoes_em_uso Conexoes do pool de banco em uso
+# TYPE db_pool_conexoes_em_uso gauge
++ echo --- amostras (sem buckets) das metricas exigidas (t0)
+--- amostras (sem buckets) das metricas exigidas (t0)
++ grep -E ^(http_requests_total|http_request_duration_seconds_(sum|count)|pedidos_criados_total|pedidos_valor_reais_total|db_pool_conexoes_em_uso) /tmp/v2-m1.txt
+http_requests_total{metodo="GET",rota="/health",status="200"} 2.0
+http_requests_total{metodo="POST",rota="/pedidos",status="201"} 114.0
+http_requests_total{metodo="GET",rota="/produtos",status="200"} 437.0
+http_requests_total{metodo="POST",rota="/pedidos",status="404"} 1.0
+http_request_duration_seconds_count{rota="/health"} 2.0
+http_request_duration_seconds_sum{rota="/health"} 0.037108059997990495
+http_request_duration_seconds_count{rota="/pedidos"} 115.0
+http_request_duration_seconds_sum{rota="/pedidos"} 2.6059440830213134
+http_request_duration_seconds_count{rota="/produtos"} 437.0
+http_request_duration_seconds_sum{rota="/produtos"} 3.88494995203655
+pedidos_criados_total 114.0
+pedidos_valor_reais_total 8480.199999999997
+db_pool_conexoes_em_uso 0.0
++ echo --- amostras de buckets de /produtos (t0)
+--- amostras de buckets de /produtos (t0)
++ grep -E ^http_request_duration_seconds_bucket\{rota="/produtos" /tmp/v2-m1.txt
++ echo --- valores distintos do label rota (todas as series de metricas de negocio)
+--- valores distintos do label rota (todas as series de metricas de negocio)
++ grep -oE ^(http_requests_total|http_request_duration_seconds_(bucket|sum|count))\{[^}]*\} /tmp/v2-m1.txt
++ grep -oE rota="[^"]*"
++ + uniq -c
+sort
+     17 rota="/health"
+     18 rota="/pedidos"
+     17 rota="/produtos"
++ echo --- labels distintos de http_requests_total (chaves)
+--- labels distintos de http_requests_total (chaves)
++ grep -E ^http_requests_total\{ /tmp/v2-m1.txt
++ grep -oE [a-z_]+="
++ uniq+  -c
+sort
+      4 metodo="
+      4 rota="
+      4 status="
++ echo --- valores distintos de status e metodo em http_requests_total
+--- valores distintos de status e metodo em http_requests_total
++ grep -E ^http_requests_total\{ /tmp/v2-m1.txt
++ grep -oE status="[^"]*"|metodo="[^"]*"
++ sort
++ uniq -c
+      2 metodo="GET"
+      2 metodo="POST"
+      2 status="200"
+      1 status="201"
+      1 status="404"
++ echo --- total de series de http_requests_total (cardinalidade) e busca por IDs numericos em rota
+--- total de series de http_requests_total (cardinalidade) e busca por IDs numericos em rota
++ grep -cE ^http_requests_total\{ /tmp/v2-m1.txt
+4
++ grep -E ^http_requests_total\{ /tmp/v2-m1.txt
++ grep -E rota="[^"]*[0-9][^"]*"
++ echo nenhuma rota com digitos
+nenhuma rota com digitos
++ echo --- soma total de http_requests_total em t0
+--- soma total de http_requests_total em t0
++ grep -E ^http_requests_total\{ /tmp/v2-m1.txt
++ awk {s+=$NF} END{print s}
++ T1=554
++ echo T1=554
+T1=554
++ grep -E ^pedidos_criados_total  /tmp/v2-m1.txt
++ awk {print $NF}
++ P1=114.0
++ echo pedidos_criados_total t0=114.0
+pedidos_criados_total t0=114.0
++ echo --- aguardando 30 s
+--- aguardando 30 s
++ sleep 30
++ docker exec clab-cafeplanalto-prometheus sh -c curl -s http://172.20.10.21:8000/metrics
++ echo --- leitura 2 (t0+30s)
+--- leitura 2 (t0+30s)
++ grep -E ^http_requests_total\{ /tmp/v2-m2.txt
++ awk {s+=$NF} END{print s}
++ T2=851
++ echo T2=851
+T2=851
++ grep -E ^pedidos_criados_total  /tmp/v2-m2.txt
++ awk {print $NF}
++ P2=185.0
++ echo pedidos_criados_total t30=185.0
+pedidos_criados_total t30=185.0
++ echo delta requisicoes=297  delta pedidos=71
+delta requisicoes=297  delta pedidos=71
++ grep -E ^db_pool_conexoes_em_uso /tmp/v2-m2.txt
+db_pool_conexoes_em_uso 0.0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:10:32-03:00

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Café Planalto - Loja</title>
+  <style>
+    :root { --fundo: #f7f3ee; --texto: #2b2118; --marca: #6b3e1f; --borda: #e2d6c8; --ok: #2f6b2f; --erro: #9b1c1c; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --fundo: #1d1812; --texto: #f2e9de; --marca: #d9a06b; --borda: #3d3227; --ok: #8fd18f; --erro: #ff8a8a; }
+    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
+    header { background: var(--marca); color: #fff; padding: 16px; }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .cartao { border: 1px solid var(--borda); border-radius: 8px; padding: 12px; background: transparent; }
+    .cartao h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    .cartao p { margin: 0 0 8px; font-size: .9rem; }
+    .preco { font-weight: 700; }
+    label { font-size: .9rem; }
+    input[type=number] { width: 4.5rem; padding: 4px; }
+    button { background: var(--marca); color: #fff; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+    #aviso { margin: 12px 0; min-height: 1.2em; }
+    .ok { color: var(--ok); } .erro { color: var(--erro); }
+  </style>
+</head>
+<body>
+  <header><h1>Café Planalto</h1></header>
+  <main>
+    <p id="aviso" role="status"></p>
+    <section id="produtos" class="grade" aria-live="polite">Carregando produtos...</section>
+  </main>
+  <script>
+    "use strict";
+    const aviso = document.getElementById("aviso");
+    const lista = document.getElementById("produtos");
+
+    function mostrar(texto, classe) {
+      aviso.textContent = texto;
+      aviso.className = classe || "";
+    }
+
+    function reais(valor) {
+      return "R$ " + Number(valor).toFixed(2).replace(".", ",");
+    }
+
+    async function carregar() {
+      try {
+        const resposta = await fetch("/api/produtos", { cache: "no-store" });
+        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+        const produtos = await resposta.json();
+        lista.textContent = "";
+        for (const p of produtos) {
+          lista.appendChild(cartao(p));
+        }
+      } catch (erro) {
+        lista.textContent = "";
+        mostrar("Não foi possível carregar o catálogo (" + erro.message + "). Tente de novo.", "erro");
+      }
+    }
+
+    function cartao(p) {
+      const art = document.createElement("article");
+      art.className = "cartao";
+
+      const titulo = document.createElement("h2");
+      titulo.textContent = p.nome;
+
+      const desc = document.createElement("p");
+      desc.textContent = p.descricao || "";
+
+      const preco = document.createElement("p");
+      preco.className = "preco";
+      preco.textContent = reais(p.preco_reais);
+
+      const rotulo = document.createElement("label");
+      rotulo.textContent = "Quantidade ";
+      const qtd = document.createElement("input");
+      qtd.type = "number";
+      qtd.min = "1";
+      qtd.max = "20";
+      qtd.value = "1";
+      rotulo.appendChild(qtd);
+
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = "Pedir";
+      botao.addEventListener("click", () => pedir(p, parseInt(qtd.value, 10), botao));
+
+      art.append(titulo, desc, preco, rotulo, document.createElement("br"), botao);
+      return art;
+    }
+
+    async function pedir(produto, quantidade, botao) {
+      if (!Number.isInteger(quantidade) || quantidade < 1) {
+        mostrar("Quantidade inválida.", "erro");
+        return;
+      }
+      botao.disabled = true;
+      try {
+        const resposta = await fetch("/api/pedidos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ produto_id: produto.id, quantidade: quantidade }),
+        });
+        if (resposta.status === 201) {
+          const pedido = await resposta.json();
+          mostrar("Pedido #" + pedido.id + " criado: " + quantidade + " x " + produto.nome + " = " + reais(pedido.valor_reais) + ".", "ok");
+        } else {
+          mostrar("Pedido não criado (HTTP " + resposta.status + "). Tente novamente.", "erro");
+        }
+      } catch (erro) {
+        mostrar("Falha de rede ao criar o pedido: " + erro.message, "erro");
+      } finally {
+        botao.disabled = false;
+      }
+    }
+
+    carregar();
+  </script>
+</body>
+</html>

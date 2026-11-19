@@ -1,0 +1,71 @@
+# Teste T13 - Versionamento: arquivos no repositorio, COPY existentes, sem passo manual (README e Makefile)
+# Inicio (date -Is): 2026-11-18T22:21:33-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh validacao/etapa2/tmp/t13.sh
+--- git status (resumo) da raiz
+ M README.md
+ M topology/cafeplanalto.clab.yml
+?? images/api/
+?? images/cliente-carga/
+?? images/db/
+?? images/web/
+?? validacao/etapa2/
+--- arquivos de images/ ainda nao rastreados pelo git (untracked)
+  images/api/Dockerfile
+  images/api/app/__init__.py
+  images/api/app/banco.py
+  images/api/app/caos.py
+  images/api/app/main.py
+  images/api/app/telemetria.py
+  images/api/requirements.txt
+  images/cliente-carga/Dockerfile
+  images/cliente-carga/carga.js
+  images/cliente-carga/carga.sh
+  images/db/Dockerfile
+  images/db/init/01-pg_hba.sh
+  images/db/init/02-schema.sql
+  images/db/init/03-usuarios.sh
+  images/web/Dockerfile
+  images/web/js/log.js
+  images/web/loja/index.html
+  images/web/nginx.conf
+--- arquivos de images/ rastreados pelo git
+9
+--- verificacao dos COPY dos Dockerfiles (origem existe no repositorio?)
+OK    images/api/Dockerfile: COPY requirements.txt
+OK    images/api/Dockerfile: COPY app/
+OK    images/cliente-carga/Dockerfile: COPY carga.js
+OK    images/cliente-carga/Dockerfile: COPY carga.sh
+OK    images/db/Dockerfile: COPY init/
+OK    images/dns/Dockerfile: COPY Corefile
+OK    images/dns/Dockerfile: COPY db.cafeplanalto.lab
+OK    images/roteador/Dockerfile: COPY snmpd.conf
+OK    images/roteador/Dockerfile: COPY nftables-r-matriz.conf
+OK    images/roteador/Dockerfile: COPY entrypoint.sh
+OK    images/roteador/Dockerfile: COPY rotas-keeper.sh
+OK    images/web/Dockerfile: COPY nginx.conf
+OK    images/web/Dockerfile: COPY js/
+OK    images/web/Dockerfile: COPY loja/
+--- imagens da topologia
+image: cafeplanalto/api
+image: cafeplanalto/cliente-carga
+image: cafeplanalto/db
+image: cafeplanalto/dns
+image: cafeplanalto/host
+image: cafeplanalto/roteador
+image: cafeplanalto/web
+--- dependencias de .env na topologia
+nenhuma referencia a .env
+--- README: mencoes a passos manuais
+nenhuma mencao a passo manual
+--- Makefile: alvos
+15:build:
+22:bridges:
+29:up: build bridges
+33:down:
+[exit=0]
+
+# NOTA: Os diretorios images/api, images/cliente-carga, images/db e images/web, e as alteracoes em README.md e topology/cafeplanalto.clab.yml, estao NAO COMMITADOS (git status: ?? e M). O validador nao faz commit. Reconstrucao a partir do diretorio de trabalho foi comprovada em T00.
+
+# Fim (date -Is): 2026-11-18T22:21:33-03:00

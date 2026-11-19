@@ -1,0 +1,243 @@
+# Teste T10 - A3: resiliencia: docker stop dns 20 s; k6 vivo (mesmo PID); docker start; taxa volta em ate 30 s
+# Inicio (date -Is): 2026-11-18T22:14:47-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t10.sh
++ T=/home/albus/development/ifba/redes/validacao/etapa2/tmp
++ PR=docker exec clab-cafeplanalto-prometheus
++ CC=docker exec clab-cafeplanalto-cliente-carga
++ API=http://172.20.10.21:8000
++ echo --- antes: PID do k6 e taxa de referencia (10 s)
+--- antes: PID do k6 e taxa de referencia (10 s)
++ pid_k6
++ docker top clab-cafeplanalto-cliente-carga -eo pid,args
++ grep k6 run
++ awk {print $1}
++ K0=499001
++ echo k6 PID=499001
+k6 PID=499001
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ A=TOTAL=3609 /admin/caos=15 /health=8 /pedidos=717 /produtos=2869
++ sleep 10
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ B=TOTAL=3709 /admin/caos=15 /health=8 /pedidos=742 /produtos=2944
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3609 /admin/caos=15 /health=8 /pedidos=717 /produtos=2869 TOTAL=3709 /admin/caos=15 /health=8 /pedidos=742 /produtos=2944 10
+delta por rota: {'TOTAL': 100, '/admin/caos': 0, '/health': 0, '/pedidos': 25, '/produtos': 75}
+taxa total = 10.00 req/s (janela 10.0 s)
++ echo --- docker stop clab-cafeplanalto-dns
+--- docker stop clab-cafeplanalto-dns
++ date -Is
+2026-11-18T22:14:57-03:00
++ docker stop clab-cafeplanalto-dns
+clab-cafeplanalto-dns
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ D0=TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945
++ echo --- DNS fora: dig pela filial (esperado falha/sem resposta)
+--- DNS fora: dig pela filial (esperado falha/sem resposta)
++ docker exec clab-cafeplanalto-cliente-carga dig +short +time=2 +tries=1 loja.cafeplanalto.lab
+;; communications error to 172.20.10.10#53: timed out
+;; no servers could be reached
++ echo dig_rc=9
+dig_rc=9
++ echo --- aguardando 20 s com DNS parado
+--- aguardando 20 s com DNS parado
++ sleep 20
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics+ 
+python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ D1=TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945 TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945 20
+delta por rota: {'TOTAL': 0, '/admin/caos': 0, '/health': 0, '/pedidos': 0, '/produtos': 0}
+taxa total = 0.00 req/s (janela 20.0 s)
++ pid_k6
++ docker top clab-cafeplanalto-cliente-carga -eo pid,args
++ grep k6 run
++ awk {print $1}
++ echo --- k6 durante a parada: PID=499001 (esperado = 499001)
+--- k6 durante a parada: PID=499001 (esperado = 499001)
++ docker top clab-cafeplanalto-cliente-carga -eo pid,ppid,etime,args
+PID                 PPID                ELAPSED             COMMAND
+498851              498794              06:18               /bin/sh /usr/local/bin/carga.sh
+499001              498851              06:18               k6 run --quiet /opt/carga/carga.js
++ echo --- docker start clab-cafeplanalto-dns
+--- docker start clab-cafeplanalto-dns
++ date -Is
+2026-11-18T22:15:20-03:00
++ docker start clab-cafeplanalto-dns
+clab-cafeplanalto-dns
++ echo --- taxa apos o start, em janelas de 5 s (ate 60 s)
+--- taxa apos o start, em janelas de 5 s (ate 60 s)
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ prev=TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945
++ t=0
++ [ 0 -lt 60 ]
++ sleep 5
++ t=5
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3733 /admin/caos=15 /health=8 /pedidos=749 /produtos=2961
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3711 /admin/caos=15 /health=8 /pedidos=743 /produtos=2945 TOTAL=3733 /admin/caos=15 /health=8 /pedidos=749 /produtos=2961 5
++ tail -n 1
++ sed s/^/t+5s janela 5s: /
+t+5s janela 5s: taxa total = 4.40 req/s (janela 5.0 s)
++ prev=TOTAL=3733 /admin/caos=15 /health=8 /pedidos=749 /produtos=2961
++ [ 5 -lt 60 ]
++ sleep 5
++ t=10
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3784 /admin/caos=15 /health=8 /pedidos=759 /produtos=3002
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3733 /admin/caos=15 /health=8 /pedidos=749 /produtos=2961 TOTAL=3784 /admin/caos=15 /health=8 /pedidos=759 /produtos=3002 5
++ tail -n 1
++ sed s/^/t+10s janela 5s: /
+t+10s janela 5s: taxa total = 10.20 req/s (janela 5.0 s)
++ prev=TOTAL=3784 /admin/caos=15 /health=8 /pedidos=759 /produtos=3002
++ [ 10 -lt 60 ]
++ sleep 5
++ t=15
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3833 /admin/caos=15 /health=8 /pedidos=773 /produtos=3037
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3784 /admin/caos=15 /health=8 /pedidos=759 /produtos=3002 TOTAL=3833 /admin/caos=15 /health=8 /pedidos=773 /produtos=3037 5
++ tail -n 1
++ sed s/^/t+15s janela 5s: /
+t+15s janela 5s: taxa total = 9.80 req/s (janela 5.0 s)
++ prev=TOTAL=3833 /admin/caos=15 /health=8 /pedidos=773 /produtos=3037
++ [ 15 -lt 60 ]
++ sleep 5
++ t=20
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3885 /admin/caos=15 /health=8 /pedidos=786 /produtos=3076
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3833 /admin/caos=15 /health=8 /pedidos=773 /produtos=3037 TOTAL=3885 /admin/caos=15 /health=8 /pedidos=786 /produtos=3076 5
++ tail -n 1
++ sed s/^/t+20s janela 5s: /
+t+20s janela 5s: taxa total = 10.40 req/s (janela 5.0 s)
++ prev=TOTAL=3885 /admin/caos=15 /health=8 /pedidos=786 /produtos=3076
++ [ 20 -lt 60 ]
++ sleep 5
++ t=25
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3934 /admin/caos=15 /health=8 /pedidos=797 /produtos=3114
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3885 /admin/caos=15 /health=8 /pedidos=786 /produtos=3076 TOTAL=3934 /admin/caos=15 /health=8 /pedidos=797 /produtos=3114 5
++ tail -n 1
++ sed s/^/t+25s janela 5s: /
+t+25s janela 5s: taxa total = 9.80 req/s (janela 5.0 s)
++ prev=TOTAL=3934 /admin/caos=15 /health=8 /pedidos=797 /produtos=3114
++ [ 25 -lt 60 ]
++ sleep 5
++ t=30
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=3983 /admin/caos=15 /health=8 /pedidos=807 /produtos=3153
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3934 /admin/caos=15 /health=8 /pedidos=797 /produtos=3114 TOTAL=3983 /admin/caos=15 /health=8 /pedidos=807 /produtos=3153 5
++ tail -n 1+ 
+sed s/^/t+30s janela 5s: /
+t+30s janela 5s: taxa total = 9.80 req/s (janela 5.0 s)
++ prev=TOTAL=3983 /admin/caos=15 /health=8 /pedidos=807 /produtos=3153
++ [ 30 -lt 60 ]
++ sleep 5
++ t=35
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=4033 /admin/caos=15 /health=8 /pedidos=821 /produtos=3189
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=3983 /admin/caos=15 /health=8 /pedidos=807 /produtos=3153 TOTAL=4033 /admin/caos=15 /health=8 /pedidos=821 /produtos=3189 5
++ tail -n 1
++ sed s/^/t+35s janela 5s: /
+t+35s janela 5s: taxa total = 10.00 req/s (janela 5.0 s)
++ prev=TOTAL=4033 /admin/caos=15 /health=8 /pedidos=821 /produtos=3189
++ [ 35 -lt 60 ]
++ sleep 5
++ t=40
++ soma
++ + python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.pydocker
+ exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ cur=TOTAL=4083 /admin/caos=15 /health=8 /pedidos=834 /produtos=3226
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=4033 /admin/caos=15 /health=8 /pedidos=821 /produtos=3189 TOTAL=4083 /admin/caos=15 /health=8 /pedidos=834 /produtos=3226 5
++ tail -n 1
++ sed s/^/t+40s janela 5s: /
+t+40s janela 5s: taxa total = 10.00 req/s (janela 5.0 s)
++ prev=TOTAL=4083 /admin/caos=15 /health=8 /pedidos=834 /produtos=3226
++ [ 40 -lt 60 ]
++ sleep 5
++ t=45
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=4133 /admin/caos=15 /health=8 /pedidos=844 /produtos=3266
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=4083 /admin/caos=15 /health=8 /pedidos=834 /produtos=3226 TOTAL=4133 /admin/caos=15 /health=8 /pedidos=844 /produtos=3266 5
++ tail -n 1
++ sed s/^/t+45s janela 5s: /
+t+45s janela 5s: taxa total = 10.00 req/s (janela 5.0 s)
++ prev=TOTAL=4133 /admin/caos=15 /health=8 /pedidos=844 /produtos=3266
++ [ 45 -lt 60 ]
++ sleep 5
++ t=50
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=4183 /admin/caos=15 /health=8 /pedidos=852 /produtos=3308
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=4133 /admin/caos=15 /health=8 /pedidos=844 /produtos=3266 TOTAL=4183 /admin/caos=15 /health=8 /pedidos=852 /produtos=3308 5
++ tail -n 1
++ sed s/^/t+50s janela 5s: /
+t+50s janela 5s: taxa total = 10.00 req/s (janela 5.0 s)
++ prev=TOTAL=4183 /admin/caos=15 /health=8 /pedidos=852 /produtos=3308
++ [ 50 -lt 60 ]
++ sleep 5
++ t=55
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=4234 /admin/caos=15 /health=8 /pedidos=867 /produtos=3344
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=4183 /admin/caos=15 /health=8 /pedidos=852 /produtos=3308 TOTAL=4234 /admin/caos=15 /health=8 /pedidos=867 /produtos=3344 5
++ tail -n 1
++ sed s/^/t+55s janela 5s: /
+t+55s janela 5s: taxa total = 10.20 req/s (janela 5.0 s)
++ prev=TOTAL=4234 /admin/caos=15 /health=8 /pedidos=867 /produtos=3344
++ [ 55 -lt 60 ]
++ sleep 5
++ t=60
++ soma
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/soma.py
++ cur=TOTAL=4286 /admin/caos=15 /health=8 /pedidos=879 /produtos=3384
++ python3 -I /home/albus/development/ifba/redes/validacao/etapa2/tmp/taxa.py TOTAL=4234 /admin/caos=15 /health=8 /pedidos=867 /produtos=3344 TOTAL=4286 /admin/caos=15 /health=8 /pedidos=879 /produtos=3384 5
++ tail -n 1
++ sed s/^/t+60s janela 5s: /
+t+60s janela 5s: taxa total = 10.40 req/s (janela 5.0 s)
++ prev=TOTAL=4286 /admin/caos=15 /health=8 /pedidos=879 /produtos=3384
++ [ 60 -lt 60 ]
++ echo --- DNS volta: dig pela filial
+--- DNS volta: dig pela filial
++ docker exec clab-cafeplanalto-cliente-carga dig +short loja.cafeplanalto.lab
+172.20.10.20
++ pid_k6
++ docker top clab-cafeplanalto-cliente-carga -eo pid,args
++ grep k6 run
++ awk {print $1}
++ echo --- k6 apos recuperacao: PID=499001 (esperado = 499001)
+--- k6 apos recuperacao: PID=499001 (esperado = 499001)
++ docker top clab-cafeplanalto-cliente-carga -eo pid,ppid,etime,args
++ grep -E k6|carga.sh
+498851              498794              07:20               /bin/sh /usr/local/bin/carga.sh
+499001              498851              07:20               k6 run --quiet /opt/carga/carga.js
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:16:22-03:00
+# NOTA: linhas soltas 'sed s/^/...' e 'exec clab-cafeplanalto-prometheus curl ...' sao rastro do sh -x (trace de pipeline e comando de substituicao), nao saida do lab. Leituras validas: t+5s a t+60s.

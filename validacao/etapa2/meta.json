@@ -1,0 +1,24 @@
+{
+  "descricao": "Validacao independente da Etapa 2 (loja em tres camadas e carga continua), 2026-11-18, 22:08 a 22:25 (-03:00). Laboratorio Containerlab cafeplanalto sobre a Etapa 1. Sem correcoes no repositorio e sem commit. Resultado: 12 PASSOU, 2 PARCIAL (T07, T13), 0 FALHOU. Estado final: 17 nos running, k6 em execucao (PID 499001), caos desligado (latencia_ms=0, taxa_erro=0).",
+  "observacoes": [
+    "T00: o make up rodou com cache do BuildKit (14 s). Nao houve build --no-cache nesta rodada; o build frio ja foi validado na Etapa 1.",
+    "T07 (PARCIAL): o campo nivel dos logs do web e sempre 'info', inclusive nas 53 respostas 5xx registradas (T04 e T06). O campo existe, mas nao reflete a severidade. Na API, trace_id e nulo em /health e /metrics, que a instrumentacao OTel exclui por desenho; em todas as requisicoes de negocio o trace_id nao e vazio.",
+    "T07: o web tem 168 linhas nao-JSON no log do contêiner: 8 do entrypoint do nginx, 159 'OTel export failure' (o Tempo so entra na etapa 5) e 1 'connect() refused' no arranque. As linhas de acesso (2015) sao todas JSON valido.",
+    "T03: alem das 5 metricas exigidas, o prometheus_client expoe series *_created (gauges de timestamp de criacao). Nao sao exigidas e nao atrapalham.",
+    "db_pool_conexoes_em_uso (gauge) ficou em 0 nas 6 amostras sob carga (~10 req/s, consultas de milissegundos): o pool quase nunca tem conexao em uso no instante da amostra. Durante a queda do banco (T04) o gauge subiu para 3, pois as tentativas de conexao ocupam o pool. O gauge responde, mas a carga atual nao o exercita de forma visivel.",
+    "T04 e T05: a resposta de /produtos durante a queda do banco (2,0 s) e o caos de latencia (0,81 s) ficam dentro dos limites pedidos. A reconexao do pool foi imediata: /health voltou a 200 em 1,5 s desde docker start, sem reinicio da api (RestartCount 0).",
+    "T05 e T06: os contadores http_requests_total e os buckets incluem tambem o trafego do k6, que e afetado pelo mesmo caos. As contagens dos testes usam os valores totais; a fracao de 500 do T06 e medida so nas 200 requisicoes sequenciais do teste.",
+    "T05 e T10: as evidencias contem linhas repetidas por causa do sh -x (trace de echo com quebra de linha). A saida real esta em blocos de 10 linhas, com 'n=10' no resumo.",
+    "T09: a captura do pacote foi feita com contêiner auxiliar alpine:3.20 compartilhando o netns do web (o web nao tem tcpdump). O IP 172.20.20.20 foi confirmado nos pacotes; o nginx nao registra IP de cliente no log JSON.",
+    "T12: a imagem oficial mcr.microsoft.com/playwright:v1.49.0-jammy nao terminou o pull dentro do timeout de 300 s. A captura usou mcp-hub-playwright:latest (CLI do Playwright e Chromium ja instalados), na rede clab-mgmt, apontando para o IP de gerencia do web (172.30.0.14). O nginx responde pelo default_server, sem depender do Host header.",
+    "T13 (PARCIAL): os diretorios images/api, images/cliente-carga, images/db e images/web estao untracked, e README.md e topology/cafeplanalto.clab.yml estao modificados (git status). O conteudo esta no diretorio de trabalho e reconstroi o lab sem passo manual, mas ainda nao esta commitado. Commit e de responsabilidade do autor; o validador nao fez commit.",
+    "Escrita acidental: dois redirecionamentos de teste gravaram arquivos temporarios em /tmp do host (m1.txt, v2-m1.txt, v2-m2.txt e v2t05-a.txt). Foram removidos. Todos os temporarios restantes ficaram em validacao/etapa2/tmp/, que foi apagado no fim.",
+    "Nenhuma correcao foi feita no repositorio. A falha de etapa 1 (T14 da rodada 1) nao foi reexecutada nesta etapa."
+  ],
+  "revisao": [
+    "Segunda validação (orquestrador, 2026-11-18): conferi a screenshot (vitrine com 8 cafés), criei pedido pela filial (201), conferi métricas e logs JSON da API no lab vivo.",
+    "T07 PARCIAL corrigido após a validação: access log do nginx agora usa map $status → nivel (5xx error, 4xx warn); verificado pelo desenvolvedor com taxa_erro=1 e por mim no docker logs.",
+    "T13 PARCIAL era só a ausência de commit, resolvida no commit desta etapa.",
+    "db_pool_conexoes_em_uso fica ~0 sob 10 req/s (consultas rápidas); registrar no relatório como limitação de observabilidade do gauge amostrado no scrape."
+  ]
+}

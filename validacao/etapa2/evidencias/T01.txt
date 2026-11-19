@@ -1,0 +1,79 @@
+# Teste T01 - A1: filial acessa loja.cafeplanalto.lab; catalogo; pedido 201; produto inexistente 404; gravacao no banco
+# Inicio (date -Is): 2026-11-18T22:09:20-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t01.sh
++ CC=docker exec clab-cafeplanalto-cliente-carga
++ DB=docker exec clab-cafeplanalto-db psql -U loja -d loja -tA
++ docker exec clab-cafeplanalto-cliente-carga dig +short loja.cafeplanalto.lab
+172.20.10.20
++ docker exec clab-cafeplanalto-cliente-carga curl -s -i http://loja.cafeplanalto.lab/
++ head -c 700
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 19 Nov 2026 01:09:20 GMT
+Content-Type: text/html
+Content-Length: 4602
+Last-Modified: Thu, 19 Nov 2026 00:38:07 GMT
+Connection: keep-alive
+ETag: "6afe44ef-11fa"
+Accept-Ranges: bytes
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Café Planalto - Loja</title>
+  <style>
+    :root { --fundo: #f7f3ee; --texto: #2b2118; --marca: #6b3e1f; --borda: #e2d6c8; --ok: #2f6b2f; --erro: #9b1c1c; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --fundo: #1d1812; --texto: #f2e9de; --marca: #d9a06b; --borda: #3d3227; --ok: #+ echo
+
++ echo --- corpo HTML (titulo e tamanho)
+--- corpo HTML (titulo e tamanho)
++ docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/
++ grep -o <title>[^<]*</title>
+<title>Café Planalto - Loja</title>
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w HTTP %{http_code} bytes=%{size_download}\n http://loja.cafeplanalto.lab/
+HTTP 200 bytes=4602
++ echo --- GET /api/produtos
+--- GET /api/produtos
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code}\n http://loja.cafeplanalto.lab/api/produtos
++ tail -c 400
+nome":"Descafeinado Planalto Suave","descricao":"Descafeinado por processo suico, sabor limpo e redondo.","preco_reais":29.9},{"id":7,"nome":"Cold Brew do Planalto 300 ml","descricao":"Extracao a frio por 18 horas, pronto para servir gelado.","preco_reais":16.9},{"id":8,"nome":"Torra Escura Vitoria 500 g","descricao":"Torra escura para espresso, encorpado e intenso.","preco_reais":49.9}]
+HTTP 200
++ docker exec clab-cafeplanalto-cliente-carga curl -s http://loja.cafeplanalto.lab/api/produtos
++ python3 -c import sys,json; d=json.load(sys.stdin); print(len(d), "produtos; primeiro:", d[0]["nome"], d[0]["preco_reais"])
+8 produtos; primeiro: Arabica do Planalto Torra Media 34.9
++ echo --- pedidos gravados ANTES
+--- pedidos gravados ANTES
++ docker exec clab-cafeplanalto-db psql -U loja -d loja -tA -c select count(*) from pedidos
++ N0=25
++ echo count=25
+count=25
++ echo --- POST /api/pedidos produto 2 quantidade 2 (esperado 201, valor 77.00)
+--- POST /api/pedidos produto 2 quantidade 2 (esperado 201, valor 77.00)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code}\n -X POST -H Content-Type: application/json -d {"produto_id":2,"quantidade":2} http://loja.cafeplanalto.lab/api/pedidos
+{"id":26,"produto_id":2,"quantidade":2,"valor_reais":77.0,"criado_em":"2026-11-19T01:09:20.987150+00:00"}
+HTTP 201
++ echo --- POST /api/pedidos produto inexistente 9999 (esperado 404)
+--- POST /api/pedidos produto inexistente 9999 (esperado 404)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code}\n -X POST -H Content-Type: application/json -d {"produto_id":9999,"quantidade":1} http://loja.cafeplanalto.lab/api/pedidos
+{"detail":"produto nao encontrado"}
+HTTP 404
++ echo --- pedidos gravados DEPOIS
+--- pedidos gravados DEPOIS
++ docker exec clab-cafeplanalto-db psql -U loja -d loja -tA -c select count(*) from pedidos
++ N1=26
++ echo count=26
+count=26
++ echo delta=1 (esperado 1)
+delta=1 (esperado 1)
++ docker exec clab-cafeplanalto-db psql -U loja -d loja -tA -c select id, produto_id, quantidade, valor_reais, criado_em from pedidos order by id desc limit 3
+27|4|2|63.80|2026-11-19 01:09:21.127584+00
+26|2|2|77.00|2026-11-19 01:09:20.98715+00
+25|5|3|135.00|2026-11-19 01:09:20.336405+00
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:09:21-03:00

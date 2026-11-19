@@ -1,0 +1,32 @@
+# Teste T06 - A2: caos taxa_erro=0.2; 200 requisicoes; fracao de 500 entre 0,12 e 0,28; contador status=500; logs; desligar
+# Inicio (date -Is): 2026-11-18T22:12:09-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh validacao/etapa2/tmp/t06.sh
+--- ligar caos de erro: taxa_erro=0.2
+{"latencia_ms":0,"taxa_erro":0.2} HTTP 200
+--- contador status=500 ANTES
+--- 200 requisicoes a /produtos (codigo HTTP por linha)
+distribuicao de codigos:
+    153 200
+     47 500
+total=200  500=47  fracao=0.235 (faixa esperada 0.12 a 0.28)
+--- contador status=500 DEPOIS
+http_requests_total{metodo="GET",rota="/produtos",status="500"} 49.0
+--- logs da api com status 500 (ultimos 60 s, 3 linhas)
+{"timestamp": "2026-11-19T01:12:11.732Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 0.69, "trace_id": "72464274e4bad103f072d751ad75a290", "mensagem": "GET /produtos -> 500"}
+{"timestamp": "2026-11-19T01:12:11.740Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 0.57, "trace_id": "ac687f174ca8a082638b9bd5cc4a37ea", "mensagem": "GET /produtos -> 500"}
+{"timestamp": "2026-11-19T01:12:11.798Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 500, "duracao_ms": 0.57, "trace_id": "eed456640a3734ca6ab623cba22bbac4", "mensagem": "GET /produtos -> 500"}
+contagem de linhas com status 500 nos ultimos 60 s: 51
+--- desligar caos: taxa_erro=0
+{"latencia_ms":0,"taxa_erro":0.0} HTTP 200
+{"latencia_ms":0,"taxa_erro":0.0}
+--- 5 requisicoes apos desligar (esperado 200)
+200
+200
+200
+200
+200
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:12:12-03:00

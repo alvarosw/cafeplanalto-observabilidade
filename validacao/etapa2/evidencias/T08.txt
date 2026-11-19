@@ -1,0 +1,53 @@
+# Teste T08 - A2: nginx stub_status acessivel de 172.20.0.0/16 e negado (403) de fora
+# Inicio (date -Is): 2026-11-18T22:13:01-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t08.sh
++ PR=docker exec clab-cafeplanalto-prometheus
++ ZB=docker exec clab-cafeplanalto-zabbix-server
++ docker exec clab-cafeplanalto-web ip -4 -o addr show eth0
++ awk {print $4}
++ cut -d/ -f1
++ WEBMG=172.30.0.14
++ echo IP de gerencia (eth0) do web: 172.30.0.14
+IP de gerencia (eth0) do web: 172.30.0.14
++ echo --- prometheus 172.20.99.20 -> http://172.20.10.20/nginx_status (esperado 200, dentro de 172.20.0.0/16)
+--- prometheus 172.20.99.20 -> http://172.20.10.20/nginx_status (esperado 200, dentro de 172.20.0.0/16)
++ docker exec clab-cafeplanalto-prometheus curl -s -w \nHTTP %{http_code}\n http://172.20.10.20/nginx_status
+Active connections: 1 
+server accepts handled requests
+ 2367 2367 2367 
+Reading: 0 Writing: 1 Waiting: 0 
+
+HTTP 200
++ echo --- cliente-carga 172.20.20.20 -> http://172.20.10.20/nginx_status (esperado 200)
+--- cliente-carga 172.20.20.20 -> http://172.20.10.20/nginx_status (esperado 200)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w HTTP %{http_code}\n http://172.20.10.20/nginx_status
+HTTP 200
++ echo --- de dentro do web via 127.0.0.1 (fora de 172.20.0.0/16, esperado 403)
+--- de dentro do web via 127.0.0.1 (fora de 172.20.0.0/16, esperado 403)
++ docker exec clab-cafeplanalto-web curl -s -w \nHTTP %{http_code}\n http://127.0.0.1/nginx_status
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+HTTP 403
++ echo --- zabbix-server (gerencia) -> IP de gerencia do web 172.30.0.14 (esperado 403)
+--- zabbix-server (gerencia) -> IP de gerencia do web 172.30.0.14 (esperado 403)
++ docker exec clab-cafeplanalto-zabbix-server curl -s -o /dev/null -w HTTP %{http_code}\n --max-time 5 http://172.30.0.14/nginx_status
+HTTP 403
++ echo --- host -> IP de gerencia do web 172.30.0.14 (esperado 403)
+--- host -> IP de gerencia do web 172.30.0.14 (esperado 403)
++ curl -s -o /dev/null -w HTTP %{http_code}\n --max-time 5 http://172.30.0.14/nginx_status
+HTTP 403
++ echo --- sanity: pagina / pelo IP de gerencia do web (esperado 200)
+--- sanity: pagina / pelo IP de gerencia do web (esperado 200)
++ curl -s -o /dev/null -w HTTP %{http_code}\n --max-time 5 http://172.30.0.14/
+HTTP 200
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:13:01-03:00

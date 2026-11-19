@@ -1,0 +1,95 @@
+# Teste T07 - A2: logs JSON em stdout (api e web): campos timestamp, nivel, rota, status, duracao_ms, trace_id; trace_id nao vazio
+# Inicio (date -Is): 2026-11-18T22:12:26-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh validacao/etapa2/tmp/t07.sh
+--- API: 20 ultimas linhas (docker logs --tail 20)
+{"timestamp": "2026-11-19T01:12:24.428Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 2.12, "trace_id": "0a192d00257acb603be3422dfdccbeba", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:24.557Z", "nivel": "info", "rota": "/pedidos", "metodo": "POST", "status": 201, "duracao_ms": 25.82, "trace_id": "541f5359d9f3410dc5db64dcc3285006", "mensagem": "POST /pedidos -> 201"}
+{"timestamp": "2026-11-19T01:12:24.639Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 8.02, "trace_id": "65e417556d4002a1ecc4ed6f0bd26ca0", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:24.741Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.29, "trace_id": "373c1d0c381113109ef37391306f0ec3", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:24.838Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.06, "trace_id": "e2f5e99fce54b39ba9163b72a04fc648", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:24.941Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 8.51, "trace_id": "40f9d782d581d5a423b4a999495d5855", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.043Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 11.89, "trace_id": "ce4dd519b1be1dbf54b84959a4771f58", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.141Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.26, "trace_id": "cb5f84cce9d63d47db20ccce1d13e418", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.246Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 15.25, "trace_id": "e9595e6c49ceb6c48e6b8287b694f891", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.338Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 7.61, "trace_id": "deeebce0458727df60d09231961bc25c", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.441Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.36, "trace_id": "e5fb2c1fd2c4e2e6fd9b4a687cb769af", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.542Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.9, "trace_id": "05f9e05fb2784141577eaa53c095c794", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.658Z", "nivel": "info", "rota": "/pedidos", "metodo": "POST", "status": 201, "duracao_ms": 25.49, "trace_id": "7fe7bcd65abbb8e78b8cc06137c20aa6", "mensagem": "POST /pedidos -> 201"}
+{"timestamp": "2026-11-19T01:12:25.741Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 10.35, "trace_id": "ec32fb02335ffee9c9692c910809e1de", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.840Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.19, "trace_id": "1de827046c89393b8ba3a535fd44b8b8", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:25.939Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 8.23, "trace_id": "545c436cc1e32e02a53fa984003de7d3", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:26.040Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 8.93, "trace_id": "95aa72231026bc5ea68530c2538cfa03", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:26.140Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 9.37, "trace_id": "881dc6fcef02137fb7f43152f0ef6a5e", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:26.241Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 10.41, "trace_id": "1340719639a1c1709daf8ea67a0c3cc2", "mensagem": "GET /produtos -> 200"}
+{"timestamp": "2026-11-19T01:12:26.328Z", "nivel": "info", "rota": "/produtos", "metodo": "GET", "status": 200, "duracao_ms": 2.6, "trace_id": "dd305dce541cc9a47294ea1d03971610", "mensagem": "GET /produtos -> 200"}
+--- API: validacao das 20 linhas
+linhas JSON validas: 20
+linhas nao-JSON: 0
+linhas JSON sem algum dos campos obrigatorios: 0
+linhas de requisicao (rota e status preenchidos): 20 ; com trace_id nao vazio: 20
+--- API: validacao de TODO o log do contêiner (desde o start)
+2322
+linhas JSON validas: 2322
+linhas nao-JSON: 0
+linhas JSON sem algum dos campos obrigatorios: 0
+linhas de requisicao (rota e status preenchidos): 2247 ; com trace_id nao vazio: 2229
+--- WEB: 20 ultimas linhas (docker logs --tail 20)
+{"timestamp":"2026-11-19T01:12:24+00:00","nivel":"info","rota":"/pedidos","metodo":"POST","status":201,"duracao_ms":30,"upstream_ms":29,"trace_id":"541f5359d9f3410dc5db64dcc3285006","mensagem":"POST /pedidos 201"}
+{"timestamp":"2026-11-19T01:12:24+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":12,"upstream_ms":12,"trace_id":"65e417556d4002a1ecc4ed6f0bd26ca0","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:24+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"373c1d0c381113109ef37391306f0ec3","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:24+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":12,"upstream_ms":12,"trace_id":"e2f5e99fce54b39ba9163b72a04fc648","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:24+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":12,"upstream_ms":12,"trace_id":"40f9d782d581d5a423b4a999495d5855","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":14,"upstream_ms":14,"trace_id":"ce4dd519b1be1dbf54b84959a4771f58","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"cb5f84cce9d63d47db20ccce1d13e418","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":18,"upstream_ms":18,"trace_id":"e9595e6c49ceb6c48e6b8287b694f891","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":11,"upstream_ms":11,"trace_id":"deeebce0458727df60d09231961bc25c","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"e5fb2c1fd2c4e2e6fd9b4a687cb769af","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"05f9e05fb2784141577eaa53c095c794","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/pedidos","metodo":"POST","status":201,"duracao_ms":30,"upstream_ms":30,"trace_id":"7fe7bcd65abbb8e78b8cc06137c20aa6","mensagem":"POST /pedidos 201"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"ec32fb02335ffee9c9692c910809e1de","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":14,"upstream_ms":14,"trace_id":"1de827046c89393b8ba3a535fd44b8b8","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:25+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":10,"upstream_ms":11,"trace_id":"545c436cc1e32e02a53fa984003de7d3","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:26+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":12,"upstream_ms":12,"trace_id":"95aa72231026bc5ea68530c2538cfa03","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:26+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":12,"trace_id":"881dc6fcef02137fb7f43152f0ef6a5e","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:26+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":13,"upstream_ms":13,"trace_id":"1340719639a1c1709daf8ea67a0c3cc2","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:26+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":4,"upstream_ms":4,"trace_id":"dd305dce541cc9a47294ea1d03971610","mensagem":"GET /produtos 200"}
+{"timestamp":"2026-11-19T01:12:26+00:00","nivel":"info","rota":"/produtos","metodo":"GET","status":200,"duracao_ms":4,"upstream_ms":5,"trace_id":"bf58bab335b3a0eb93691f8090a126b9","mensagem":"GET /produtos 200"}
+--- WEB: validacao das 20 linhas
+linhas JSON validas: 20
+linhas nao-JSON: 0
+linhas JSON sem algum dos campos obrigatorios: 0
+linhas de requisicao (rota e status preenchidos): 20 ; com trace_id nao vazio: 20
+--- WEB: validacao de TODO o log do contêiner
+2183
+linhas JSON validas: 2015
+linhas nao-JSON: 168
+   linha 1: /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+   linha 2: /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+   linha 3: /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+   linha 4: 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf is not a file or does not exist
+   linha 5: /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+   linha 6: /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+   linha 7: /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+   linha 8: /docker-entrypoint.sh: Configuration complete; ready for start up
+linhas JSON sem algum dos campos obrigatorios: 0
+linhas de requisicao (rota e status preenchidos): 2015 ; com trace_id nao vazio: 2015
+--- WEB: linhas nao-JSON (amostra, se houver)
+/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf is not a file or does not exist
+/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+/docker-entrypoint.sh: Configuration complete; ready for start up
+2026/11/19 01:09:05 [error] 20#20: *1 connect() failed (111: Connection refused) while connecting to upstream, client: 172.20.20.20, server: loja.cafeplanalto.lab, request: "GET /api/health HTTP/1.1", upstream: "http://172.20.10.21:8000/health", host: "loja.cafeplanalto.lab"
+2026/11/19 01:09:07 [error] 20#33: OTel export failure: failed to connect to all addresses
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:12:26-03:00
+# NOTA: trace_id nulo so em /health e /metrics (excluidos da instrumentacao OTel por design: excluded_urls=health,metrics). Requisicoes de negocio (/produtos, /pedidos): 100% com trace_id.
+
+# NOTA: web: 168 linhas nao-JSON = saida do entrypoint do nginx (8) + error_log (160: 159 'OTel export failure' porque o Tempo ainda nao existe; 1 'connect() refused' ao upstream no arranque, antes da API subir). Esperado pelo desenho da etapa 2.
+

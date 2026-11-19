@@ -1,0 +1,125 @@
+# Teste T04 - A2: /health 200 com banco; docker stop db -> 503 rapido, /produtos falha rapido, logs JSON, db_pool; start -> reconexao sem reinicio da api
+# Inicio (date -Is): 2026-11-18T22:10:55-03:00
+# Evidencia BRUTA: stdout+stderr de cada comando, seguido de [exit=N]
+
+$ sh -x validacao/etapa2/tmp/t04.sh
++ CC=docker exec clab-cafeplanalto-cliente-carga
++ PR=docker exec clab-cafeplanalto-prometheus
++ API=http://172.20.10.21:8000
++ echo --- ANTES (banco no ar)
+--- ANTES (banco no ar)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code} tempo=%{time_total}s\n http://172.20.10.21:8000/health
+{"status":"ok","db":"ok"}
+HTTP 200 tempo=0.013486s
++ docker inspect -f {{.RestartCount}} StartedAt={{.State.StartedAt}} clab-cafeplanalto-api
++ echo RestartCount api antes: 0 StartedAt=2026-11-19T01:09:03.402834142Z
+RestartCount api antes: 0 StartedAt=2026-11-19T01:09:03.402834142Z
++ echo --- docker stop clab-cafeplanalto-db
+--- docker stop clab-cafeplanalto-db
++ date +%s%N
++ s=1795050655934203783
++ docker stop clab-cafeplanalto-db
+clab-cafeplanalto-db
++ date +%s%N
++ echo stop_ms=201
+stop_ms=201
++ echo --- /health com banco parado (esperado 503)
+--- /health com banco parado (esperado 503)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code} tempo=%{time_total}s\n http://172.20.10.21:8000/health
+{"status":"erro","db":"erro"}
+HTTP 503 tempo=0.003225s
++ echo --- /produtos com banco parado (esperado falha rapida < 3 s)
+--- /produtos com banco parado (esperado falha rapida < 3 s)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code} tempo=%{time_total}s\n http://172.20.10.21:8000/produtos
+{"detail":"banco de dados indisponivel"}
+HTTP 503 tempo=2.025147s
++ echo --- /pedidos com banco parado
+--- /pedidos com banco parado
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code} tempo=%{time_total}s\n -X POST -H Content-Type: application/json -d {"produto_id":1,"quantidade":1} http://172.20.10.21:8000/pedidos
+{"detail":"banco de dados indisponivel"}
+HTTP 503 tempo=2.010669s
++ echo --- /health pela loja (proxy)
+--- /health pela loja (proxy)
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code}\n http://loja.cafeplanalto.lab/api/health
+{"status":"erro","db":"erro"}
+HTTP 503
++ echo --- logs JSON da api (ultimos 60 s)
+--- logs JSON da api (ultimos 60 s)
++ docker logs --since 60s clab-cafeplanalto-api
++ tail -n 25
+{"timestamp": "2026-11-19T01:10:59.436Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2005.31, "trace_id": "5623bc9ffe7baad276f012a2fc226d44", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:10:59.539Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "18a00029cf46d2adc2c46ead1245460d", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:10:59.543Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2006.25, "trace_id": "18a00029cf46d2adc2c46ead1245460d", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:10:59.635Z", "nivel": "error", "rota": "/pedidos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "d1ae1c8d8de45f131e3efa5641ad8dce", "mensagem": "falha de banco em /pedidos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:10:59.638Z", "nivel": "error", "rota": "/pedidos", "metodo": "POST", "status": 503, "duracao_ms": 2005.15, "trace_id": "d1ae1c8d8de45f131e3efa5641ad8dce", "mensagem": "POST /pedidos -> 503"}
+{"timestamp": "2026-11-19T01:10:59.735Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "3e4e321cea6699421352a0716bf4004c", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:10:59.739Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2008.34, "trace_id": "3e4e321cea6699421352a0716bf4004c", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:10:59.831Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "5cff25e1cb460582b4c2022828fec365", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:10:59.833Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2004.02, "trace_id": "5cff25e1cb460582b4c2022828fec365", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:10:59.928Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "75717eaee3036e5039bc79620b295fc4", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:10:59.934Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2006.68, "trace_id": "75717eaee3036e5039bc79620b295fc4", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.035Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "a60e9884862e483ce7d8a91834c4ab6d", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.038Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2007.93, "trace_id": "a60e9884862e483ce7d8a91834c4ab6d", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.137Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "dcb40c34e80a22237dd684f3e0380d55", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.140Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2004.57, "trace_id": "dcb40c34e80a22237dd684f3e0380d55", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.287Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "8888caab8dc041a42b1dc861b0e48c04", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.292Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2021.08, "trace_id": "8888caab8dc041a42b1dc861b0e48c04", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.327Z", "nivel": "error", "rota": "/produtos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "87015ea1f9e01ade4b0372248deb0199", "mensagem": "falha de banco em /produtos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.328Z", "nivel": "error", "rota": "/pedidos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "1247ee75eec615114ca81152d0ead2d0", "mensagem": "falha de banco em /pedidos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.333Z", "nivel": "error", "rota": "/produtos", "metodo": "GET", "status": 503, "duracao_ms": 2006.89, "trace_id": "87015ea1f9e01ade4b0372248deb0199", "mensagem": "GET /produtos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.337Z", "nivel": "error", "rota": "/pedidos", "metodo": "POST", "status": 503, "duracao_ms": 2009.48, "trace_id": "1247ee75eec615114ca81152d0ead2d0", "mensagem": "POST /pedidos -> 503"}
+{"timestamp": "2026-11-19T01:11:00.418Z", "nivel": "error", "rota": null, "metodo": null, "status": null, "duracao_ms": null, "trace_id": null, "mensagem": "healthcheck: banco indisponivel: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.418Z", "nivel": "error", "rota": "/health", "metodo": "GET", "status": 503, "duracao_ms": 2.44, "trace_id": null, "mensagem": "GET /health -> 503"}
+{"timestamp": "2026-11-19T01:11:00.432Z", "nivel": "error", "rota": "/pedidos", "metodo": null, "status": null, "duracao_ms": null, "trace_id": "89344a269a9f72602023250f983c1910", "mensagem": "falha de banco em /pedidos: couldn't get a connection after 2.00 sec; erro de conexao: connection failed: connection to server at \"172.20.10.22\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"timestamp": "2026-11-19T01:11:00.433Z", "nivel": "error", "rota": "/pedidos", "metodo": "POST", "status": 503, "duracao_ms": 2002.84, "trace_id": "89344a269a9f72602023250f983c1910", "mensagem": "POST /pedidos -> 503"}
++ echo --- metricas db_pool e status 503 (prometheus)
+--- metricas db_pool e status 503 (prometheus)
++ docker exec clab-cafeplanalto-prometheus curl -s http://172.20.10.21:8000/metrics
++ grep -E ^db_pool|status="503"
+http_requests_total{metodo="GET",rota="/health",status="503"} 2.0
+http_requests_total{metodo="GET",rota="/produtos",status="503"} 22.0
+http_requests_total{metodo="POST",rota="/pedidos",status="503"} 4.0
+http_requests_created{metodo="GET",rota="/health",status="503"} 1.795050656183816e+09
+http_requests_created{metodo="GET",rota="/produtos",status="503"} 1.7950506580360563e+09
+http_requests_created{metodo="POST",rota="/pedidos",status="503"} 1.7950506586384935e+09
+db_pool_conexoes_em_uso 3.0
++ echo --- docker start clab-cafeplanalto-db e poll de /health ate 200 (max 90 s)
+--- docker start clab-cafeplanalto-db e poll de /health ate 200 (max 90 s)
++ date +%s%N
++ s=1795050660501170136
++ docker start clab-cafeplanalto-db
+clab-cafeplanalto-db
++ echo start_ok
+start_ok
++ i=0
++ code=000
++ [ 0 -lt 90 ]
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w %{http_code} --max-time 2 http://172.20.10.21:8000/health
++ code=503
++ [ 503 = 200 ]
++ i=1
++ sleep 1
++ [ 1 -lt 90 ]
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w %{http_code} --max-time 2 http://172.20.10.21:8000/health
++ code=200
++ [ 200 = 200 ]
++ break
++ date +%s%N
++ echo health_final=200 apos_ms=1512 tentativas=1
+health_final=200 apos_ms=1512 tentativas=1
++ docker exec clab-cafeplanalto-cliente-carga curl -s -w \nHTTP %{http_code} tempo=%{time_total}s\n http://172.20.10.21:8000/health
+{"status":"ok","db":"ok"}
+HTTP 200 tempo=0.015457s
++ echo --- /produtos apos recuperacao
+--- /produtos apos recuperacao
++ docker exec clab-cafeplanalto-cliente-carga curl -s -o /dev/null -w HTTP %{http_code} tempo=%{time_total}s\n http://172.20.10.21:8000/produtos
+HTTP 200 tempo=0.836203s
++ docker inspect -f {{.RestartCount}} StartedAt={{.State.StartedAt}} clab-cafeplanalto-api
++ echo RestartCount api depois: 0 StartedAt=2026-11-19T01:09:03.402834142Z
+RestartCount api depois: 0 StartedAt=2026-11-19T01:09:03.402834142Z
++ docker inspect -f {{.RestartCount}} clab-cafeplanalto-db
++ echo RestartCount db depois: 0
+RestartCount db depois: 0
+[exit=0]
+
+# Fim (date -Is): 2026-11-18T22:11:03-03:00
