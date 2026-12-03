@@ -1,0 +1,7 @@
+# Fim de linha LF em qualquer SO: scripts e configs vao para contêineres Linux.
+# Sem isto, um checkout no Windows (core.autocrlf=true) quebra os scripts com CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+validacao/**/evidencias/** -text

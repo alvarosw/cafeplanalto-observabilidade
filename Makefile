@@ -1,10 +1,14 @@
 # Cafe Planalto - automacao do laboratorio.
 # Execute a partir da raiz do repositorio. Requer: docker, containerlab, make, sudo.
+# Sem containerlab no host (macOS, Windows ou Linux): use ./lab.sh, que roda este Makefile num contêiner.
 
 LAB      := cafeplanalto
 TOPO     := topology/$(LAB).clab.yml
 BRIDGES  := sw-servicos sw-gerencia sw-filial
 IMAGENS  := $(notdir $(wildcard images/*))
+
+# sudo so quando nao for root (o lab.sh roda este Makefile como root, dentro de um contêiner).
+SUDO     ?= $(if $(filter 0,$(shell id -u)),,sudo)
 
 .PHONY: help build pull bridges up down status test-rede zabbix-provision zabbix-export
 
@@ -42,23 +46,23 @@ pull:
 # Cria as bridges do host usadas como switches (idempotente)
 bridges:
 	@for br in $(BRIDGES); do \
-	  ip link show $$br >/dev/null 2>&1 || sudo ip link add $$br type bridge; \
-	  sudo ip link set $$br up; \
+	  ip link show $$br >/dev/null 2>&1 || $(SUDO) ip link add $$br type bridge; \
+	  $(SUDO) ip link set $$br up; \
 	done
 
 # Build + pull + bridges + deploy (reconfigura se ja houver um lab de mesmo nome) + Zabbix provisionado.
 # CP_ENV_FILE vai na linha de comando do sudo (sudo nao repassa o ambiente; a regra do sudoers permite).
 up: build pull bridges
-	sudo CP_ENV_FILE=$(CP_ENV_FILE) containerlab deploy -t $(TOPO) --reconfigure
+	$(SUDO) CP_ENV_FILE=$(CP_ENV_FILE) containerlab deploy -t $(TOPO) --reconfigure
 	$(MAKE) zabbix-provision
 
 # Destroi o lab e remove as bridges
 down:
-	-sudo containerlab destroy -t $(TOPO) --cleanup
-	@for br in $(BRIDGES); do sudo ip link del $$br 2>/dev/null || true; done
+	-$(SUDO) containerlab destroy -t $(TOPO) --cleanup
+	@for br in $(BRIDGES); do $(SUDO) ip link del $$br 2>/dev/null || true; done
 
 status:
-	sudo containerlab inspect -t $(TOPO)
+	$(SUDO) containerlab inspect -t $(TOPO)
 
 test-rede:
 	./scripts/test-rede.sh

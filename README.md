@@ -15,6 +15,19 @@ consumo de recursos (7). As validações estão em [validacao/](validacao/) (ver
 
 ## Requisitos
 
+Há dois jeitos de subir o lab. Os dois usam a mesma topologia e o mesmo Makefile.
+
+**Modo Docker (qualquer SO: Linux, macOS ou Windows).** Só precisa de Docker e bash:
+
+- Docker Desktop (macOS ou Windows) ou Docker Engine (Linux), com uns 8 GB de RAM para a VM do Docker.
+- bash: nativo no Linux e no macOS. No Windows, use o Git Bash (vem com o Git for Windows).
+- Acesso à internet na primeira execução e as portas 3000, 8081, 9091 e 9093 livres.
+
+Não precisa instalar Containerlab, make nem sudo. O `./lab.sh` roda o Containerlab num contêiner, com a imagem
+oficial `ghcr.io/srl-labs/clab:0.83.0` (ver Subir o ambiente do zero).
+
+**Modo Linux nativo.** Containerlab instalado direto no host:
+
 - Linux x86_64 com Docker Engine e acesso ao grupo `docker`. Testado com Debian GNU/Linux 13 (trixie),
   Docker 29.8.1 (`docker --version`).
 - Containerlab 0.83 (testado com 0.83.0; confira com `containerlab version`). Instalação oficial:
@@ -63,7 +76,22 @@ com outros projetos Docker ativos):
    no log. Os alertas continuam visíveis no Zabbix, no Prometheus e no Grafana. O modo `SSL` (porta 465) não é
    suportado pelo Alertmanager: use `STARTTLS` na 587.
 
-3. Suba o lab:
+3. Suba o lab.
+
+   **Modo Docker** (macOS, Windows ou Linux). Com o Docker aberto, na raiz do repositório (no Windows, pelo Git Bash):
+
+   ```sh
+   ./lab.sh up          # ou: bash lab.sh up
+   ```
+
+   O `lab.sh` aceita os mesmos alvos do Makefile (`./lab.sh status`, `./lab.sh test-rede`, `./lab.sh down`,
+   `./lab.sh zabbix-export`) e os roda dentro do contêiner do Containerlab. Ao subir, ele copia o repositório para o
+   volume Docker `cafeplanalto-lab`. O caminho desse volume existe no host do Docker em qualquer SO (no macOS e no
+   Windows, dentro da VM do Docker), então os binds da topologia apontam para o mesmo lugar para o Containerlab e
+   para o Docker. Depois de mudar algum arquivo do repositório, rode `./lab.sh up` de novo. Os contêineres aparecem no
+   Docker Desktop com o prefixo `clab-cafeplanalto-`.
+
+   **Modo Linux nativo:**
 
    ```sh
    make up
@@ -74,14 +102,14 @@ com outros projetos Docker ativos):
    vão de 2 min 22 s a 9 min 31 s, com o stack completo da etapa 5. Na primeira vez, some o tempo de build e de download das imagens. Ao final, o log termina com
    `[ok] provisionamento concluido`. A parte mais lenta é a descoberta LLD do Zabbix (até 10 min de espera pelos itens).
 
-4. Confira o estado:
+4. Confira o estado (no modo Docker, troque `make` por `./lab.sh`):
 
    ```sh
    make status        # 31 contêineres clab-cafeplanalto-*, todos running
    make test-rede     # 7 de 7: "Todos os testes passaram."
    ```
 
-5. Para derrubar o lab e remover as bridges: `make down`. Não há volumes: logs, traces, métricas, histórico do Zabbix
+5. Para derrubar o lab e remover as bridges: `make down` (ou `./lab.sh down`). Não há volumes: logs, traces, métricas, histórico do Zabbix
    e dos SLOs são apagados (ver Problemas conhecidos).
 
 ### Alvos do Makefile
@@ -236,6 +264,19 @@ Os brutos da etapa 7 (20 amostras de `docker stats`) estão em `validacao/etapa7
 
 ## Problemas conhecidos
 
+- **Modo Docker: onde foi testado.** `./lab.sh up`, `status`, `test-rede`, as quatro interfaces, a loja, os 24 alvos
+  do Prometheus, os 5 dashboards e `./lab.sh down` foram testados no Windows 11 com Docker Desktop 4.101 (Git Bash)
+  e no Linux com Docker Engine 29.10 (Ubuntu 26.04 no WSL 2). No Docker Desktop, as 7 falhas do catálogo e as
+  combinações C1 e C2 foram injetadas e restauradas: todas abriram problema no Zabbix e alerta no Prometheus, e
+  voltaram ao estado limpo, inclusive a F3 com `tc netem`. **macOS não foi testado.** Em Mac com Apple Silicon
+  (M1 ou mais novo), as imagens são construídas para ARM na hora do `up`. A imagem do Containerlab e as imagens
+  públicas usadas têm versão ARM, mas o lab nunca rodou nessa arquitetura.
+- **Checkout no Windows com CRLF.** O `.gitattributes` força LF em todos os arquivos de texto, porque scripts com CRLF
+  quebram dentro dos contêineres. Um clone feito antes desse arquivo continua com CRLF: refaça o checkout com
+  `git rm --cached -r -q . && git reset --hard` (descarta alterações locais não commitadas).
+- **Docker Desktop antigo no Windows.** O Docker Desktop 4.28 caía ao iniciar com o WSL 2.6 (`wsl-keepalive failed
+  to start`) e derrubava o WSL junto. Use uma versão atual. O *Resource Saver* do Docker Desktop pausa o motor
+  depois de alguns minutos sem uso; desligue em Settings > Resources se o lab parar de responder.
 - **Tempo do `make up`.** Com as imagens prontas, `make down && make up` levou de 2 min 22 s a 9 min 31 s nas nossas medições. Suba o
   ambiente uns 15 min antes da apresentação. O tempo
   maior vem da descoberta LLD do Zabbix: o provisionador espera até 10 min pelos itens que os triggers usam. Não é
@@ -426,6 +467,7 @@ zabbix/config/3a/                configuração versionada da etapa 3a (grupos, 
 zabbix/config/3b/                etapa 3b: host zabbix-server, mapa, cenário web, triggers, dependências, notificação, dashboard
 zabbix/export/                   export dos templates, hosts e mapa do laboratório (make zabbix-export)
 scripts/test-rede.sh             checagem rápida (make test-rede)
+lab.sh                           modo Docker: roda o Makefile num contêiner do Containerlab (qualquer SO)
 docs/arquitetura.md              contrato do projeto
 ```
 
